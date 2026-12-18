@@ -7,4 +7,19 @@ coverage/
 .env*
 !.env.example
 /data/
+/backups/
+/capture-media/
+*.zip
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
 
