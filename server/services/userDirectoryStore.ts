@@ -26,6 +26,8 @@ export const ALL_HBA_CAPABILITIES: HbaCapability[] = [
   'knowledge.manage',
   'mapping.view',
   'marketing.view',
+  'capture.view',
+  'capture.manage',
 ];
 
 export const MANAGER_CAPABILITIES: HbaCapability[] = [

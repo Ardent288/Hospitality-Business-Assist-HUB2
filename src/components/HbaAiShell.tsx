@@ -31,6 +31,7 @@ import { ConversationView } from './ConversationView';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { HbaHeader } from './HbaHeader';
 import { KnowledgeLibrary } from './KnowledgeLibrary';
+import { HbaCaptureView } from './HbaCaptureView';
 import { NavRail } from './NavRail';
 import { NotesWorkspaceView } from './NotesWorkspaceView';
 import { OfflineIndicator } from './OfflineIndicator';
@@ -1357,6 +1358,8 @@ export const HbaAiShell: React.FC = () => {
                   }}
                 />
               )}
+
+              {activeView === 'capture' && <HbaCaptureView />}
 
               {activeView === 'budget-recommendations' && <BudgetRecommendationsView />}
               {activeView === 'status' && <AccessAndStatusView />}

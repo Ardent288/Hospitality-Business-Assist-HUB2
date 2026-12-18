@@ -23,7 +23,9 @@ export type HbaCapability =
   | 'knowledge.view'
   | 'knowledge.manage'
   | 'mapping.view'
-  | 'marketing.view';
+  | 'marketing.view'
+  | 'capture.view'
+  | 'capture.manage';
 
 export type HbaUserRole = 'admin' | 'manager' | 'viewer';
 
@@ -1006,5 +1008,6 @@ export type ActiveWorkspaceView =
   | 'automations'
   | 'marketing'
   | 'mapping'
+  | 'capture'
   | 'status'
   | 'budget-recommendations';
