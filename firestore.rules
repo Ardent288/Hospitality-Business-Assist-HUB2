@@ -1,0 +1,1177 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Reusable Hardened Global Primitives
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Zero-DB-lookup bootstrapped admin check (safe in allow list as well as get/write)
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email in ['phils.it@gmail.com', 'admin.hbahub@gmail.com'];
+    }
+
+    // Full admin check using trusted /admins/{uid} collection (ONLY for get/create/update/delete, never list)
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function hasManagerRole() {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'manager'];
+    }
+
+    function canManageKnowledge() {
+      return isAdmin() || hasManagerRole();
+    }
+
+    function userHasAssignedProperty(propScope) {
+      return propScope == 'Organisation-wide' || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        propScope in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.assignedProperties
+      );
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Synchronised with firebase-blueprint.json)
+    // =========================================================================
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'role',
+          'assignedProperties', 'capabilities', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'role',
+          'assignedProperties', 'capabilities', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role in ['admin', 'manager', 'viewer'] &&
+        data.assignedProperties is list && data.assignedProperties.size() <= 10 &&
+        data.assignedProperties.hasOnly(['BSCP', 'DEMO-RMS']) &&
+        data.capabilities is list && data.capabilities.size() <= 15 &&
+        data.capabilities.hasOnly([
+          'dashboard.view', 'today.view', 'guests.view', 'enquiries.view',
+          'tasks.view', 'reports.view', 'assistant.view', 'automations.view',
+          'settings.view', 'knowledge.view', 'knowledge.manage'
+        ]) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminGrant(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt']) &&
+        data.uid is string && data.uid == adminUid && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.grantedBy is string && isValidId(data.grantedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidKnowledgeDocument(data, sourceId) {
+      return data.keys().hasAll([
+          'id', 'title', 'category', 'authority', 'sourceType', 'propertyScope',
+          'accessScope', 'approvalStatus', 'groundingEligible', 'reviewStatus',
+          'version', 'owner', 'ownerUid', 'retrievalStatus', 'citationId',
+          'citationLabel', 'summary', 'contentText', 'isDemonstrationSample',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'category', 'authority', 'sourceType', 'propertyScope',
+          'accessScope', 'approvalStatus', 'groundingEligible', 'reviewStatus',
+          'version', 'owner', 'ownerUid', 'retrievalStatus', 'citationId',
+          'citationLabel', 'summary', 'contentText', 'isDemonstrationSample',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == sourceId && data.id.size() >= 1 && data.id.size() <= 64 && isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+        data.authority is string && data.authority.size() >= 1 && data.authority.size() <= 140 &&
+        data.sourceType is string && data.sourceType.size() >= 1 && data.sourceType.size() <= 80 &&
+        data.propertyScope in ['Organisation-wide', 'BSCP', 'DEMO-RMS'] &&
+        data.accessScope is list && data.accessScope.size() >= 1 && data.accessScope.size() <= 12 &&
+        data.accessScope.hasOnly([
+          'dashboard.view', 'today.view', 'guests.view', 'enquiries.view',
+          'tasks.view', 'reports.view', 'assistant.view', 'automations.view',
+          'settings.view', 'knowledge.view', 'knowledge.manage'
+        ]) &&
+        data.approvalStatus in ['Approved', 'Draft', 'Reference only', 'Review due', 'Superseded'] &&
+        data.groundingEligible is bool &&
+        data.reviewStatus in ['Current', 'Draft', 'Review due', 'Superseded'] &&
+        (!data.groundingEligible || (data.approvalStatus == 'Approved' && data.reviewStatus == 'Current')) &&
+        data.version is string && data.version.size() >= 1 && data.version.size() <= 40 &&
+        data.owner is string && data.owner.size() >= 1 && data.owner.size() <= 120 &&
+        data.ownerUid is string && isValidId(data.ownerUid) &&
+        data.retrievalStatus is string && data.retrievalStatus.size() >= 1 && data.retrievalStatus.size() <= 80 &&
+        data.citationId is string && data.citationId.size() >= 1 && data.citationId.size() <= 64 && isValidId(data.citationId) &&
+        data.citationLabel is string && data.citationLabel.size() >= 1 && data.citationLabel.size() <= 260 &&
+        data.summary is string && data.summary.size() <= 1000 &&
+        data.contentText is string && data.contentText.size() <= 120000 &&
+        data.isDemonstrationSample is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidKnowledgeRevision(data, sourceId, revisionId) {
+      return data.keys().hasAll([
+          'revisionId', 'sourceId', 'version', 'title', 'category', 'authority',
+          'owner', 'summary', 'contentText', 'approvalStatus', 'reviewStatus',
+          'groundingEligible', 'changeSummary', 'editedByUid', 'editedByName', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'revisionId', 'sourceId', 'version', 'title', 'category', 'authority',
+          'owner', 'summary', 'contentText', 'approvalStatus', 'reviewStatus',
+          'groundingEligible', 'changeSummary', 'editedByUid', 'editedByName', 'createdAt'
+        ]) &&
+        data.revisionId is string && data.revisionId == revisionId && data.revisionId.size() <= 64 && isValidId(data.revisionId) &&
+        data.sourceId is string && data.sourceId == sourceId && data.sourceId.size() <= 64 && isValidId(data.sourceId) &&
+        data.version is string && data.version.size() >= 1 && data.version.size() <= 40 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+        data.authority is string && data.authority.size() >= 1 && data.authority.size() <= 140 &&
+        data.owner is string && data.owner.size() >= 1 && data.owner.size() <= 120 &&
+        data.summary is string && data.summary.size() <= 1000 &&
+        data.contentText is string && data.contentText.size() <= 120000 &&
+        data.approvalStatus in ['Approved', 'Draft', 'Reference only', 'Review due', 'Superseded'] &&
+        data.reviewStatus in ['Current', 'Draft', 'Review due', 'Superseded'] &&
+        data.groundingEligible is bool &&
+        data.changeSummary is string && data.changeSummary.size() >= 1 && data.changeSummary.size() <= 300 &&
+        data.editedByUid is string && data.editedByUid == request.auth.uid && isValidId(data.editedByUid) &&
+        data.editedByName is string && data.editedByName.size() >= 1 && data.editedByName.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data, logId) {
+      return data.keys().hasAll([
+          'id', 'action', 'actorUid', 'actorName', 'propertyId',
+          'targetId', 'targetTitle', 'detail', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'action', 'actorUid', 'actorName', 'propertyId',
+          'targetId', 'targetTitle', 'detail', 'createdAt'
+        ]) &&
+        data.id is string && data.id == logId && data.id.size() <= 64 && isValidId(data.id) &&
+        data.action in [
+          'knowledge.upload', 'knowledge.edit', 'knowledge.ai_draft',
+          'knowledge.governance', 'knowledge.rollback', 'backup.export',
+          'backup.import', 'pms.configure', 'pms.test', 'auth.signin'
+        ] &&
+        data.actorUid is string && data.actorUid == request.auth.uid && isValidId(data.actorUid) &&
+        data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120 &&
+        data.propertyId is string && data.propertyId.size() >= 1 && data.propertyId.size() <= 40 && isValidId(data.propertyId) &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 80 &&
+        data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 200 &&
+        data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPropertyIntegration(data, propertyId) {
+      return data.keys().hasAll([
+          'propertyId', 'pmsProvider', 'siteCode', 'syncMode',
+          'refreshIntervalMinutes', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'propertyId', 'pmsProvider', 'siteCode', 'syncMode',
+          'refreshIntervalMinutes', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.propertyId is string && data.propertyId == propertyId && data.propertyId in ['BSCP', 'DEMO-RMS'] &&
+        data.pmsProvider in ['NewBook', 'RMS', 'Synthetic'] &&
+        data.siteCode is string && data.siteCode.size() >= 1 && data.siteCode.size() <= 64 && isValidId(data.siteCode) &&
+        data.syncMode in ['read-only', 'synthetic-fallback'] &&
+        data.refreshIntervalMinutes is int && data.refreshIntervalMinutes >= 1 && data.refreshIntervalMinutes <= 1440 &&
+        data.updatedByUid is string && data.updatedByUid == request.auth.uid && isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidParkWorksFeature(data, featureId) {
+      return data.keys().hasAll([
+          'id', 'propertyId', 'code', 'label', 'featureType', 'status',
+          'priority', 'lat', 'lng', 'dms', 'precinct', 'notes',
+          'createdByUid', 'createdByName', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'propertyId', 'code', 'label', 'featureType', 'status',
+          'priority', 'lat', 'lng', 'dms', 'precinct', 'notes',
+          'geometryType', 'polygon', 'startDate', 'endDate',
+          'createdByUid', 'createdByName', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == featureId && isValidId(data.id) &&
+        data.propertyId is string && data.propertyId in ['BSCP', 'DEMO-RMS'] &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 24 &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 140 &&
+        data.featureType in [
+          'Works Zone', 'Infrastructure', 'Utility / Service',
+          'Hazard / Tree', 'Upgrade Plan', 'Signage / Access', 'Custom Marker',
+          'Annual Site'
+        ] &&
+        data.status in ['Active', 'Planned', 'In Progress', 'On Hold', 'Completed'] &&
+        data.priority in ['Low', 'Medium', 'High', 'Urgent'] &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        data.dms is string && data.dms.size() >= 1 && data.dms.size() <= 60 &&
+        data.precinct is string && data.precinct.size() >= 1 && data.precinct.size() <= 120 &&
+        data.notes is string && data.notes.size() <= 4000 &&
+        (!('geometryType' in data) || data.geometryType in ['point', 'area', 'line']) &&
+        (!('polygon' in data) || (
+          data.polygon is list &&
+          data.polygon.size() <= 40 &&
+          (
+            data.polygon.size() == 0 || (
+              data.polygon[0] is map &&
+              data.polygon[0].keys().hasOnly(['lat', 'lng']) &&
+              data.polygon[0].lat is number && data.polygon[0].lat >= -90 && data.polygon[0].lat <= 90 &&
+              data.polygon[0].lng is number && data.polygon[0].lng >= -180 && data.polygon[0].lng <= 180
+            )
+          )
+        )) &&
+        (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 10 && data.startDate.matches('^$|^\\d{4}-\\d{2}-\\d{2}$'))) &&
+        (!('endDate' in data) || (data.endDate is string && data.endDate.size() <= 10 && data.endDate.matches('^$|^\\d{4}-\\d{2}-\\d{2}$'))) &&
+        data.createdByUid is string && isValidId(data.createdByUid) &&
+        data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120 &&
+        data.updatedByUid is string && isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidParkWorksNote(data, noteId) {
+      return data.keys().hasAll([
+          'id', 'propertyId', 'featureId', 'featureCode', 'featureLabel',
+          'title', 'body', 'workType', 'status', 'priority', 'targetDate',
+          'createdByUid', 'createdByName', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'propertyId', 'featureId', 'featureCode', 'featureLabel',
+          'title', 'body', 'workType', 'status', 'priority', 'targetDate',
+          'createdByUid', 'createdByName', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == noteId && isValidId(data.id) &&
+        data.propertyId is string && data.propertyId in ['BSCP', 'DEMO-RMS'] &&
+        data.featureId is string && isValidId(data.featureId) &&
+        data.featureCode is string && data.featureCode.size() >= 1 && data.featureCode.size() <= 32 &&
+        data.featureLabel is string && data.featureLabel.size() >= 1 && data.featureLabel.size() <= 140 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 6000 &&
+        data.workType in [
+          'Maintenance', 'Civil / Earthworks', 'Electrical / Power',
+          'Plumbing / Water', 'Landscaping / Trees', 'Planning / Upgrade',
+          'Inspection', 'General Note'
+        ] &&
+        data.status in ['Open', 'Planned', 'In Progress', 'On Hold', 'Completed'] &&
+        data.priority in ['Low', 'Medium', 'High', 'Urgent'] &&
+        data.targetDate is string && data.targetDate.size() <= 20 &&
+        data.createdByUid is string && isValidId(data.createdByUid) &&
+        data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120 &&
+        data.updatedByUid is string && isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidParkFeatureOverride(data, overrideId) {
+      return data.keys().hasAll([
+          'id', 'propertyId', 'baseFeatureId', 'code', 'label', 'category',
+          'status', 'priority', 'lat', 'lng', 'dms', 'precinct', 'notes',
+          'deleted', 'updatedByUid', 'updatedByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'propertyId', 'baseFeatureId', 'code', 'label', 'category',
+          'status', 'priority', 'lat', 'lng', 'dms', 'precinct', 'notes',
+          'deleted', 'startDate', 'endDate', 'updatedByUid', 'updatedByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == overrideId && isValidId(data.id) &&
+        data.propertyId is string && data.propertyId in ['BSCP', 'DEMO-RMS'] &&
+        data.baseFeatureId is string && isValidId(data.baseFeatureId) &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 24 &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 140 &&
+        data.category in ['Entrance', 'Powered Site', 'Camp Site', 'Annual Site', 'Cabin', 'Facility'] &&
+        data.status in ['Active', 'Planned', 'In Progress', 'On Hold', 'Completed'] &&
+        data.priority in ['Low', 'Medium', 'High', 'Urgent'] &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        data.dms is string && data.dms.size() >= 1 && data.dms.size() <= 60 &&
+        data.precinct is string && data.precinct.size() >= 1 && data.precinct.size() <= 120 &&
+        data.notes is string && data.notes.size() <= 4000 &&
+        data.deleted is bool &&
+        (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 10 && data.startDate.matches('^$|^\\d{4}-\\d{2}-\\d{2}$'))) &&
+        (!('endDate' in data) || (data.endDate is string && data.endDate.size() <= 10 && data.endDate.matches('^$|^\\d{4}-\\d{2}-\\d{2}$'))) &&
+        data.updatedByUid is string && isValidId(data.updatedByUid) &&
+        data.updatedByName is string && data.updatedByName.size() >= 1 && data.updatedByName.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFieldNote(data, noteId) {
+      return data.keys().hasAll([
+          'id', 'propertyId', 'title', 'category', 'siteRef',
+          'textContent', 'transcript', 'aiSummary', 'drawingImageDataUrl',
+          'paperStyle', 'pinned', 'ownerUid', 'createdByName',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'propertyId', 'title', 'category', 'siteRef',
+          'textContent', 'transcript', 'aiSummary',
+          'summaryTemplate', 'speakerSegments', 'memories', 'reminders',
+          'drawingImageDataUrl', 'paperStyle', 'pinned', 'ownerUid',
+          'createdByName', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == noteId && isValidId(data.id) &&
+        data.propertyId is string && data.propertyId in ['BSCP', 'DEMO-RMS'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.category in ['General', 'Park Works', 'Guest / Ops', 'Meeting', 'Inspection'] &&
+        data.siteRef is string && data.siteRef.size() <= 80 &&
+        data.textContent is string && data.textContent.size() <= 100000 &&
+        data.transcript is string && data.transcript.size() <= 80000 &&
+        data.aiSummary is string && data.aiSummary.size() <= 25000 &&
+        (
+          !('summaryTemplate' in data) ||
+          data.summaryTemplate in [
+            'quick_recap', 'contractor_brief', 'meeting_minutes',
+            'site_inspection', 'followup_draft'
+          ]
+        ) &&
+        (
+          !('speakerSegments' in data) || (
+            data.speakerSegments is list &&
+            data.speakerSegments.size() <= 80 &&
+            (
+              data.speakerSegments.size() == 0 || (
+                data.speakerSegments[0] is map &&
+                data.speakerSegments[0].keys().hasOnly(['id', 'speaker', 'timestamp', 'text']) &&
+                data.speakerSegments[0].id is string && data.speakerSegments[0].id.size() <= 48 &&
+                data.speakerSegments[0].speaker is string && data.speakerSegments[0].speaker.size() <= 48 &&
+                data.speakerSegments[0].timestamp is string && data.speakerSegments[0].timestamp.size() <= 12 &&
+                data.speakerSegments[0].text is string && data.speakerSegments[0].text.size() <= 1200
+              )
+            )
+          )
+        ) &&
+        (
+          !('memories' in data) || (
+            data.memories is map &&
+            data.memories.keys().hasAll(['keyDecisions', 'peopleMentioned', 'sitesMentioned', 'highlights']) &&
+            data.memories.keys().hasOnly(['keyDecisions', 'peopleMentioned', 'sitesMentioned', 'highlights']) &&
+            data.memories.keyDecisions is list && data.memories.keyDecisions.size() <= 15 &&
+            (data.memories.keyDecisions.size() == 0 || (data.memories.keyDecisions[0] is string && data.memories.keyDecisions[0].size() <= 220)) &&
+            data.memories.peopleMentioned is list && data.memories.peopleMentioned.size() <= 15 &&
+            (data.memories.peopleMentioned.size() == 0 || (data.memories.peopleMentioned[0] is string && data.memories.peopleMentioned[0].size() <= 100)) &&
+            data.memories.sitesMentioned is list && data.memories.sitesMentioned.size() <= 15 &&
+            (data.memories.sitesMentioned.size() == 0 || (data.memories.sitesMentioned[0] is string && data.memories.sitesMentioned[0].size() <= 60)) &&
+            data.memories.highlights is list && data.memories.highlights.size() <= 15 &&
+            (data.memories.highlights.size() == 0 || (data.memories.highlights[0] is string && data.memories.highlights[0].size() <= 220))
+          )
+        ) &&
+        (
+          !('reminders' in data) || (
+            data.reminders is list &&
+            data.reminders.size() <= 25 &&
+            (
+              data.reminders.size() == 0 || (
+                data.reminders[0] is map &&
+                data.reminders[0].keys().hasOnly([
+                  'id', 'text', 'dueDate', 'priority', 'siteRef',
+                  'assignee', 'completed', 'snoozedUntil', 'pushedToMapNoteId'
+                ]) &&
+                data.reminders[0].id is string && data.reminders[0].id.size() <= 48 &&
+                data.reminders[0].text is string && data.reminders[0].text.size() >= 1 && data.reminders[0].text.size() <= 260 &&
+                data.reminders[0].dueDate is string && data.reminders[0].dueDate.size() <= 10 &&
+                data.reminders[0].priority in ['Low', 'Medium', 'High', 'Urgent'] &&
+                data.reminders[0].siteRef is string && data.reminders[0].siteRef.size() <= 60 &&
+                data.reminders[0].assignee is string && data.reminders[0].assignee.size() <= 80 &&
+                data.reminders[0].completed is bool &&
+                data.reminders[0].snoozedUntil is string && data.reminders[0].snoozedUntil.size() <= 10 &&
+                data.reminders[0].pushedToMapNoteId is string && data.reminders[0].pushedToMapNoteId.size() <= 80
+              )
+            )
+          )
+        ) &&
+        data.drawingImageDataUrl is string &&
+        data.drawingImageDataUrl.size() <= 500000 &&
+        (
+          data.drawingImageDataUrl == '' ||
+          data.drawingImageDataUrl.matches('^data:image/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$')
+        ) &&
+        data.paperStyle in ['ruled', 'grid', 'dot', 'blank'] &&
+        data.pinned is bool &&
+        data.ownerUid is string && isValidId(data.ownerUid) &&
+        data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120 &&
+        data.updatedByUid is string && isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDashboardSlotSnapshot(s, expectedSlot) {
+      return s is map &&
+        s.keys().size() <= 34 &&
+        s.slot == expectedSlot &&
+        s.capturedAt is string && s.capturedAt.size() <= 40 &&
+        s.capturedDateLocal is string && s.capturedDateLocal.size() == 10 &&
+        s.capturedBy is string && s.capturedBy.size() <= 120 &&
+        s.captureSource in ['auto', 'manual', 'briefing'] &&
+        s.revenueLabel is string && s.revenueLabel.size() <= 120 &&
+        s.sourceReportNames is list && s.sourceReportNames.size() <= 30 &&
+        s.executiveSummary is string && s.executiveSummary.size() <= 3000;
+    }
+
+    function isValidDailyDashboardReport(data, reportId) {
+      return data.keys().hasAll([
+          'id', 'propertyId', 'propertyName', 'reportDate', 'timezone',
+          'latestSlot', 'updatedByUid', 'updatedByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'propertyId', 'propertyName', 'reportDate', 'timezone',
+          'latestSlot', 'slot0700', 'slot1200', 'slot1600',
+          'updatedByUid', 'updatedByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == reportId && data.id.size() <= 64 && isValidId(data.id) &&
+        data.propertyId is string && data.propertyId in ['BSCP', 'DEMO-RMS'] &&
+        data.propertyName is string && data.propertyName.size() >= 1 && data.propertyName.size() <= 160 &&
+        data.reportDate is string && data.reportDate.size() == 10 && data.reportDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64 &&
+        data.latestSlot in ['07:00', '12:00', '16:00'] &&
+        (!('slot0700' in data) || isValidDashboardSlotSnapshot(data.slot0700, '07:00')) &&
+        (!('slot1200' in data) || isValidDashboardSlotSnapshot(data.slot1200, '12:00')) &&
+        (!('slot1600' in data) || isValidDashboardSlotSnapshot(data.slot1600, '16:00')) &&
+        data.updatedByUid is string && isValidId(data.updatedByUid) &&
+        data.updatedByName is string && data.updatedByName.size() >= 1 && data.updatedByName.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidParkPlumbingItem(data, itemId) {
+      return data.keys().hasAll([
+          'id', 'propertyId', 'itemKind', 'baseItemId', 'deleted',
+          'code', 'label', 'subType', 'diameterLabel', 'color', 'precinct',
+          'lat', 'lng', 'points', 'affectedSites', 'isolationProcedure',
+          'notes', 'sourceSheets', 'updatedByUid', 'updatedByName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'propertyId', 'itemKind', 'baseItemId', 'deleted',
+          'code', 'label', 'subType', 'diameterLabel', 'color', 'precinct',
+          'lat', 'lng', 'points', 'affectedSites', 'isolationProcedure',
+          'notes', 'sourceSheets', 'updatedByUid', 'updatedByName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == itemId && isValidId(data.id) &&
+        data.propertyId is string && data.propertyId in ['BSCP', 'DEMO-RMS'] &&
+        data.itemKind in ['valve', 'pipe'] &&
+        data.baseItemId is string && data.baseItemId.size() <= 128 && data.baseItemId.matches('^$|^[a-zA-Z0-9_\\-]+$') &&
+        data.deleted is bool &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 24 &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 160 &&
+        data.subType in ['SV', 'GV', 'FC', 'TAP', 'FH', 'FHR', 'main-100mm', 'branch', 'loop'] &&
+        data.diameterLabel is string && data.diameterLabel.size() <= 40 &&
+        data.color is string && data.color.size() >= 4 && data.color.size() <= 16 &&
+        data.precinct is string && data.precinct.size() >= 1 && data.precinct.size() <= 120 &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        data.points is list &&
+        data.points.size() <= 60 &&
+        (
+          data.points.size() == 0 || (
+            data.points[0] is map &&
+            data.points[0].keys().hasOnly(['lat', 'lng']) &&
+            data.points[0].lat is number && data.points[0].lat >= -90 && data.points[0].lat <= 90 &&
+            data.points[0].lng is number && data.points[0].lng >= -180 && data.points[0].lng <= 180
+          )
+        ) &&
+        data.affectedSites is list &&
+        data.affectedSites.size() <= 120 &&
+        (
+          data.affectedSites.size() == 0 || (
+            data.affectedSites[0] is string &&
+            data.affectedSites[0].size() >= 1 &&
+            data.affectedSites[0].size() <= 24
+          )
+        ) &&
+        data.isolationProcedure is string && data.isolationProcedure.size() <= 2000 &&
+        data.notes is string && data.notes.size() <= 4000 &&
+        data.sourceSheets is string && data.sourceSheets.size() <= 120 &&
+        data.updatedByUid is string && isValidId(data.updatedByUid) &&
+        data.updatedByName is string && data.updatedByName.size() >= 1 && data.updatedByName.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMapLayerBounds(b) {
+      return b is map &&
+        b.keys().hasOnly(['north', 'south', 'east', 'west']) &&
+        b.north is number &&
+        b.south is number &&
+        b.east is number &&
+        b.west is number;
+    }
+
+    function isValidMapLayerPlacement(p) {
+      return p is map &&
+        p.keys().hasOnly([
+          'centerLat', 'centerLng', 'widthMeters', 'heightMeters',
+          'rotationDeg', 'lockAspect', 'naturalWidth', 'naturalHeight'
+        ]) &&
+        p.centerLat is number &&
+        p.centerLng is number &&
+        p.widthMeters is number &&
+        p.heightMeters is number &&
+        p.rotationDeg is number &&
+        p.lockAspect is bool &&
+        p.naturalWidth is number &&
+        p.naturalHeight is number;
+    }
+
+    function isValidMapLayerVectorItem(v) {
+      return v is map &&
+        v.keys().hasOnly([
+          'id', 'kind', 'name', 'description', 'color', 'strokeWidth', 'fillOpacity', 'points'
+        ]) &&
+        v.id is string && v.id.size() <= 64 &&
+        v.kind in ['point', 'line', 'polygon'] &&
+        v.name is string && v.name.size() <= 160 &&
+        v.description is string && v.description.size() <= 1200 &&
+        v.color is string && v.color.size() <= 16 &&
+        v.strokeWidth is number &&
+        v.fillOpacity is number &&
+        v.points is list && v.points.size() <= 120;
+    }
+
+    function isValidLayerImageDataUrl(url) {
+      return url is string &&
+        url.size() <= 550000 &&
+        (
+          url == '' ||
+          (
+            url.size() > 23 &&
+            (
+              url[0:22] in ['data:image/png;base64,', 'data:image/gif;base64,'] ||
+              url[0:23] in ['data:image/webp;base64,', 'data:image/jpeg;base64,']
+            )
+          )
+        );
+    }
+
+    function isValidParkMapLayer(data, layerId) {
+      let allowedKeys = [
+        'id', 'propertyId', 'name', 'layerKind', 'sourceFormat', 'fileName',
+        'visible', 'opacity', 'color', 'notes', 'bounds', 'imageDataUrl',
+        'imagePlacement', 'vectorItems', 'featureCount',
+        'createdByUid', 'createdByName', 'updatedByUid', 'updatedByName',
+        'createdAt', 'updatedAt'
+      ];
+      let items = data.vectorItems;
+      return data.keys().hasAll(allowedKeys) &&
+        data.keys().hasOnly(allowedKeys) &&
+        data.id == layerId &&
+        data.propertyId in ['BSCP', 'DEMO-RMS'] &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.layerKind in ['vector', 'image'] &&
+        data.sourceFormat in ['kml', 'kmz', 'geojson', 'gpx', 'png', 'jpeg', 'webp', 'gif', 'svg'] &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180 &&
+        data.visible is bool &&
+        data.opacity is number && data.opacity >= 0 && data.opacity <= 1 &&
+        data.color is string && data.color.size() >= 4 && data.color.size() <= 16 &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        isValidMapLayerBounds(data.bounds) &&
+        isValidLayerImageDataUrl(data.imageDataUrl) &&
+        isValidMapLayerPlacement(data.imagePlacement) &&
+        items is list && items.size() <= 150 &&
+        (items.size() == 0 || isValidMapLayerVectorItem(items[0])) &&
+        data.featureCount is number && data.featureCount >= 0 && data.featureCount <= 5000 &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120 &&
+        data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+        data.updatedByName is string && data.updatedByName.size() >= 1 && data.updatedByName.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    // 1. User Profiles (PII isolated; no self-assigned privilege escalation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().uid == userId) ||
+          (
+            request.auth.uid == userId &&
+            incoming().email == request.auth.token.email &&
+            incoming().role == 'viewer' &&
+            incoming().assignedProperties.hasOnly(['BSCP']) &&
+            incoming().capabilities.hasOnly(['assistant.view', 'knowledge.view', 'today.view'])
+          )
+        );
+
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Action: Admin Role & Property Assignment
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'role', 'assignedProperties', 'capabilities', 'updatedAt'
+          ])) ||
+          // Action: Self Display Name Update
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'updatedAt'
+          ]))
+        );
+
+      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
+    }
+
+    // 2. Trusted Admin Grants
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isValidId(adminUid) &&
+        isVerifiedUser() &&
+        isValidAdminGrant(incoming(), adminUid) &&
+        incoming().grantedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid;
+    }
+
+    // 3. Governed Knowledge Library Sources
+    match /knowledgeSources/{sourceId} {
+      allow get: if isValidId(sourceId) &&
+        isVerifiedUser() &&
+        (isAdmin() || existing().ownerUid == request.auth.uid || userHasAssignedProperty(existing().propertyScope));
+
+      allow list: if isVerifiedUser() &&
+        (
+          isBootstrappedAdmin() ||
+          existing().ownerUid == request.auth.uid ||
+          existing().propertyScope == 'Organisation-wide'
+        );
+
+      allow create: if isValidId(sourceId) &&
+        isVerifiedUser() &&
+        isValidKnowledgeDocument(incoming(), sourceId) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        canManageKnowledge() &&
+        (isAdmin() || userHasAssignedProperty(incoming().propertyScope));
+
+      allow update: if isValidId(sourceId) &&
+        isVerifiedUser() &&
+        isValidKnowledgeDocument(incoming(), sourceId) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        canManageKnowledge() &&
+        (isAdmin() || userHasAssignedProperty(existing().propertyScope)) &&
+        (
+          // Action: Content & Metadata Amendment
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'authority', 'version', 'owner',
+            'summary', 'contentText', 'retrievalStatus', 'citationLabel', 'updatedAt'
+          ]) ||
+          // Action: Governance State Transition
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'approvalStatus', 'groundingEligible', 'reviewStatus',
+            'version', 'owner', 'citationLabel', 'updatedAt'
+          ]) ||
+          // Action: Version Rollback / Backup Restore
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'authority', 'version', 'owner',
+            'summary', 'contentText', 'approvalStatus', 'groundingEligible',
+            'reviewStatus', 'retrievalStatus', 'citationLabel', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(sourceId) && isAdmin();
+
+      // 3a. Immutable Document Revision History
+      match /revisions/{revisionId} {
+        allow get: if isValidId(sourceId) && isValidId(revisionId) &&
+          isVerifiedUser() &&
+          exists(/databases/$(database)/documents/knowledgeSources/$(sourceId)) &&
+          (
+            isAdmin() ||
+            userHasAssignedProperty(get(/databases/$(database)/documents/knowledgeSources/$(sourceId)).data.propertyScope)
+          );
+
+        allow list: if isValidId(sourceId) &&
+          isVerifiedUser() &&
+          (isBootstrappedAdmin() || existing().editedByUid == request.auth.uid);
+
+        allow create: if isValidId(sourceId) && isValidId(revisionId) &&
+          isVerifiedUser() &&
+          isValidKnowledgeRevision(incoming(), sourceId, revisionId) &&
+          incoming().createdAt == request.time &&
+          canManageKnowledge() &&
+          exists(/databases/$(database)/documents/knowledgeSources/$(sourceId)) &&
+          (
+            isAdmin() ||
+            userHasAssignedProperty(get(/databases/$(database)/documents/knowledgeSources/$(sourceId)).data.propertyScope)
+          );
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // 4. Immutable Governance Audit Logs (Append-Only)
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) &&
+        isVerifiedUser() &&
+        (isAdmin() || existing().actorUid == request.auth.uid);
+
+      allow list: if isVerifiedUser() &&
+        (isBootstrappedAdmin() || existing().actorUid == request.auth.uid);
+
+      allow create: if isValidId(logId) &&
+        isVerifiedUser() &&
+        isValidAuditLog(incoming(), logId) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // 5. Property PMS Integration Configuration (Non-secret metadata only)
+    match /propertyIntegrations/{propertyId} {
+      allow get: if isValidId(propertyId) &&
+        isVerifiedUser() &&
+        (isAdmin() || userHasAssignedProperty(propertyId));
+
+      allow list: if isVerifiedUser() &&
+        (isBootstrappedAdmin() || existing().updatedByUid == request.auth.uid);
+
+      allow create: if isValidId(propertyId) &&
+        isVerifiedUser() &&
+        isValidPropertyIntegration(incoming(), propertyId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isValidId(propertyId) &&
+        isVerifiedUser() &&
+        isValidPropertyIntegration(incoming(), propertyId) &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'pmsProvider', 'siteCode', 'syncMode',
+          'refreshIntervalMinutes', 'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // 6. Park Planning & Works Custom Map Features
+    match /parkWorksFeatures/{featureId} {
+      allow get: if isValidId(featureId) &&
+        isVerifiedUser() &&
+        (isAdmin() || existing().createdByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+
+      allow list: if isVerifiedUser() &&
+        (
+          isBootstrappedAdmin() ||
+          existing().createdByUid == request.auth.uid ||
+          existing().propertyId in ['BSCP', 'DEMO-RMS']
+        );
+
+      allow create: if isValidId(featureId) &&
+        isVerifiedUser() &&
+        isValidParkWorksFeature(incoming(), featureId) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+
+      allow update: if isValidId(featureId) &&
+        isVerifiedUser() &&
+        isValidParkWorksFeature(incoming(), featureId) &&
+        incoming().id == existing().id &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdByName == existing().createdByName &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          existing().createdByUid == request.auth.uid ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        ) &&
+        (existing().status != 'Completed' || isAdmin() || existing().createdByUid == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'label', 'featureType', 'status', 'priority',
+          'lat', 'lng', 'dms', 'precinct', 'notes',
+          'geometryType', 'polygon', 'startDate', 'endDate',
+          'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(featureId) &&
+        isVerifiedUser() &&
+        (
+          isAdmin() ||
+          existing().createdByUid == request.auth.uid ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        );
+    }
+
+    // 7. Park Planning & Works Notes Attached to Mapped Features
+    match /parkWorksNotes/{noteId} {
+      allow get: if isValidId(noteId) &&
+        isVerifiedUser() &&
+        (isAdmin() || existing().createdByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+
+      allow list: if isVerifiedUser() &&
+        (
+          isBootstrappedAdmin() ||
+          existing().createdByUid == request.auth.uid ||
+          existing().propertyId in ['BSCP', 'DEMO-RMS']
+        );
+
+      allow create: if isValidId(noteId) &&
+        isVerifiedUser() &&
+        isValidParkWorksNote(incoming(), noteId) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+
+      allow update: if isValidId(noteId) &&
+        isVerifiedUser() &&
+        isValidParkWorksNote(incoming(), noteId) &&
+        incoming().id == existing().id &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().featureId == existing().featureId &&
+        incoming().featureCode == existing().featureCode &&
+        incoming().featureLabel == existing().featureLabel &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdByName == existing().createdByName &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          existing().createdByUid == request.auth.uid ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        ) &&
+        (existing().status != 'Completed' || isAdmin() || existing().createdByUid == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'body', 'workType', 'status', 'priority',
+          'targetDate', 'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(noteId) &&
+        isVerifiedUser() &&
+        (
+          isAdmin() ||
+          existing().createdByUid == request.auth.uid ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        );
+    }
+
+    // 8. Built-In Park Feature Edits, Done Status, Priority & Soft-Delete Overrides
+    match /parkFeatureOverrides/{overrideId} {
+      allow get: if isValidId(overrideId) &&
+        isVerifiedUser() &&
+        (isAdmin() || existing().updatedByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+
+      allow list: if isVerifiedUser() &&
+        (
+          isBootstrappedAdmin() ||
+          existing().updatedByUid == request.auth.uid ||
+          existing().propertyId in ['BSCP', 'DEMO-RMS']
+        );
+
+      allow create: if isValidId(overrideId) &&
+        isVerifiedUser() &&
+        isValidParkFeatureOverride(incoming(), overrideId) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+
+      allow update: if isValidId(overrideId) &&
+        isVerifiedUser() &&
+        isValidParkFeatureOverride(incoming(), overrideId) &&
+        incoming().id == existing().id &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().baseFeatureId == existing().baseFeatureId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          existing().updatedByUid == request.auth.uid ||
+          userHasAssignedProperty(existing().propertyId)
+        ) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'label', 'category', 'status', 'priority',
+          'lat', 'lng', 'dms', 'precinct', 'notes', 'deleted',
+          'startDate', 'endDate',
+          'updatedByUid', 'updatedByName', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(overrideId) &&
+        isVerifiedUser() &&
+        (
+          isAdmin() ||
+          existing().updatedByUid == request.auth.uid ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        );
+    }
+
+    // 9. Operational Field Notes (Typed, Digital Pen Canvas, Voice Transcripts & AI Summaries)
+    match /fieldNotes/{noteId} {
+      allow get: if isValidId(noteId) &&
+        isVerifiedUser() &&
+        (isAdmin() || existing().ownerUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+
+      allow list: if isVerifiedUser() &&
+        (
+          isBootstrappedAdmin() ||
+          existing().ownerUid == request.auth.uid ||
+          existing().propertyId in ['BSCP', 'DEMO-RMS']
+        );
+
+      allow create: if isValidId(noteId) &&
+        isVerifiedUser() &&
+        isValidFieldNote(incoming(), noteId) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+
+      allow update: if isValidId(noteId) &&
+        isVerifiedUser() &&
+        isValidFieldNote(incoming(), noteId) &&
+        incoming().id == existing().id &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdByName == existing().createdByName &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          existing().ownerUid == request.auth.uid ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        ) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'siteRef', 'textContent', 'transcript',
+          'aiSummary', 'summaryTemplate', 'speakerSegments', 'memories',
+          'reminders', 'drawingImageDataUrl', 'paperStyle', 'pinned',
+          'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(noteId) &&
+        isVerifiedUser() &&
+        (
+          isAdmin() ||
+          existing().ownerUid == request.auth.uid ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        );
+    }
+
+    // 10. Complete Daily Dashboard Snapshot Reports (07:00, 12:00 & 16:00 History Archive)
+    match /dailyDashboardReports/{reportId} {
+      allow get: if isValidId(reportId) &&
+        isVerifiedUser() &&
+        (isAdmin() || resource == null || existing().updatedByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+
+      allow list: if isVerifiedUser() &&
+        (
+          isBootstrappedAdmin() ||
+          existing().updatedByUid == request.auth.uid ||
+          existing().propertyId in ['BSCP', 'DEMO-RMS']
+        );
+
+      allow create: if isValidId(reportId) &&
+        isVerifiedUser() &&
+        isValidDailyDashboardReport(incoming(), reportId) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+
+      allow update: if isValidId(reportId) &&
+        isVerifiedUser() &&
+        isValidDailyDashboardReport(incoming(), reportId) &&
+        incoming().id == existing().id &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().reportDate == existing().reportDate &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || userHasAssignedProperty(existing().propertyId)) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'propertyName', 'timezone', 'latestSlot',
+          'slot0700', 'slot1200', 'slot1600',
+          'updatedByUid', 'updatedByName', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(reportId) &&
+        isVerifiedUser() &&
+        (
+          isAdmin() ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        );
+    }
+
+    // 11. Editable Park Plumbing Mains Layer (Custom Valves/Pipes & Built-In Overrides/Soft-Deletes)
+    match /parkPlumbingItems/{itemId} {
+      allow get: if isValidId(itemId) &&
+        isVerifiedUser() &&
+        (isAdmin() || resource == null || existing().updatedByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+
+      allow list: if isVerifiedUser() &&
+        (
+          isBootstrappedAdmin() ||
+          existing().updatedByUid == request.auth.uid ||
+          existing().propertyId in ['BSCP', 'DEMO-RMS']
+        );
+
+      allow create: if isValidId(itemId) &&
+        isVerifiedUser() &&
+        isValidParkPlumbingItem(incoming(), itemId) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+
+      allow update: if isValidId(itemId) &&
+        isVerifiedUser() &&
+        isValidParkPlumbingItem(incoming(), itemId) &&
+        incoming().id == existing().id &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().itemKind == existing().itemKind &&
+        incoming().baseItemId == existing().baseItemId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          existing().updatedByUid == request.auth.uid ||
+          userHasAssignedProperty(existing().propertyId)
+        ) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'deleted', 'code', 'label', 'subType', 'diameterLabel', 'color',
+          'precinct', 'lat', 'lng', 'points', 'affectedSites',
+          'isolationProcedure', 'notes', 'sourceSheets',
+          'updatedByUid', 'updatedByName', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(itemId) &&
+        isVerifiedUser() &&
+        (
+          isAdmin() ||
+          existing().updatedByUid == request.auth.uid ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        );
+    }
+
+    // 12. User-Uploaded Custom Map Layers (KML, KMZ, GeoJSON, GPX & Georeferenced Images)
+    match /parkMapLayers/{layerId} {
+      allow get: if isValidId(layerId) &&
+        isVerifiedUser() &&
+        (isAdmin() || resource == null || existing().createdByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+
+      allow list: if isVerifiedUser() &&
+        (
+          isBootstrappedAdmin() ||
+          existing().createdByUid == request.auth.uid ||
+          existing().propertyId in ['BSCP', 'DEMO-RMS']
+        );
+
+      allow create: if isValidId(layerId) &&
+        isVerifiedUser() &&
+        isValidParkMapLayer(incoming(), layerId) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+
+      allow update: if isValidId(layerId) &&
+        isVerifiedUser() &&
+        isValidParkMapLayer(incoming(), layerId) &&
+        incoming().id == existing().id &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().layerKind == existing().layerKind &&
+        incoming().sourceFormat == existing().sourceFormat &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdByName == existing().createdByName &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          existing().createdByUid == request.auth.uid ||
+          userHasAssignedProperty(existing().propertyId)
+        ) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'visible', 'opacity', 'color', 'notes',
+          'bounds', 'imagePlacement', 'vectorItems', 'featureCount',
+          'updatedByUid', 'updatedByName', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(layerId) &&
+        isVerifiedUser() &&
+        (
+          isAdmin() ||
+          existing().createdByUid == request.auth.uid ||
+          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+        );
+    }
+  }
+}

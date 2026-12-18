@@ -1,0 +1,1245 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated HBA staff profile with role, assigned properties, and granted capabilities.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "manager", "viewer"]
+        },
+        "assignedProperties": {
+          "type": "array",
+          "description": "Bounded list (max 10) of HBA property IDs assigned to this user."
+        },
+        "capabilities": {
+          "type": "array",
+          "description": "Bounded list (max 15) of HBA capability strings."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "role",
+        "assignedProperties",
+        "capabilities",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Trusted admin allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "KnowledgeDocument": {
+      "title": "KnowledgeDocument",
+      "description": "Governed HBA Knowledge Library source persisted in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authority": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "sourceType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "propertyScope": {
+          "type": "string",
+          "enum": ["Organisation-wide", "BSCP", "DEMO-RMS"]
+        },
+        "accessScope": {
+          "type": "array",
+          "description": "Bounded capability allowlist (max 12)."
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["Approved", "Draft", "Reference only", "Review due", "Superseded"]
+        },
+        "groundingEligible": {
+          "type": "boolean"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["Current", "Draft", "Review due", "Superseded"]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "owner": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "retrievalStatus": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "citationId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "citationLabel": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "contentText": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "isDemonstrationSample": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "category",
+        "authority",
+        "sourceType",
+        "propertyScope",
+        "accessScope",
+        "approvalStatus",
+        "groundingEligible",
+        "reviewStatus",
+        "version",
+        "owner",
+        "ownerUid",
+        "retrievalStatus",
+        "citationId",
+        "citationLabel",
+        "summary",
+        "contentText",
+        "isDemonstrationSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KnowledgeRevision": {
+      "title": "KnowledgeRevision",
+      "description": "Immutable historical snapshot of a KnowledgeDocument for version history and rollback.",
+      "type": "object",
+      "properties": {
+        "revisionId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authority": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "owner": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "contentText": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["Approved", "Draft", "Reference only", "Review due", "Superseded"]
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["Current", "Draft", "Review due", "Superseded"]
+        },
+        "groundingEligible": {
+          "type": "boolean"
+        },
+        "changeSummary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "editedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "editedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "revisionId",
+        "sourceId",
+        "version",
+        "title",
+        "category",
+        "authority",
+        "owner",
+        "summary",
+        "contentText",
+        "approvalStatus",
+        "reviewStatus",
+        "groundingEligible",
+        "changeSummary",
+        "editedByUid",
+        "editedByName",
+        "createdAt"
+      ]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Append-only governance audit record for edits, approvals, rollbacks, backups, and PMS checks.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "knowledge.upload",
+            "knowledge.edit",
+            "knowledge.ai_draft",
+            "knowledge.governance",
+            "knowledge.rollback",
+            "backup.export",
+            "backup.import",
+            "pms.configure",
+            "pms.test",
+            "auth.signin"
+          ]
+        },
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "propertyId": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "targetTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "action",
+        "actorUid",
+        "actorName",
+        "propertyId",
+        "targetId",
+        "targetTitle",
+        "detail",
+        "createdAt"
+      ]
+    },
+    "PropertyPmsIntegration": {
+      "title": "PropertyPmsIntegration",
+      "description": "Non-secret PMS adapter mapping configuration per property (credentials stay server-side only).",
+      "type": "object",
+      "properties": {
+        "propertyId": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"]
+        },
+        "pmsProvider": {
+          "type": "string",
+          "enum": ["NewBook", "RMS", "Synthetic"]
+        },
+        "siteCode": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "syncMode": {
+          "type": "string",
+          "enum": ["read-only", "synthetic-fallback"]
+        },
+        "refreshIntervalMinutes": {
+          "type": "integer"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "propertyId",
+        "pmsProvider",
+        "siteCode",
+        "syncMode",
+        "refreshIntervalMinutes",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParkWorksFeature": {
+      "title": "ParkWorksFeature",
+      "description": "Custom planning and works feature marker placed on the Bridport Park Planning Map.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyId": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"]
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "featureType": {
+          "type": "string",
+          "enum": [
+            "Works Zone",
+            "Infrastructure",
+            "Utility / Service",
+            "Hazard / Tree",
+            "Upgrade Plan",
+            "Signage / Access",
+            "Custom Marker",
+            "Annual Site"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Planned", "In Progress", "On Hold", "Completed"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Urgent"]
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "dms": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "precinct": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "geometryType": {
+          "type": "string",
+          "enum": ["point", "area", "line"],
+          "description": "Whether this feature is a single GPS point, a polygon area, or a polyline path."
+        },
+        "polygon": {
+          "type": "array",
+          "description": "Bounded list (max 40) of { lat, lng } vertices defining an area polygon or line path."
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Optional YYYY-MM-DD start date for automatic map visibility (empty = always visible)."
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Optional YYYY-MM-DD finish date for automatic map visibility (empty = always visible)."
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "propertyId",
+        "code",
+        "label",
+        "featureType",
+        "status",
+        "priority",
+        "lat",
+        "lng",
+        "dms",
+        "precinct",
+        "notes",
+        "createdByUid",
+        "createdByName",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParkWorksNote": {
+      "title": "ParkWorksNote",
+      "description": "Planning and works note attached to a mapped park feature or custom works marker.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyId": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"]
+        },
+        "featureId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "featureCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "featureLabel": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "workType": {
+          "type": "string",
+          "enum": [
+            "Maintenance",
+            "Civil / Earthworks",
+            "Electrical / Power",
+            "Plumbing / Water",
+            "Landscaping / Trees",
+            "Planning / Upgrade",
+            "Inspection",
+            "General Note"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Open", "Planned", "In Progress", "On Hold", "Completed"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Urgent"]
+        },
+        "targetDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "propertyId",
+        "featureId",
+        "featureCode",
+        "featureLabel",
+        "title",
+        "body",
+        "workType",
+        "status",
+        "priority",
+        "targetDate",
+        "createdByUid",
+        "createdByName",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParkFeatureOverride": {
+      "title": "ParkFeatureOverride",
+      "description": "Persisted edits, done status, priority flag, or soft-delete state for a built-in Bridport park feature.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyId": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"]
+        },
+        "baseFeatureId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Entrance", "Powered Site", "Camp Site", "Annual Site", "Cabin", "Facility"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Planned", "In Progress", "On Hold", "Completed"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Urgent"]
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "dms": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "precinct": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Optional YYYY-MM-DD start date for automatic map visibility (empty = always visible)."
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Optional YYYY-MM-DD finish date for automatic map visibility (empty = always visible)."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "propertyId",
+        "baseFeatureId",
+        "code",
+        "label",
+        "category",
+        "status",
+        "priority",
+        "lat",
+        "lng",
+        "dms",
+        "precinct",
+        "notes",
+        "deleted",
+        "updatedByUid",
+        "updatedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FieldNote": {
+      "title": "FieldNote",
+      "description": "Rich operational note supporting typed text, digital pen canvas drawings, voice recording transcripts, and AI summaries.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyId": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["General", "Park Works", "Guest / Ops", "Meeting", "Inspection"]
+        },
+        "siteRef": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "textContent": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "transcript": {
+          "type": "string",
+          "maxLength": 80000
+        },
+        "aiSummary": {
+          "type": "string",
+          "maxLength": 25000
+        },
+        "summaryTemplate": {
+          "type": "string",
+          "enum": [
+            "quick_recap",
+            "contractor_brief",
+            "meeting_minutes",
+            "site_inspection",
+            "followup_draft"
+          ]
+        },
+        "speakerSegments": {
+          "type": "array",
+          "description": "Bounded list (max 80) of timestamped speaker-diarized dialogue segments."
+        },
+        "memories": {
+          "type": "object",
+          "description": "Structured operational memory cards: keyDecisions, peopleMentioned, sitesMentioned, highlights (each max 15)."
+        },
+        "reminders": {
+          "type": "array",
+          "description": "Bounded list (max 25) of extracted or manual follow-up reminders with due dates, priority, snooze, and Park Map link."
+        },
+        "drawingImageDataUrl": {
+          "type": "string",
+          "maxLength": 500000,
+          "pattern": "^$|^data:image/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$"
+        },
+        "paperStyle": {
+          "type": "string",
+          "enum": ["ruled", "grid", "dot", "blank"]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "propertyId",
+        "title",
+        "category",
+        "siteRef",
+        "textContent",
+        "transcript",
+        "aiSummary",
+        "drawingImageDataUrl",
+        "paperStyle",
+        "pinned",
+        "ownerUid",
+        "createdByName",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyDashboardReport": {
+      "title": "DailyDashboardReport",
+      "description": "Complete daily operational dashboard report storing verified 07:00 Morning, 12:00 Midday, and 16:00 Afternoon snapshots with capture dates and times for historical comparison.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyId": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"]
+        },
+        "propertyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "reportDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "latestSlot": {
+          "type": "string",
+          "enum": ["07:00", "12:00", "16:00"]
+        },
+        "slot0700": {
+          "type": "object",
+          "description": "Verified 07:00 Morning dashboard snapshot with exact capture timestamp, occupancy, guest counts, arrivals/departures, Ex-GST revenue, and source report names."
+        },
+        "slot1200": {
+          "type": "object",
+          "description": "Verified 12:00 Midday dashboard snapshot with exact capture timestamp, occupancy, guest counts, arrivals/departures, Ex-GST revenue, and source report names."
+        },
+        "slot1600": {
+          "type": "object",
+          "description": "Verified 16:00 Afternoon dashboard snapshot with exact capture timestamp, occupancy, guest counts, arrivals/departures, Ex-GST revenue, and source report names."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "propertyId",
+        "propertyName",
+        "reportDate",
+        "timezone",
+        "latestSlot",
+        "updatedByUid",
+        "updatedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParkPlumbingItem": {
+      "title": "ParkPlumbingItem",
+      "description": "User-added plumbing valves/hydrants/pipes and persisted edits or soft-deletes of built-in Bridport Park plumbing mains items.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyId": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"]
+        },
+        "itemKind": {
+          "type": "string",
+          "enum": ["valve", "pipe"]
+        },
+        "baseItemId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$",
+          "description": "Empty string for custom added plumbing items, or the built-in plumbing asset ID for overrides/soft-deletes."
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subType": {
+          "type": "string",
+          "enum": ["SV", "GV", "FC", "TAP", "FH", "FHR", "main-100mm", "branch", "loop"]
+        },
+        "diameterLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "color": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "precinct": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "points": {
+          "type": "array",
+          "description": "Bounded list (max 60) of { lat, lng } polyline vertices for pipe runs (empty for valves)."
+        },
+        "affectedSites": {
+          "type": "array",
+          "description": "Bounded list (max 120) of affected/served site or facility codes."
+        },
+        "isolationProcedure": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "sourceSheets": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "propertyId",
+        "itemKind",
+        "baseItemId",
+        "deleted",
+        "code",
+        "label",
+        "subType",
+        "diameterLabel",
+        "color",
+        "precinct",
+        "lat",
+        "lng",
+        "points",
+        "affectedSites",
+        "isolationProcedure",
+        "notes",
+        "sourceSheets",
+        "updatedByUid",
+        "updatedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParkMapLayer": {
+      "title": "ParkMapLayer",
+      "description": "User-uploaded map overlay layer (KML, KMZ, GeoJSON, GPX vector data or georeferenced PNG/JPEG/WebP/GIF/SVG image overlay) persisted per property.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyId": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "layerKind": {
+          "type": "string",
+          "enum": ["vector", "image"]
+        },
+        "sourceFormat": {
+          "type": "string",
+          "enum": ["kml", "kmz", "geojson", "gpx", "png", "jpeg", "webp", "gif", "svg"]
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "bounds": {
+          "type": "object",
+          "description": "Geographic bounding box { north, south, east, west } for Fit-to-Layer camera control."
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "maxLength": 550000,
+          "pattern": "^$|^data:image/(png|webp|jpeg|gif);base64,[A-Za-z0-9+/=]+$"
+        },
+        "imagePlacement": {
+          "type": "object",
+          "description": "Georeferenced placement parameters { centerLat, centerLng, widthMeters, heightMeters, rotationDeg, lockAspect, naturalWidth, naturalHeight } for image overlays."
+        },
+        "vectorItems": {
+          "type": "array",
+          "description": "Bounded list (max 150) of parsed KML/KMZ/GeoJSON/GPX vector features (points, lines, polygons) with { id, kind, name, description, color, strokeWidth, fillOpacity, points }."
+        },
+        "featureCount": {
+          "type": "number"
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "propertyId",
+        "name",
+        "layerKind",
+        "sourceFormat",
+        "fileName",
+        "visible",
+        "opacity",
+        "color",
+        "notes",
+        "bounds",
+        "imageDataUrl",
+        "imagePlacement",
+        "vectorItems",
+        "featureCount",
+        "createdByUid",
+        "createdByName",
+        "updatedByUid",
+        "updatedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private staff profile documents containing email, role, assignedProperties, and capabilities."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Trusted admin allowlist records."
+    },
+    "/knowledgeSources/{sourceId}": {
+      "schema": { "$ref": "#/entities/KnowledgeDocument" },
+      "description": "Governed HBA Knowledge Library documents synchronized across properties and devices."
+    },
+    "/knowledgeSources/{sourceId}/revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/KnowledgeRevision" },
+      "description": "Immutable revision history snapshots for Knowledge documents."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Append-only governance audit trail."
+    },
+    "/propertyIntegrations/{propertyId}": {
+      "schema": { "$ref": "#/entities/PropertyPmsIntegration" },
+      "description": "Non-secret PMS adapter mapping configuration per property."
+    },
+    "/parkWorksFeatures/{featureId}": {
+      "schema": { "$ref": "#/entities/ParkWorksFeature" },
+      "description": "Custom planning and works features added to the Park Planning Map."
+    },
+    "/parkWorksNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/ParkWorksNote" },
+      "description": "Planning and works notes attached to park sites, facilities, or custom map features."
+    },
+    "/parkFeatureOverrides/{overrideId}": {
+      "schema": { "$ref": "#/entities/ParkFeatureOverride" },
+      "description": "Persisted edits, done status, priority level, or soft-delete state for built-in park features."
+    },
+    "/fieldNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/FieldNote" },
+      "description": "Typed, handwritten digital-pen, and voice-transcribed operational field notes with AI summaries."
+    },
+    "/dailyDashboardReports/{reportId}": {
+      "schema": { "$ref": "#/entities/DailyDashboardReport" },
+      "description": "Complete daily operational dashboard reports archiving 07:00, 12:00, and 16:00 snapshots for historical comparison."
+    },
+    "/parkPlumbingItems/{itemId}": {
+      "schema": { "$ref": "#/entities/ParkPlumbingItem" },
+      "description": "Custom added plumbing valves/hydrants/pipes and persisted edits or soft-deletes of built-in park plumbing mains items."
+    },
+    "/parkMapLayers/{layerId}": {
+      "schema": { "$ref": "#/entities/ParkMapLayer" },
+      "description": "User-uploaded custom map layers (KML, KMZ, GeoJSON, GPX vector layers and georeferenced PNG/JPEG/WebP/GIF/SVG image overlays)."
+    }
+  }
+}

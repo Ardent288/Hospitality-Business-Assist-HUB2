@@ -1,0 +1,11 @@
+{
+  "name": "Remix HBA AI",
+  "description": "Hospitality Business Assist operational AI assistant for multi-property hospitality administration, governed knowledge retrieval, and voice interaction.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,1088 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --hba-navy: #2F3B69;
+    --hba-navy-hover: #232D54;
+    --hba-ink: #1B2340;
+    --hba-canvas: #F4F5FA;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: #F4F5FA;
+    color: #1B2340;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #2F3B69;
+    outline-offset: 2px;
+  }
+}
+
+/* =========================================================================
+   Scoped styles for integrated HBA Admin Hub operational modules
+   (Today, Enquiries, Guests, Tasks, Operational Snapshot Reports, Automations)
+   Isolated inside .hba-hub-scope so Tailwind utilities remain unaffected.
+   ========================================================================= */
+.hba-hub-scope {
+  --hba-primary: #2F3B69;
+  --hba-primary-dark: #232D50;
+  --hba-primary-light: #E8EBF5;
+  --hba-on-primary: #FFFFFF;
+  --hba-background: #F4F6FA;
+  --hba-surface: #FFFFFF;
+  --hba-border: #DDE1EC;
+  --hba-text: #20263A;
+  --hba-text-muted: #5E667A;
+  --hba-accent: #DCE2F4;
+  --hba-success: #34725E;
+  --hba-warning: #805500;
+  --hba-danger: #A23535;
+  color: var(--hba-text);
+}
+
+.hba-hub-scope .content {
+  padding: 20px 24px 32px;
+  max-width: 1360px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.hba-hub-scope .panel {
+  background: var(--hba-surface);
+  border: 1px solid var(--hba-border);
+  border-radius: 10px;
+}
+
+.hba-hub-scope .panelhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--hba-border);
+}
+
+.hba-hub-scope .panelhead h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--hba-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hba-hub-scope .panelhead p {
+  margin: 3px 0 0;
+  font-size: 11px;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .panelhead button {
+  background: none;
+  border: 0;
+  color: var(--hba-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hba-hub-scope .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.hba-hub-scope .cards article {
+  background: var(--hba-surface);
+  border: 1px solid var(--hba-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.hba-hub-scope .cards article span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .cards article strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 5px 0 3px;
+  color: var(--hba-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hba-hub-scope .cards article small {
+  display: block;
+  font-size: 11px;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .cards small.warn {
+  color: var(--hba-warning);
+}
+
+.hba-hub-scope .tablepanel {
+  overflow-x: auto;
+}
+
+.hba-hub-scope .tablepanel table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+.hba-hub-scope .tablepanel th {
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--hba-text-muted);
+  background: #F8F9FC;
+  border-bottom: 1px solid var(--hba-border);
+  white-space: nowrap;
+}
+
+.hba-hub-scope .tablepanel td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--hba-border);
+  vertical-align: middle;
+}
+
+.hba-hub-scope .tablepanel tr:last-child td {
+  border-bottom: 0;
+}
+
+.hba-hub-scope .emptyTable,
+.hba-hub-scope .emptyState {
+  padding: 24px 18px;
+  color: var(--hba-text-muted);
+  font-size: 13px;
+}
+
+.hba-hub-scope .emptyState {
+  text-align: center;
+}
+
+.hba-hub-scope .emptyState h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--hba-text);
+}
+
+.hba-hub-scope .emptyState p {
+  margin: 6px auto;
+  max-width: 560px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.hba-hub-scope .pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #E6F2EC;
+  color: var(--hba-success);
+  white-space: nowrap;
+}
+
+.hba-hub-scope .statusPill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--hba-primary-light);
+  color: var(--hba-primary-dark);
+}
+
+.hba-hub-scope .statusPill.warn {
+  background: #FFF3DB;
+  color: var(--hba-warning);
+}
+
+.hba-hub-scope .statusPill.urgent {
+  background: #FBE4E4;
+  color: #8A1F1F;
+  font-weight: 700;
+}
+
+.hba-hub-scope .attentionrow {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--hba-border);
+}
+
+.hba-hub-scope .attentionrow:last-child {
+  border-bottom: 0;
+}
+
+.hba-hub-scope .attentionrow > b {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #FFF3DB;
+  color: var(--hba-warning);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.hba-hub-scope .attentionDetail {
+  grid-template-columns: 34px minmax(0, 1fr);
+}
+
+.hba-hub-scope .attentionDetail strong {
+  display: block;
+  font-size: 13px;
+  color: var(--hba-text);
+}
+
+.hba-hub-scope .attentionDetail span {
+  display: block;
+  font-size: 11px;
+  color: var(--hba-text-muted);
+  margin-top: 2px;
+}
+
+.hba-hub-scope .settingsGrid {
+  display: grid;
+  grid-template-columns: minmax(110px, 155px) minmax(0, 1fr);
+  margin: 0;
+  font-size: 12px;
+}
+
+.hba-hub-scope .settingsGrid dt {
+  padding: 8px 14px;
+  color: var(--hba-text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--hba-border);
+}
+
+.hba-hub-scope .settingsGrid dd {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--hba-text);
+  font-weight: 500;
+  border-bottom: 1px solid var(--hba-border);
+  overflow-wrap: anywhere;
+}
+
+.hba-hub-scope .settingsSection {
+  padding: 14px 18px;
+  border-top: 1px solid var(--hba-border);
+}
+
+.hba-hub-scope .settingsSection h3,
+.hba-hub-scope .settingsSection h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hba-hub-scope .settingsSection p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--hba-text-muted);
+  line-height: 1.5;
+}
+
+/* Today / Enquiries / Guests */
+.hba-hub-scope .srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hba-hub-scope .todayPage {
+  display: grid;
+  gap: 15px;
+  align-content: start;
+}
+
+.hba-hub-scope .todayContext {
+  padding: 14px 19px;
+}
+
+.hba-hub-scope .todayContext dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+}
+
+.hba-hub-scope .todayContext dt {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .todayContext dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hba-hub-scope .todayContext p {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .syntheticBanner {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--hba-primary-light);
+  border: 1px solid var(--hba-border);
+  border-radius: 8px;
+  color: var(--hba-primary-dark);
+  font-size: 12px;
+}
+
+.hba-hub-scope .todayControls {
+  padding: 14px 19px;
+  display: grid;
+  gap: 12px;
+}
+
+.hba-hub-scope .searchField label,
+.hba-hub-scope .selectField label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--hba-text-muted);
+  margin-bottom: 4px;
+}
+
+.hba-hub-scope .searchField input {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid var(--hba-border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  background: #FFFFFF;
+}
+
+.hba-hub-scope .selectRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.hba-hub-scope .selectField select {
+  width: 100%;
+  border: 1px solid var(--hba-border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  background: var(--hba-surface);
+}
+
+.hba-hub-scope .filterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hba-hub-scope .filterGroup button,
+.hba-hub-scope .filterStatus button,
+.hba-hub-scope .rowAction,
+.hba-hub-scope .detailPanel .panelhead button,
+.hba-hub-scope .clearFilters {
+  border: 1px solid var(--hba-border);
+  background: var(--hba-surface);
+  color: var(--hba-primary-dark);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.hba-hub-scope .filterGroup button.filterOn {
+  background: var(--hba-primary);
+  color: var(--hba-on-primary);
+  border-color: var(--hba-primary);
+}
+
+.hba-hub-scope .filterStatus {
+  margin: 0;
+  font-size: 12px;
+  color: var(--hba-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.hba-hub-scope .muted {
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .rowSelected td {
+  background: var(--hba-primary-light);
+}
+
+.hba-hub-scope .enqLayout,
+.hba-hub-scope .guestLayout,
+.hba-hub-scope .taskLayout,
+.hba-hub-scope .automationLayout {
+  display: grid;
+  gap: 15px;
+  align-items: start;
+  min-width: 0;
+}
+
+.hba-hub-scope .enqLayout > *,
+.hba-hub-scope .guestLayout > *,
+.hba-hub-scope .taskLayout > *,
+.hba-hub-scope .automationLayout > * {
+  min-width: 0;
+}
+
+@media (min-width: 1280px) {
+  .hba-hub-scope .enqLayout.hasDetail,
+  .hba-hub-scope .guestLayout.hasDetail,
+  .hba-hub-scope .taskLayout.hasDetail,
+  .hba-hub-scope .automationLayout.hasDetail {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+  }
+}
+
+.hba-hub-scope .enquiryDetail h4 {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hba-primary-dark);
+}
+
+.hba-hub-scope .enquiryDetail .detailSubject {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.hba-hub-scope .linkedBooking,
+.hba-hub-scope .enquiryText,
+.hba-hub-scope .thread,
+.hba-hub-scope .draftReply {
+  border-top: 1px solid var(--hba-border);
+  margin-top: 12px;
+  padding: 6px 16px 10px;
+}
+
+.hba-hub-scope .enquiryText p,
+.hba-hub-scope .linkedBooking p {
+  font-size: 12.5px;
+  margin: 4px 0;
+  line-height: 1.5;
+}
+
+.hba-hub-scope .thread ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.hba-hub-scope .threadItem {
+  border: 1px solid var(--hba-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--hba-surface);
+}
+
+.hba-hub-scope .threadItem b {
+  display: block;
+  font-size: 12px;
+}
+
+.hba-hub-scope .threadItem span {
+  font-size: 11px;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .threadItem p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.hba-hub-scope .threadItem.staff-note {
+  background: #F4F6FA;
+}
+
+.hba-hub-scope .threadItem.historical-reply {
+  border-style: dashed;
+}
+
+.hba-hub-scope .draftReply label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--hba-text-muted);
+  margin-bottom: 4px;
+}
+
+.hba-hub-scope .draftReply textarea {
+  width: 100%;
+  border: 1px solid var(--hba-border);
+  border-radius: 7px;
+  padding: 10px;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  resize: vertical;
+  background: #FFFFFF;
+}
+
+.hba-hub-scope .draftLabel {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+
+.hba-hub-scope .draftActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.hba-hub-scope .draftActions button {
+  border: 1px solid var(--hba-border);
+  background: var(--hba-surface);
+  color: var(--hba-primary-dark);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hba-hub-scope .draftActions button:disabled,
+.hba-hub-scope .pmsCheck button:disabled,
+.hba-hub-scope .detailPanel .settingsSection button:disabled {
+  border: 1px dashed var(--hba-border);
+  background: #F4F6FA;
+  color: var(--hba-text-muted);
+  cursor: not-allowed;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+/* Guests detail */
+.hba-hub-scope .guestIdentity {
+  padding: 0 16px;
+}
+
+.hba-hub-scope .guestContextSection {
+  border-top: 1px solid var(--hba-border);
+  padding: 14px 16px;
+}
+
+.hba-hub-scope .guestContextSection > h4 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hba-primary-dark);
+}
+
+.hba-hub-scope .guestBookingCard {
+  border: 1px solid var(--hba-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #F8F9FC;
+}
+
+.hba-hub-scope .guestBookingCard + .guestBookingCard {
+  margin-top: 10px;
+}
+
+.hba-hub-scope .guestCardHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hba-hub-scope .guestCardHeading h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hba-hub-scope .guestEnquiryList {
+  display: grid;
+  gap: 10px;
+}
+
+.hba-hub-scope .guestEnquiryList article {
+  border: 1px solid var(--hba-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.hba-hub-scope .guestEnquiryList h5 {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 6px 0 4px;
+}
+
+.hba-hub-scope .guestEnquiryList p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .guestFlags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.hba-hub-scope .accessibilityFact {
+  padding: 10px 12px;
+  background: var(--hba-primary-light);
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--hba-primary-dark);
+}
+
+.hba-hub-scope .guestTasks ul,
+.hba-hub-scope .guestTimeline ol {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.hba-hub-scope .guestTasks li,
+.hba-hub-scope .guestTimeline li {
+  border-left: 3px solid var(--hba-primary);
+  padding: 2px 0 2px 10px;
+}
+
+.hba-hub-scope .guestTasks li b,
+.hba-hub-scope .guestTimeline li b {
+  display: block;
+  font-size: 12px;
+}
+
+.hba-hub-scope .guestTasks li span,
+.hba-hub-scope .guestTimeline li time,
+.hba-hub-scope .guestTimeline li p {
+  display: block;
+  font-size: 11px;
+  color: var(--hba-text-muted);
+  margin-top: 2px;
+}
+
+.hba-hub-scope .timelineSource {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--hba-primary-dark);
+  background: var(--hba-primary-light);
+  border-radius: 4px;
+  padding: 2px 5px;
+  margin-bottom: 4px;
+}
+
+.hba-hub-scope .readOnlyNote {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--hba-border);
+  font-size: 11px;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .balanceReview {
+  color: var(--hba-warning);
+  font-weight: 600;
+}
+
+/* Tasks & Reports & Automations */
+.hba-hub-scope .tasksPage,
+.hba-hub-scope .reportsPage,
+.hba-hub-scope .automationsPage {
+  display: grid;
+  gap: 15px;
+  align-content: start;
+  min-width: 0;
+}
+
+.hba-hub-scope .taskControls,
+.hba-hub-scope .automationControls {
+  padding: 14px 19px;
+  display: grid;
+  gap: 12px;
+}
+
+.hba-hub-scope .reportContext,
+.hba-hub-scope .automationContext {
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(300px, 1.2fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.hba-hub-scope .reportContext h2,
+.hba-hub-scope .automationContext h2 {
+  margin: 4px 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.hba-hub-scope .reportContext p,
+.hba-hub-scope .automationContext p {
+  margin: 0;
+  color: var(--hba-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.hba-hub-scope .reportEyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: var(--hba-primary);
+  text-transform: uppercase;
+}
+
+.hba-hub-scope .reportContext dl,
+.hba-hub-scope .automationContext dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.hba-hub-scope .reportContext dt,
+.hba-hub-scope .automationContext dt {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .reportContext dd,
+.hba-hub-scope .automationContext dd {
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hba-hub-scope .reportSourceNote {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--hba-border);
+  border-radius: 8px;
+  background: var(--hba-primary-light);
+  color: var(--hba-primary-dark);
+  font-size: 11px;
+}
+
+.hba-hub-scope .reportMetrics {
+  padding: 15px;
+  gap: 10px;
+}
+
+.hba-hub-scope .reportBreakdown {
+  border-top: 1px solid var(--hba-border);
+  padding: 14px 18px 18px;
+}
+
+.hba-hub-scope .reportBreakdownHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.hba-hub-scope .reportBreakdownHead h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hba-hub-scope .reportBreakdownHead span {
+  color: var(--hba-text-muted);
+  font-size: 10px;
+}
+
+.hba-hub-scope .reportBars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 24px;
+}
+
+.hba-hub-scope .reportBar > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.hba-hub-scope .reportBarTrack {
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 4px;
+  background: var(--hba-primary-light);
+  overflow: hidden;
+}
+
+.hba-hub-scope .reportBarTrack span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--hba-primary);
+  border-radius: 4px;
+}
+
+.hba-hub-scope .reportAttentionList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.hba-hub-scope .reportAttentionList article {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--hba-border);
+}
+
+.hba-hub-scope .reportAttentionList h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hba-hub-scope .reportAttentionList p {
+  margin: 4px 0 0;
+  color: var(--hba-text-muted);
+  font-size: 11px;
+}
+
+.hba-hub-scope .reportSeverity {
+  align-self: start;
+  text-align: center;
+  border-radius: 12px;
+  padding: 4px 6px;
+  background: var(--hba-primary-light);
+  color: var(--hba-primary-dark);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hba-hub-scope .severityHigh {
+  background: #FBE4E4;
+  color: #8A1F1F;
+}
+
+.hba-hub-scope .severityMedium {
+  background: #FFF3DB;
+  color: var(--hba-warning);
+}
+
+.hba-hub-scope .severityLow {
+  background: #E6F2EC;
+  color: var(--hba-success);
+}
+
+/* Automations cards & detail */
+.hba-hub-scope .automationRecommendationList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  padding: 14px;
+}
+
+.hba-hub-scope .automationLayout.hasDetail .automationRecommendationList {
+  grid-template-columns: 1fr;
+}
+
+.hba-hub-scope .automationRecommendationList article {
+  border: 1px solid var(--hba-border);
+  border-radius: 9px;
+  padding: 13px;
+  background: #FFFFFF;
+}
+
+.hba-hub-scope .automationRecommendationTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hba-hub-scope .automationRecommendationTop span:not(.pill):not(.statusPill) {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--hba-primary);
+}
+
+.hba-hub-scope .automationRecommendationTop h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 3px 0 0;
+}
+
+.hba-hub-scope .automationRecommendationList > article > p {
+  font-size: 12px;
+  color: var(--hba-text-muted);
+  line-height: 1.5;
+  margin: 8px 0 10px;
+}
+
+.hba-hub-scope .automationRecommendationList dl {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 11px;
+}
+
+.hba-hub-scope .automationRecommendationList dl div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 11px;
+}
+
+.hba-hub-scope .automationRecommendationList dt {
+  font-weight: 700;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .automationRecommendationList dd {
+  margin: 0;
+}
+
+.hba-hub-scope .automationExplanation,
+.hba-hub-scope .automationLimitations,
+.hba-hub-scope .automationEvidence {
+  padding: 15px 18px;
+  border-top: 1px solid var(--hba-border);
+}
+
+.hba-hub-scope .automationExplanation h4,
+.hba-hub-scope .automationLimitations h4,
+.hba-hub-scope .automationEvidence h4 {
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0 0 7px;
+}
+
+.hba-hub-scope .automationExplanation h5 {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 10px 0 4px;
+  color: var(--hba-primary);
+  font-weight: 700;
+}
+
+.hba-hub-scope .automationExplanation p,
+.hba-hub-scope .automationLimitations p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--hba-text-muted);
+}
+
+.hba-hub-scope .futureCapability {
+  background: var(--hba-primary-light);
+}
+
+.hba-hub-scope .automationRecordList {
+  display: grid;
+  gap: 8px;
+}
+
+.hba-hub-scope .automationRecordList article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--hba-border);
+  border-radius: 7px;
+}
+
+.hba-hub-scope .automationRecordList article b {
+  display: block;
+  font-size: 12px;
+}
+
+.hba-hub-scope .automationRecordList article span {
+  display: block;
+  font-size: 10px;
+  color: var(--hba-text-muted);
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .hba-hub-scope .content {
+    padding: 16px 14px 28px;
+  }
+  .hba-hub-scope .reportContext,
+  .hba-hub-scope .automationContext {
+    grid-template-columns: 1fr;
+  }
+}
