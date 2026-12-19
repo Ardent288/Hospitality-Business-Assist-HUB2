@@ -3,6 +3,7 @@ import {
   browserLocalPersistence,
   browserPopupRedirectResolver,
   browserSessionPersistence,
+  connectAuthEmulator,
   getAuth,
   GoogleAuthProvider,
   indexedDBLocalPersistence,
@@ -12,6 +13,7 @@ import {
 } from 'firebase/auth';
 import {
   doc,
+  connectFirestoreEmulator,
   getDocFromServer,
   getFirestore,
   initializeFirestore,
@@ -28,10 +30,18 @@ const typedFirebaseConfig = firebaseConfig as typeof firebaseConfig & {
   firestoreDatabaseId?: string;
 };
 
-const app = initializeApp(firebaseConfig);
+export const captureEmulator = import.meta.env.VITE_HBA_CAPTURE_EMULATOR === 'true';
+if (captureEmulator && (!import.meta.env.DEV ||
+  (typeof window !== 'undefined' && !['127.0.0.1', 'localhost'].includes(window.location.hostname)))) {
+  throw new Error('Capture emulator mode requires a local development server.');
+}
+const activeFirebaseConfig = captureEmulator
+  ? { projectId: 'demo-hba-capture', apiKey: 'synthetic-key' }
+  : firebaseConfig;
+const app = initializeApp(activeFirebaseConfig);
 
 function createFirestoreInstance(): Firestore {
-  const dbId = typedFirebaseConfig.firestoreDatabaseId;
+  const dbId = captureEmulator ? undefined : typedFirebaseConfig.firestoreDatabaseId;
   try {
     return dbId
       ? initializeFirestore(app, { experimentalForceLongPolling: true }, dbId)
@@ -62,6 +72,10 @@ function createAuthInstance(): Auth {
 
 export const db: Firestore = createFirestoreInstance();
 export const auth: Auth = createAuthInstance();
+if (captureEmulator) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8187);
+}
 export const googleProvider = new GoogleAuthProvider();
 for (const scope of WORKSPACE_SCOPES) {
   googleProvider.addScope(scope);
@@ -124,8 +138,8 @@ export function getWorkspaceAccessToken(): string | null {
   return cachedWorkspaceAccessToken;
 }
 
-export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
-export const FIRESTORE_DATABASE_ID = typedFirebaseConfig.firestoreDatabaseId ?? '(default)';
+export const FIREBASE_PROJECT_ID = activeFirebaseConfig.projectId;
+export const FIRESTORE_DATABASE_ID = captureEmulator ? '(default)' : typedFirebaseConfig.firestoreDatabaseId ?? '(default)';
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'phils.it@gmail.com';
 export const BOOTSTRAPPED_ADMIN_EMAILS = [
   'phils.it@gmail.com',

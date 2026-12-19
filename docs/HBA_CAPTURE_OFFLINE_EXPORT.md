@@ -4,7 +4,7 @@
 
 Capture records and projects use IndexedDB object stores in `hba-capture-offline-v1`. Original media is stored as `Blob` objects in a separate media object store. Browser localStorage is not used for Capture binary data.
 
-The adapter is intended to retain records and media across refresh and browser restart, but that behavior has not been verified in a browser. There is no cloud synchronisation. Synchronisation status is never set to `SYNCED` by this interface.
+Capture records and media are retained locally. Cloud synchronization is available only in the explicitly configured emulator; production synchronization remains disabled.
 
 ## Recovery
 

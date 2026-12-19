@@ -94,6 +94,15 @@ export function listCaptureRecords(store: CaptureFixtureStore): CaptureRecord[] 
   return Array.from(store.records.values());
 }
 
+export function isCaptureLocalOnly(record: CaptureRecord): boolean {
+  return record.syncStatus !== 'SYNCED' &&
+    record.syncStatus !== 'CONFLICT' &&
+    !record.cloudConflict &&
+    !record.cloudOperationId &&
+    !record.cloudTombstone &&
+    typeof record.captureMetadata?.revision !== 'number';
+}
+
 export function updateCaptureDraft(
   store: CaptureFixtureStore,
   recordId: string,

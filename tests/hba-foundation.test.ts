@@ -8,11 +8,13 @@ import {
   createCaptureFixtureStore,
   prepareCaptureExport,
   filterCaptureRecords,
+  isCaptureLocalOnly,
   validateCaptureMedia,
   validateCaptureRecord,
 } from '../src/capture/captureService.ts';
 import type { CaptureRecord } from '../src/capture/captureTypes.ts';
 import { createCaptureExportZip, validateCaptureExport } from '../src/capture/captureExport.ts';
+import { detectCaptureRevisionConflict } from '../src/capture/captureSyncContracts.ts';
 import type { HbaIdentity, KnowledgeSource, SavedReportFile } from '../src/types/hba.ts';
 import {
   canApproveKnowledge,
@@ -137,6 +139,14 @@ describe('HBA governance regression utilities', () => {
 });
 
 describe('HBA Capture foundation', () => {
+  it('fails closed for cloud-linked records without hiding ordinary offline drafts', () => {
+    expect(isCaptureLocalOnly(capture())).toBe(true);
+    expect(isCaptureLocalOnly(capture({ syncStatus: 'QUEUED' }))).toBe(true);
+    expect(isCaptureLocalOnly(capture({ syncStatus: 'SYNCED' }))).toBe(false);
+    expect(isCaptureLocalOnly(capture({ captureMetadata: { revision: 1 } }))).toBe(false);
+    expect(isCaptureLocalOnly(capture({ cloudOperationId: 'uploaded' }))).toBe(false);
+    expect(isCaptureLocalOnly(capture({ syncStatus: 'CONFLICT' }))).toBe(false);
+  });
   it('validates provider-neutral records and allows coordinate-free captures', () => {
     expect(validateCaptureRecord(capture()).valid).toBe(true);
     expect(validateCaptureRecord(capture({ latitude: -1 })).valid).toBe(false);
@@ -188,6 +198,19 @@ describe('HBA Capture foundation', () => {
       storageReference: 'local://hba-capture-dev/MEDIA-1/field.jpg',
       captureTimestamp: '2026-12-18T00:00:00.000Z',
     }).valid).toBe(true);
+  });
+});
+
+describe('Capture synchronisation contracts', () => {
+  it('detects revision mismatches and rejects duplicate revisions', () => {
+    expect(detectCaptureRevisionConflict(1, 1)).toBe(false);
+    expect(detectCaptureRevisionConflict(1, 2)).toBe(true);
+    expect(detectCaptureRevisionConflict(2, 1)).toBe(true);
+  });
+
+  it('does not treat invalid revisions as conflict-safe', () => {
+    expect(detectCaptureRevisionConflict(0, 1)).toBe(true);
+    expect(detectCaptureRevisionConflict(NaN, 1)).toBe(true);
   });
 });
 

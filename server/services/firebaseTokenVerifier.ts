@@ -5,6 +5,7 @@ import {
   ALL_HBA_CAPABILITIES,
   findAuthorizedUserByEmail,
 } from './userDirectoryStore.ts';
+import { verifyCaptureEmulatorIdentity } from './captureFirebaseAdmin.ts';
 
 const BOOTSTRAPPED_ADMIN_EMAILS = new Set([
   'phils.it@gmail.com',
@@ -46,6 +47,15 @@ export function isFirebaseConfiguredOnServer(): boolean {
 export async function verifyFirebaseIdToken(idToken: string): Promise<VerifiedTokenInfo | null> {
   const cleanToken = idToken.trim();
   if (!cleanToken || cleanToken.length < 40) return null;
+
+  if (process.env.HBA_CAPTURE_ADMIN_MODE === 'emulator') {
+    try {
+      return await verifyCaptureEmulatorIdentity(cleanToken);
+    } catch (error) {
+      console.error('[FirebaseTokenVerifier] Capture emulator verification failed:', error instanceof Error ? error.message : error);
+      return null;
+    }
+  }
 
   const cached = tokenCache.get(cleanToken);
   if (cached && cached.expiresAt > Date.now()) {
