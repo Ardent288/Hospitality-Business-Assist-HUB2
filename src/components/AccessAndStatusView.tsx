@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ClipboardList,
@@ -24,6 +24,7 @@ import type {
   AuthorizedUserRecord,
   ConnectionStatus,
   HbaUserRole,
+  HbaFirebaseIdentityMapping,
   PropertyId,
 } from '../types/hba';
 import { CHECK_UPDATES_EVENT } from './AppUpdateBanner';
@@ -103,6 +104,88 @@ export const AccessAndStatusView: React.FC = () => {
   const [savingUser, setSavingUser] = useState(false);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [mappingOpen, setMappingOpen] = useState(false);
+  const [mappings, setMappings] = useState<HbaFirebaseIdentityMapping[] | null>(null);
+  const [mappingUserId, setMappingUserId] = useState('');
+  const [mappingUid, setMappingUid] = useState('');
+  const [mappingOrganisation, setMappingOrganisation] = useState('');
+  const [mappingConfirmed, setMappingConfirmed] = useState(false);
+  const [mappingBusy, setMappingBusy] = useState(false);
+  const [mappingError, setMappingError] = useState<string | null>(null);
+  const [projectionJobs, setProjectionJobs] = useState<Array<{ id: string; attempts: number; lastError?: string }>>([]);
+  const selectedMappingUser = useRef('');
+
+  const selectMappingUser = async (userId: string) => {
+    selectedMappingUser.current = userId;
+    setMappingUserId(userId);
+    setMappingConfirmed(false);
+    setProjectionJobs([]);
+    if (!userId) return;
+    try {
+      const jobs = await userDirectoryService.listCaptureProjectionJobs(userId, activePropertyId);
+      if (selectedMappingUser.current === userId) setProjectionJobs(jobs);
+    } catch (error) {
+      if (selectedMappingUser.current === userId) {
+        setMappingError(error instanceof Error ? error.message : 'Unable to load Capture projection jobs.');
+      }
+    }
+  };
+
+  const loadMappings = async () => {
+    setMappingBusy(true);
+    setMappingError(null);
+    try {
+      setMappings(await userDirectoryService.listFirebaseMappings(activePropertyId));
+    } catch (error) {
+      setMappings(null);
+      setMappingError(error instanceof Error ? error.message : 'Unable to load Firebase mappings.');
+    } finally {
+      setMappingBusy(false);
+    }
+  };
+
+  const manageMapping = async (action: 'approve' | 'revoke' | 'retry') => {
+    if (!mappingUserId) {
+      setMappingError('Select a user.');
+      return;
+    }
+    setMappingBusy(true);
+    setMappingError(null);
+    try {
+      if (action === 'approve') {
+        await userDirectoryService.approveFirebaseMapping({
+          userId: mappingUserId, propertyId: activePropertyId,
+          firebaseUid: mappingUid.trim(), organisationId: mappingOrganisation.trim(),
+          bindingConfirmed: mappingConfirmed,
+        });
+      } else if (action === 'revoke') {
+        await userDirectoryService.revokeFirebaseMapping(mappingUserId, activePropertyId);
+      } else {
+        await userDirectoryService.retryFirebaseProjection(mappingUserId, activePropertyId);
+      }
+      setMappings(await userDirectoryService.listFirebaseMappings(activePropertyId));
+      setProjectionJobs(await userDirectoryService.listCaptureProjectionJobs(mappingUserId, activePropertyId));
+      setMappingConfirmed(false);
+    } catch (error) {
+      setMappings(null);
+      setMappingError(error instanceof Error ? error.message : 'Unable to update Firebase mapping.');
+    } finally {
+      setMappingBusy(false);
+    }
+  };
+
+  const provisionOrganisation = async () => {
+    setMappingBusy(true);
+    setMappingError(null);
+    try {
+      await userDirectoryService.provisionCaptureOrganisation(mappingOrganisation.trim());
+      setUsersSuccess('Capture organisation provisioned for the emulator.');
+    } catch (error) {
+      setMappingError(error instanceof Error ? error.message : 'Unable to provision Capture organisation.');
+    } finally {
+      setMappingBusy(false);
+    }
+  };
 
   // Governance Audit Logs (server + live Firestore merged)
   const [serverLogs, setServerLogs] = useState<AuditLogEntry[]>([]);
@@ -688,6 +771,59 @@ export const AccessAndStatusView: React.FC = () => {
                   >
                     Dismiss
                   </button>
+                </div>
+              )}
+
+              {activeIdentity.role === 'admin' && (
+                <div className="rounded border border-[#D9DDEC] p-3 space-y-3">
+                  <button type="button" className="text-xs font-semibold text-[#2F3B69]"
+                    onClick={() => { setMappingOpen(!mappingOpen); if (!mappingOpen) void loadMappings(); }}>
+                    {mappingOpen ? 'Hide' : 'Review'} Firebase UID mappings (emulator only)
+                  </button>
+                  {mappingOpen && (
+                    <div className="space-y-2 text-xs">
+                      <p>Mappings require an existing active organisation membership and do not grant Capture capabilities.</p>
+                      {mappingError && <p role="alert" className="text-[#B91C1C]">{mappingError}</p>}
+                      <label className="block">
+                        User
+                        <select value={mappingUserId} onChange={(event) => void selectMappingUser(event.target.value)}
+                          className="ml-2 border border-[#C2C8DF] rounded p-1">
+                          <option value="">Select a user</option>
+                          {users.map((user) => {
+                            const active = mappings?.find((mapping) => mapping.hbaUserId === user.id && mapping.mappingStatus === 'ACTIVE');
+                            return <option key={user.id} value={user.id}>{user.displayName} — {mappings ? (active ? 'Mapped' : 'Unmapped') : 'Status unavailable'}</option>;
+                          })}
+                        </select>
+                      </label>
+                      {mappings?.filter((mapping) => mapping.hbaUserId === mappingUserId).map((mapping) => (
+                        <p key={`${mapping.firebaseUid}-${mapping.verifiedAt}`}>
+                          {mapping.mappingStatus}: {mapping.firebaseUid} / {mapping.organisationId} / {mapping.firebaseProjectId}
+                        </p>
+                      ))}
+                      {projectionJobs.map((job) => (
+                        <p key={job.id} role="alert">Pending projection ({job.attempts} failed attempts): {job.lastError ?? 'Waiting to reconcile'}</p>
+                      ))}
+                      <label className="block">Firebase UID
+                        <input value={mappingUid} onChange={(event) => { setMappingUid(event.target.value); setMappingConfirmed(false); }}
+                          className="ml-2 border border-[#C2C8DF] rounded p-1" />
+                      </label>
+                      <label className="block">Organisation ID
+                        <input value={mappingOrganisation} onChange={(event) => { setMappingOrganisation(event.target.value); setMappingConfirmed(false); }}
+                          className="ml-2 border border-[#C2C8DF] rounded p-1" />
+                      </label>
+                      <label className="block">
+                        <input type="checkbox" checked={mappingConfirmed} onChange={(event) => setMappingConfirmed(event.target.checked)} />
+                        {' '}I have independently verified that this UID belongs to the selected user.
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" disabled={mappingBusy} onClick={() => void loadMappings()} className="border rounded p-1">Refresh mappings</button>
+                        <button type="button" disabled={mappingBusy || !mappings || !mappingOrganisation.trim()} onClick={() => void provisionOrganisation()} className="border rounded p-1">Provision organisation</button>
+                        <button type="button" disabled={mappingBusy || !mappings || !mappingConfirmed} onClick={() => void manageMapping('approve')} className="border rounded p-1">Approve mapping</button>
+                        <button type="button" disabled={mappingBusy || !mappings} onClick={() => void manageMapping('revoke')} className="border rounded p-1">Revoke mapping</button>
+                        <button type="button" disabled={mappingBusy || !mappings} onClick={() => void manageMapping('retry')} className="border rounded p-1">Retry projection</button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 

@@ -66,6 +66,12 @@ export interface CaptureRecord {
   coordinateReferenceSystem: 'EPSG:4326';
   captureMetadata: Record<string, unknown>;
   schemaVersion: '1.0';
+  cloudTombstone?: boolean;
+  cloudOperationId?: string;
+  cloudConflict?: {
+    local: CaptureRecord;
+    remote: CaptureRecord;
+  };
 }
 
 export interface CaptureProject {

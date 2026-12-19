@@ -14,9 +14,15 @@ import {
   X,
 } from 'lucide-react';
 import { useSecurityContext } from '../context/SecurityContextProvider';
+import { auth, captureEmulator } from '../firebase';
+import {
+  getCaptureEmulatorAuthorization,
+  type CaptureEmulatorAuthorization,
+} from '../capture/captureEmulatorAuthorization';
 import {
   createCaptureDraft,
   filterCaptureRecords,
+  isCaptureLocalOnly,
   updateCaptureDraft,
   validateCaptureMedia,
   validateCaptureRecord,
@@ -27,7 +33,6 @@ import {
 } from '../capture/capturePersistence';
 import {
   deleteCaptureMedia,
-  deleteCaptureRecord,
   estimateCaptureStorage,
   listCaptureMedia,
   listCaptureProjects,
@@ -35,9 +40,25 @@ import {
   putCaptureMedia,
   putCaptureProject,
   putCaptureRecord,
+  persistCaptureChange,
+  saveCaptureOfflineDraft,
+  approveLegacyCaptureCreates,
+  reconcileCaptureCloudRecords,
+  listCaptureQueue,
+  type CaptureQueueOperation,
   type StoredCaptureMedia,
 } from '../capture/captureIndexedDb';
 import { createCaptureExportZip, validateCaptureExport } from '../capture/captureExport';
+import {
+  getCaptureSyncConfiguration,
+  createCurrentCaptureEmulatorQueueProcessor,
+  processCaptureQueue,
+  reconcileCaptureEmulatorConflicts,
+  selectCaptureEmulatorQueueRecords,
+  saveCaptureChange,
+  subscribeCaptureCloud,
+  type CaptureFirstSyncReview,
+} from '../capture/captureSyncService';
 import {
   CAPTURE_RECORD_TYPES,
   type CaptureMediaReference,
@@ -67,11 +88,11 @@ function mediaTypeForFile(file: File): CaptureMediaReference['mediaType'] {
   return 'OTHER';
 }
 
-function emptyDraft(propertyId?: string): CaptureRecord {
+function emptyDraft(propertyId?: string, organisationId = 'DEV-ORG'): CaptureRecord {
   const now = new Date().toISOString();
   return {
     recordId: makeId('CAP'),
-    organisationId: 'DEV-ORG',
+    organisationId,
     recordType: 'GENERAL_NOTE',
     title: '',
     description: '',
@@ -90,17 +111,40 @@ function emptyDraft(propertyId?: string): CaptureRecord {
 }
 
 export const HbaCaptureView: React.FC = () => {
-  const { authorized, activeIdentity, activeProperty, activePropertyId, hasCapability } = useSecurityContext();
-  const canView = authorized && hasCapability('capture.view');
-  const canManage = canView && hasCapability('capture.manage');
+  const { authorized, activeIdentity, activeProperty, activePropertyId, firebaseUser, hasCapability, refreshOperationalContext } = useSecurityContext();
+  const [emulatorAccess, setEmulatorAccess] = useState<{
+    propertyId: string;
+    grant: CaptureEmulatorAuthorization;
+  } | null>(null);
+  const [lastLocalScope, setLastLocalScope] = useState<{
+    propertyId: string;
+    grant: CaptureEmulatorAuthorization;
+  } | null>(null);
+  const [offline, setOffline] = useState(() => !navigator.onLine);
+  const currentEmulatorAccess = captureEmulator && firebaseUser &&
+    emulatorAccess?.propertyId === activePropertyId && emulatorAccess.grant.firebaseUid === firebaseUser.uid
+    ? emulatorAccess.grant : null;
+  const offlineLocalAccess = captureEmulator && offline && firebaseUser && auth.currentUser === firebaseUser && firebaseUser.emailVerified &&
+    !firebaseUser.isAnonymous && lastLocalScope?.propertyId === activePropertyId &&
+    lastLocalScope.grant.firebaseUid === firebaseUser.uid ? lastLocalScope.grant : null;
+  const scopedAccess = currentEmulatorAccess ?? offlineLocalAccess;
+  const canView = captureEmulator ? Boolean((authorized && currentEmulatorAccess?.captureView) || offlineLocalAccess?.captureView)
+    : authorized && hasCapability('capture.view');
+  const canManage = canView && (captureEmulator ? Boolean(scopedAccess?.captureManage) : hasCapability('capture.manage'));
+  const emulatorScope = scopedAccess && activePropertyId
+    ? `${scopedAccess.firebaseUid}:${scopedAccess.organisationId}:${activePropertyId}` : null;
+  const emulatorScopeRef = useRef(emulatorScope);
+  emulatorScopeRef.current = emulatorScope;
 
   const [records, setRecords] = useState<CaptureRecord[]>([]);
+  const [offlineDrafts, setOfflineDrafts] = useState<{ scope: string; records: CaptureRecord[] } | null>(null);
   const [projects, setProjects] = useState<CaptureProject[]>(seedDevelopmentProjects());
   const [mediaItems, setMediaItems] = useState<StoredCaptureMedia[]>([]);
   const [storageStatus, setStorageStatus] = useState({ usage: 0, quota: null as number | null });
   const [persistenceError, setPersistenceError] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<CaptureRecord | null>(null);
+  const [editingScope, setEditingScope] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<CaptureRecordType | 'ALL'>('ALL');
@@ -113,11 +157,151 @@ export const HbaCaptureView: React.FC = () => {
   const [mediaError, setMediaError] = useState('');
   const [showExport, setShowExport] = useState(false);
   const [exportPreview, setExportPreview] = useState<ReturnType<typeof validateCaptureExport> | null>(null);
+  const [exportScope, setExportScope] = useState<string | null>(null);
   const [exportError, setExportError] = useState('');
   const [exportBusy, setExportBusy] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [syncEnabled, setSyncEnabled] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<'OFFLINE' | 'LOCAL' | 'QUEUED' | 'SYNCING' | 'SYNCED' | 'SYNC_FAILED' | 'CONFLICT'>('LOCAL');
+  const [lastSuccessfulSync, setLastSuccessfulSync] = useState<string | null>(null);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+  const [firstSyncReview, setFirstSyncReview] = useState<CaptureFirstSyncReview | null>(null);
+  const [reviewScope, setReviewScope] = useState<string | null>(null);
+  const [approvedIds, setApprovedIds] = useState<string[]>([]);
+  const [legacyReview, setLegacyReview] = useState<Array<{ record: CaptureRecord; operation: CaptureQueueOperation }>>([]);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
+
+  useEffect(() => {
+    const update = () => {
+      setOffline(!navigator.onLine);
+      if (captureEmulator && navigator.onLine && firebaseUser) void refreshOperationalContext();
+    };
+    window.addEventListener('offline', update);
+    window.addEventListener('online', update);
+    return () => {
+      window.removeEventListener('offline', update);
+      window.removeEventListener('online', update);
+    };
+  }, [firebaseUser, refreshOperationalContext]);
+
+  useEffect(() => {
+    if (!offlineLocalAccess || !emulatorScope || !firebaseUser) {
+      setOfflineDrafts(null);
+      return;
+    }
+    let active = true;
+    void Promise.all([listCaptureRecordsIndexedDb(), listCaptureQueue()]).then(([savedRecords, queue]) => {
+      if (!active) return;
+      const queued = new Set(queue.map((operation) => operation.recordId));
+      setOfflineDrafts({
+        scope: emulatorScope,
+        records: savedRecords.filter((record) => record.organisationId === offlineLocalAccess.organisationId &&
+          record.propertyId === activePropertyId && record.syncStatus === 'LOCAL' && isCaptureLocalOnly(record) &&
+          record.captureMetadata.localOwnerUid === firebaseUser.uid && !queued.has(record.recordId)),
+      });
+    }).catch((error: unknown) => {
+      if (active) setPersistenceError(error instanceof Error ? error.message : 'Offline drafts are unavailable.');
+    });
+    return () => { active = false; };
+  }, [offlineLocalAccess, emulatorScope, firebaseUser, activePropertyId]);
+
+  const requireEmulatorManage = async (): Promise<CaptureEmulatorAuthorization> => {
+    if (!firebaseUser || !activePropertyId) throw new Error('Capture authorization is unavailable.');
+    const grant = await getCaptureEmulatorAuthorization(firebaseUser, activePropertyId);
+    if (!grant.captureManage || grant.organisationId !== currentEmulatorAccess?.organisationId) {
+      throw new Error('Capture manage permission is required.');
+    }
+    return grant;
+  };
+
+  useEffect(() => {
+    if (!captureEmulator || !authorized || !firebaseUser || !activePropertyId) {
+      setEmulatorAccess(null);
+      return;
+    }
+    let active = true;
+    let timer: number | undefined;
+    const verify = async () => {
+      setEmulatorAccess(null);
+      try {
+        const grant = await getCaptureEmulatorAuthorization(firebaseUser, activePropertyId);
+        if (active) {
+          setEmulatorAccess({ propertyId: activePropertyId, grant });
+          setLastLocalScope({ propertyId: activePropertyId, grant });
+        }
+      } catch (error) {
+        if (active) {
+          setEmulatorAccess(null);
+          setPersistenceError(error instanceof Error ? error.message : 'Capture authorization is unavailable.');
+        }
+      } finally {
+        if (active) timer = window.setTimeout(() => void verify(), 3000);
+      }
+    };
+    const invalidate = () => setEmulatorAccess(null);
+    window.addEventListener('offline', invalidate);
+    void verify();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      window.removeEventListener('offline', invalidate);
+      setEmulatorAccess(null);
+    };
+  }, [authorized, firebaseUser, activePropertyId]);
+
+  const syncNow = async (retryApprovedCreates = false) => {
+    if (captureEmulator) {
+      setSyncStatus('SYNCING');
+      try {
+        const grant = await requireEmulatorManage();
+        const queue = await listCaptureQueue();
+        const unverifiedCreates = queue.filter((operation) => operation.operationType === 'CREATE' &&
+          !operation.firstSyncApproved && operation.recordSnapshot?.organisationId === grant.organisationId &&
+          operation.recordSnapshot.propertyId === activePropertyId);
+        const ids = selectCaptureEmulatorQueueRecords(queue, grant.organisationId, activePropertyId, retryApprovedCreates);
+        const processor = createCurrentCaptureEmulatorQueueProcessor(grant.organisationId);
+        try {
+          const result = await processor.process(ids);
+          await reconcileCaptureEmulatorConflicts(result.conflicts, grant.organisationId, activePropertyId);
+          setSyncStatus(result.conflicts.length ? 'CONFLICT' : result.failed ? 'SYNC_FAILED' : result.processed ? 'SYNCED' : 'QUEUED');
+          if (result.failed) {
+            const failed = (await listCaptureQueue()).find((operation) => ids.includes(operation.recordId) && operation.status === 'FAILED');
+            setPersistenceError(failed?.lastError ? `Capture retry failed: ${failed.lastError}` : 'Capture retry failed; changes remain queued.');
+          } else if (retryApprovedCreates && unverifiedCreates.length) {
+            setPersistenceError(`${unverifiedCreates.length} pending initial upload(s) lack recorded approval and were not retried.`);
+          } else if (result.processed) setPersistenceError('');
+          if (result.processed && !result.failed) setLastSuccessfulSync(new Date().toISOString());
+        } finally {
+          await processor.close();
+        }
+        await refreshStorage();
+      } catch (error) {
+        setSyncStatus('SYNC_FAILED');
+        setPersistenceError(error instanceof Error ? error.message : 'Cloud sync failed.');
+      }
+      return;
+    }
+    if (!getCaptureSyncConfiguration().enabled) {
+      setSyncStatus('LOCAL');
+      return;
+    }
+    setSyncStatus('SYNCING');
+    try {
+      const result = await processCaptureQueue();
+      const queue = await listCaptureQueue();
+      setPendingSyncCount(queue.filter((operation) => operation.status !== 'SYNCING').length);
+      if (result.conflicts.length > 0) setSyncStatus('CONFLICT');
+      else if (result.failed > 0) setSyncStatus('SYNC_FAILED');
+      else if (result.processed > 0) {
+        setLastSuccessfulSync(new Date().toISOString());
+        setSyncStatus('SYNCED');
+      } else setSyncStatus(queue.length > 0 ? 'QUEUED' : 'SYNCED');
+    } catch (error) {
+      setSyncStatus('SYNC_FAILED');
+      setPersistenceError(error instanceof Error ? error.message : 'Cloud sync failed.');
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -135,13 +319,11 @@ export const HbaCaptureView: React.FC = () => {
       const mediaIds = new Set(savedMedia.map((item) => item.mediaId));
       const reconciledRecords = savedRecords.map((record) => ({
         ...record,
-        syncStatus: record.syncStatus === 'SYNCED' ? 'LOCAL' as const : record.syncStatus,
         media: record.media.map((media) => ({
           ...media,
           storageStatus: mediaIds.has(media.mediaId) ? 'SAVED' as const : 'MISSING' as const,
         })),
       }));
-      for (const record of reconciledRecords) await putCaptureRecord(record);
       setRecords(reconciledRecords);
       setMediaItems(savedMedia);
       setProjects(nextProjects);
@@ -151,6 +333,68 @@ export const HbaCaptureView: React.FC = () => {
       if (!cancelled) setPersistenceError(error instanceof Error ? error.message : 'IndexedDB storage is unavailable.');
     });
     return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!currentEmulatorAccess || !firebaseUser || !activePropertyId) return;
+    const processor = createCurrentCaptureEmulatorQueueProcessor(currentEmulatorAccess.organisationId);
+    const unsubscribe = processor.subscribeProperty({
+      propertyId: activePropertyId,
+      indexedDb: indexedDB,
+      onApplied: () => {
+        void getCaptureEmulatorAuthorization(firebaseUser, activePropertyId)
+          .then(() => refreshStorage())
+          .catch((error: unknown) => {
+            setEmulatorAccess(null);
+            setPersistenceError(error instanceof Error ? error.message : 'Capture authorization is unavailable.');
+          });
+      },
+      onError: (error) => {
+        setEmulatorAccess(null);
+        setPersistenceError(error.message);
+      },
+    });
+    return () => { unsubscribe(); void processor.close(); };
+  }, [currentEmulatorAccess, firebaseUser, activePropertyId]);
+
+  useEffect(() => {
+    const configuration = getCaptureSyncConfiguration();
+    setSyncEnabled(configuration.enabled);
+    if (!configuration.enabled) return;
+    let unsubscribe = () => {};
+    unsubscribe = subscribeCaptureCloud(
+      (cloudRecords) => {
+        void (async () => {
+          await reconcileCaptureCloudRecords(cloudRecords);
+          await refreshStorage();
+          setLastSuccessfulSync(new Date().toISOString());
+        })().catch((error) => {
+          setSyncStatus('SYNC_FAILED');
+          setPersistenceError(error instanceof Error ? error.message : 'Cloud reconciliation failed.');
+        });
+      },
+      (error) => {
+        setSyncStatus('SYNC_FAILED');
+        setPersistenceError(error.message);
+      }
+    );
+    const interval = window.setInterval(() => {
+      void syncNow();
+    }, 30000);
+    const handleOnline = () => {
+      setSyncStatus('QUEUED');
+      void syncNow();
+    };
+    const handleOffline = () => setSyncStatus('OFFLINE');
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    void syncNow();
+    return () => {
+      unsubscribe();
+      window.clearInterval(interval);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
   }, []);
 
   if (!canView) {
@@ -164,11 +408,18 @@ export const HbaCaptureView: React.FC = () => {
     );
   }
 
-  const allowedPropertyIds = new Set(activeIdentity.assignedProperties);
-  const visibleRecords = records.filter(
+  const allowedPropertyIds = new Set(scopedAccess?.propertyIds ?? activeIdentity.assignedProperties);
+  const sourceRecords = offlineLocalAccess
+    ? offlineDrafts?.scope === emulatorScope ? offlineDrafts.records : []
+    : records;
+  const visibleRecords = sourceRecords.filter(
     (record) =>
-      record.organisationId === 'DEV-ORG' &&
-      (!record.propertyId || allowedPropertyIds.has(record.propertyId))
+      record.organisationId === (scopedAccess?.organisationId ?? 'DEV-ORG') &&
+      (captureEmulator || isCaptureLocalOnly(record)) &&
+      (!offlineLocalAccess || (record.syncStatus === 'LOCAL' && isCaptureLocalOnly(record) &&
+        record.captureMetadata.localOwnerUid === firebaseUser?.uid)) &&
+      (record.propertyId ? allowedPropertyIds.has(record.propertyId) :
+        captureEmulator ? Boolean(scopedAccess?.organisationWideCaptureAccess) : true)
   );
 
   const filtered = filterCaptureRecords(visibleRecords, {
@@ -183,50 +434,103 @@ export const HbaCaptureView: React.FC = () => {
 
   const startCreate = () => {
     if (!canManage) return;
-    setEditing(emptyDraft(activePropertyId || undefined));
+    const draft = emptyDraft(activePropertyId || undefined, scopedAccess?.organisationId);
+    if (captureEmulator && firebaseUser) draft.captureMetadata.localOwnerUid = firebaseUser.uid;
+    setEditing(draft);
+    setEditingScope(emulatorScope);
     setSelectedId(null);
     setIsCreating(true);
     setValidationErrors([]);
   };
 
   const refreshStorage = async () => {
-    const [savedRecords, savedMedia, estimate] = await Promise.all([
+    const [savedRecords, savedMedia, estimate, queue] = await Promise.all([
       listCaptureRecordsIndexedDb(),
       listCaptureMedia(),
       estimateCaptureStorage(),
+      listCaptureQueue(),
     ]);
     setRecords(savedRecords);
     setMediaItems(savedMedia);
     setStorageStatus(estimate);
+    if (offlineLocalAccess && emulatorScope && firebaseUser) {
+      const queued = new Set(queue.map((operation) => operation.recordId));
+      setOfflineDrafts({
+        scope: emulatorScope,
+        records: savedRecords.filter((record) => record.organisationId === offlineLocalAccess.organisationId &&
+          record.propertyId === activePropertyId && record.syncStatus === 'LOCAL' && isCaptureLocalOnly(record) &&
+          record.captureMetadata.localOwnerUid === firebaseUser.uid && !queued.has(record.recordId)),
+      });
+    }
+    setPendingSyncCount(queue.filter((operation) =>
+      (!captureEmulator || (operation.recordSnapshot?.organisationId === currentEmulatorAccess?.organisationId &&
+        operation.recordSnapshot?.propertyId === activePropertyId))).length);
   };
 
-  const saveDraft = () => {
-    if (!editing || !canManage) return;
+  const saveDraft = async () => {
+    if (!editing || !canManage || (captureEmulator && editingScope !== emulatorScope)) return;
     const validation = validateCaptureRecord(editing);
     setValidationErrors(validation.valid ? [] : validation.errors);
     if (!validation.valid) return;
-    if (isCreating) {
-      const store = createCaptureFixtureStore();
-      projects.forEach((project) => store.projects.set(project.projectId, project));
-      const created = createCaptureDraft(store, editing);
-      void putCaptureRecord(created).then(() => {
+    try {
+      if (offlineLocalAccess && (editing.organisationId !== offlineLocalAccess.organisationId ||
+          editing.propertyId !== activePropertyId || editing.captureMetadata.localOwnerUid !== firebaseUser?.uid ||
+          editing.syncStatus !== 'LOCAL' || !isCaptureLocalOnly(editing))) {
+        throw new Error('Only locally owned drafts for this property can be edited offline.');
+      }
+      if (captureEmulator && !offlineLocalAccess) {
+        if (!firebaseUser || !activePropertyId) throw new Error('Capture authorization is unavailable.');
+        const grant = await getCaptureEmulatorAuthorization(firebaseUser, activePropertyId);
+        if (!grant.captureManage || editing.organisationId !== grant.organisationId ||
+            (editing.propertyId ? !grant.propertyIds.includes(editing.propertyId) : !grant.organisationWideCaptureAccess)) {
+          throw new Error('Capture write access is unavailable for this record.');
+        }
+      }
+      if (isCreating) {
+        const store = createCaptureFixtureStore();
+        projects.forEach((project) => store.projects.set(project.projectId, project));
+        const created = createCaptureDraft(store, editing);
+        if (offlineLocalAccess && firebaseUser) await saveCaptureOfflineDraft(created, firebaseUser.uid, true);
+        else await saveCaptureChange(created, 'CREATE');
         setRecords((current) => [created, ...current]);
         setSelectedId(created.recordId);
-        void refreshStorage();
-      }).catch((error) => setPersistenceError(error instanceof Error ? error.message : 'Record could not be saved.'));
-    } else {
-      const store = createCaptureFixtureStore();
-      records.forEach((record) => store.records.set(record.recordId, record));
-      projects.forEach((project) => store.projects.set(project.projectId, project));
-      const updated = updateCaptureDraft(store, editing.recordId, editing);
-      void putCaptureRecord(updated).then(() => {
+      } else {
+        let updated: CaptureRecord;
+        if (captureEmulator && editing.syncStatus === 'SYNCED') {
+          const revision = editing.captureMetadata.revision;
+          if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 1) {
+            throw new Error('Cloud revision is unavailable.');
+          }
+          updated = { ...editing, syncStatus: 'QUEUED' };
+          await persistCaptureChange(updated, 'UPDATE', {
+            operationId: crypto.randomUUID(), recordId: updated.recordId, operationType: 'UPDATE',
+            localRevision: revision, queuedAt: new Date().toISOString(), attemptCount: 0,
+            status: 'QUEUED', recordSnapshot: updated,
+          });
+        } else {
+          const store = createCaptureFixtureStore();
+          records.forEach((record) => store.records.set(record.recordId, record));
+          projects.forEach((project) => store.projects.set(project.projectId, project));
+          updated = updateCaptureDraft(store, editing.recordId, editing);
+          if (offlineLocalAccess && firebaseUser) await saveCaptureOfflineDraft(updated, firebaseUser.uid, false);
+          else await saveCaptureChange(updated, 'UPDATE');
+        }
         setRecords((current) => current.map((record) => record.recordId === updated.recordId ? updated : record));
         setSelectedId(updated.recordId);
-        void refreshStorage();
-      }).catch((error) => setPersistenceError(error instanceof Error ? error.message : 'Record could not be updated.'));
+      }
+    } catch (error) {
+      setPersistenceError(error instanceof Error ? error.message : 'Record could not be saved.');
+      return;
     }
     setEditing(null);
     setIsCreating(false);
+    setSyncStatus(getCaptureSyncConfiguration().enabled ? 'QUEUED' : 'LOCAL');
+    try {
+      await refreshStorage();
+      if (!offlineLocalAccess && !isCaptureLocalOnly(editing)) await syncNow();
+    } catch (error) {
+      setPersistenceError(error instanceof Error ? error.message : 'Record saved, but storage could not be refreshed.');
+    }
   };
 
   const useCurrentLocation = () => {
@@ -286,7 +590,6 @@ export const HbaCaptureView: React.FC = () => {
         checksum,
         storageReference: `local://hba-capture-dev/${mediaId}/${file.name}`,
         captureTimestamp: new Date().toISOString(),
-        gpsMetadata: undefined,
         storageStatus: 'SAVED',
       };
       const mediaValidation = validateCaptureMedia(reference);
@@ -353,6 +656,7 @@ export const HbaCaptureView: React.FC = () => {
         ? []
         : visibleRecords;
     setExportPreview(validateCaptureExport(selectedRecords, mediaItems));
+    setExportScope(emulatorScope);
     setExportError('');
   };
 
@@ -369,8 +673,22 @@ export const HbaCaptureView: React.FC = () => {
     setExportBusy(true);
     setExportError('');
     try {
+      const verifyExport = async () => {
+        if (!captureEmulator) return;
+        if (!firebaseUser || !activePropertyId) throw new Error('Capture authorization is unavailable.');
+        const grant = await getCaptureEmulatorAuthorization(firebaseUser, activePropertyId);
+        if (!emulatorScope || emulatorScopeRef.current !== emulatorScope ||
+            grant.organisationId !== currentEmulatorAccess?.organisationId ||
+            selectedRecords.some((record) => record.organisationId !== grant.organisationId ||
+              (record.propertyId ? !grant.propertyIds.includes(record.propertyId) : !grant.organisationWideCaptureAccess))) {
+          throw new Error('Capture export access has changed.');
+        }
+      };
+      await verifyExport();
       const result = await createCaptureExportZip(selectedRecords, mediaItems);
+      await verifyExport();
       setExportPreview(result.preview);
+      setExportScope(emulatorScope);
       const url = URL.createObjectURL(result.blob);
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -387,14 +705,166 @@ export const HbaCaptureView: React.FC = () => {
   const deleteDraft = async (record: CaptureRecord) => {
     if (!canManage) return;
     try {
-      await deleteCaptureRecord(record.recordId);
-      for (const media of record.media) await deleteCaptureMedia(media.mediaId);
+      if (captureEmulator) {
+        await requireEmulatorManage();
+        if (!isCaptureLocalOnly(record) || record.syncStatus !== 'LOCAL') {
+          throw new Error('Cloud-linked records cannot be deleted from this interface yet.');
+        }
+      }
+      await saveCaptureChange(record, 'DELETE');
       setRecords((current) => current.filter((item) => item.recordId !== record.recordId));
       setMediaItems((current) => current.filter((item) => item.recordId !== record.recordId));
       setSelectedId(null);
+      setSyncStatus(getCaptureSyncConfiguration().enabled ? 'QUEUED' : 'LOCAL');
+      await syncNow();
       void refreshStorage();
     } catch (error) {
       setPersistenceError(error instanceof Error ? error.message : 'Capture draft could not be deleted.');
+    }
+  };
+
+  const resolveConflict = async (record: CaptureRecord, resolution: 'KEEP_LOCAL' | 'ACCEPT_CLOUD') => {
+    if (captureEmulator) {
+      try {
+        const grant = await requireEmulatorManage();
+        if (!window.confirm(resolution === 'KEEP_LOCAL'
+          ? 'Keep the local version and upload it? A backup will be retained.'
+          : 'Keep the cloud version and replace local changes? A backup will be retained.')) return;
+        const processor = createCurrentCaptureEmulatorQueueProcessor(grant.organisationId);
+        try {
+          await processor.resolveConflict(record.recordId, resolution === 'KEEP_LOCAL' ? 'KEEP_LOCAL' : 'KEEP_CLOUD', true);
+          if (resolution === 'KEEP_LOCAL') {
+            await requireEmulatorManage();
+            const result = await processor.process([record.recordId]);
+            await reconcileCaptureEmulatorConflicts(result.conflicts, grant.organisationId, activePropertyId);
+            if (result.failed) throw new Error('Conflict upload failed; local changes remain queued.');
+          }
+        } finally {
+          await processor.close();
+        }
+        await refreshStorage();
+      } catch (error) {
+        setPersistenceError(error instanceof Error ? error.message : 'Conflict resolution failed.');
+      }
+      return;
+    }
+    const configuration = getCaptureSyncConfiguration();
+    if (!configuration.enabled) {
+      setPersistenceError('Conflict resolution is unavailable while Capture sync is disabled. Both versions have been retained.');
+      return;
+    }
+    const remoteRevision = typeof record.captureMetadata?.remoteRevision === 'number'
+      ? record.captureMetadata.remoteRevision
+      : localRevisionFallback(record);
+    const localSnapshot = record.captureMetadata?.conflictLocalSnapshot as CaptureRecord | undefined;
+    const remoteSnapshot = record.captureMetadata?.conflictRemoteSnapshot as CaptureRecord | undefined;
+    if (resolution === 'ACCEPT_CLOUD' && remoteSnapshot) {
+      const accepted = {
+        ...remoteSnapshot,
+        syncStatus: 'SYNCED' as const,
+        captureMetadata: { ...remoteSnapshot.captureMetadata, revision: remoteRevision },
+      };
+      await putCaptureRecord(accepted);
+      await refreshStorage();
+      setSelectedId(accepted.recordId);
+      setSyncStatus('SYNCED');
+      return;
+    }
+    if (resolution === 'KEEP_LOCAL' && localSnapshot) {
+      const kept = {
+        ...localSnapshot,
+        syncStatus: 'QUEUED' as const,
+        captureMetadata: { ...localSnapshot.captureMetadata, revision: remoteRevision },
+      };
+      await saveCaptureChange(kept, 'UPDATE');
+      await refreshStorage();
+      setSelectedId(kept.recordId);
+      await syncNow();
+    }
+  };
+
+  const localRevisionFallback = (record: CaptureRecord): number =>
+    typeof record.captureMetadata?.revision === 'number' ? record.captureMetadata.revision : 1;
+
+  const reviewFirstSync = async () => {
+    try {
+      const grant = await requireEmulatorManage();
+      const processor = createCurrentCaptureEmulatorQueueProcessor(grant.organisationId);
+      try {
+        const review = await processor.reviewFirstSync();
+        const queue = await listCaptureQueue();
+        const legacy = review.records.flatMap(({ record, status }) => {
+          const pending = queue.filter((operation) => operation.recordId === record.recordId);
+          const operation = pending[0];
+          return status === 'PENDING' && record.organisationId === grant.organisationId &&
+            record.propertyId === activePropertyId && pending.length === 1 &&
+            operation.operationType === 'CREATE' && !operation.firstSyncApproved &&
+            operation.failureKind !== 'CONFLICT' && record.syncStatus === 'QUEUED' &&
+            JSON.stringify(operation.recordSnapshot) === JSON.stringify(record)
+            ? [{ record, operation }] : [];
+        });
+        setFirstSyncReview({
+          ...review,
+          records: review.records.filter((item) => item.record.organisationId === grant.organisationId &&
+            item.record.propertyId === activePropertyId),
+        });
+        setLegacyReview(legacy);
+        setReviewScope(emulatorScope);
+        setApprovedIds([]);
+      } finally {
+        await processor.close();
+      }
+    } catch (error) {
+      setPersistenceError(error instanceof Error ? error.message : 'Capture review failed.');
+    }
+  };
+
+  const syncSelected = async () => {
+    if (!firstSyncReview || approvedIds.length === 0 || reviewScope !== emulatorScope) return;
+    try {
+      const grant = await requireEmulatorManage();
+      const processor = createCurrentCaptureEmulatorQueueProcessor(grant.organisationId);
+      try {
+        const fresh = await processor.reviewFirstSync();
+        for (const id of approvedIds) {
+          const previous = firstSyncReview.records.find((item) => item.record.recordId === id);
+          const current = fresh.records.find((item) => item.record.recordId === id);
+          const eligible = previous?.status === 'READY' || (previous?.status === 'PENDING' &&
+            legacyReview.some((item) => item.record.recordId === id));
+          if (!previous || !eligible || !current || current.status !== previous.status ||
+              JSON.stringify(previous.record) !== JSON.stringify(current.record)) {
+            throw new Error('Capture records changed; review them again before syncing.');
+          }
+        }
+        const newIds = firstSyncReview.records.filter((item) => item.status === 'READY' &&
+          approvedIds.includes(item.record.recordId)).map((item) => item.record.recordId);
+        if (newIds.length) await processor.approveFirstSync(newIds);
+        const legacy = legacyReview.filter(({ record }) => approvedIds.includes(record.recordId));
+        if (legacy.length) {
+          if (!navigator.locks) throw new Error('Web Locks are required for safe Capture approval.');
+          await navigator.locks.request('hba-capture-offline-v1-queue', { ifAvailable: true }, async (lock) => {
+            if (!lock) throw new Error('A Capture queue processor is already running.');
+            await approveLegacyCaptureCreates(legacy);
+          });
+        }
+        await requireEmulatorManage();
+        const result = await processor.process(approvedIds);
+        await reconcileCaptureEmulatorConflicts(result.conflicts, grant.organisationId, activePropertyId);
+        setSyncStatus(result.conflicts.length ? 'CONFLICT' : result.failed ? 'SYNC_FAILED' : 'SYNCED');
+        if (result.failed) {
+          const failed = (await listCaptureQueue()).find((operation) => approvedIds.includes(operation.recordId) && operation.status === 'FAILED');
+          setPersistenceError(failed?.lastError ? `Capture upload failed: ${failed.lastError}` : 'Capture upload failed; changes remain queued.');
+        }
+        if (!result.failed) setLastSuccessfulSync(new Date().toISOString());
+      } finally {
+        await processor.close();
+      }
+      setFirstSyncReview(null);
+      setApprovedIds([]);
+      setLegacyReview([]);
+      await refreshStorage();
+    } catch (error) {
+      setPersistenceError(error instanceof Error ? error.message : 'Selected Capture sync failed.');
     }
   };
 
@@ -404,9 +874,22 @@ export const HbaCaptureView: React.FC = () => {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 className="text-lg sm:text-xl font-bold text-[#1B2340]">HBA Capture</h1>
-            <p className="text-xs text-[#5E698E] mt-0.5">Development workspace · records remain LOCAL</p>
+            <p className="text-xs text-[#5E698E] mt-0.5">
+              {offlineLocalAccess ? 'Offline · local drafts only · cloud records hidden' : captureEmulator || getCaptureSyncConfiguration().enabled
+                ? `Emulator-only sync · ${syncStatus.replaceAll('_', ' ')}`
+                : 'Development workspace · records remain LOCAL · cloud sync disabled'}
+            </p>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
+            {captureEmulator && currentEmulatorAccess && canManage && (
+              <button type="button" onClick={() => void reviewFirstSync()} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Review first sync</button>
+            )}
+            {(captureEmulator && currentEmulatorAccess && canManage || getCaptureSyncConfiguration().enabled) && (
+              <>
+                <button type="button" onClick={() => void syncNow()} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Sync now</button>
+                {pendingSyncCount > 0 && <button type="button" onClick={() => void syncNow(true)} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Retry failed</button>}
+              </>
+            )}
             <button type="button" onClick={() => previewExport('all')} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Preview all</button>
             {selected && <button type="button" onClick={() => previewExport('selected')} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Preview selected</button>}
             <button type="button" disabled={exportBusy} onClick={() => void downloadExport('all')} className="h-10 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold">Export all ZIP</button>
@@ -419,12 +902,18 @@ export const HbaCaptureView: React.FC = () => {
           </div>
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#5E698E]">
-          <span>{records.length} local records</span>
-          <span>{mediaItems.length} media files</span>
+          <span>{captureEmulator ? visibleRecords.length : records.length} local records</span>
+          <span>{captureEmulator ? mediaItems.filter((item) => visibleRecords.some((record) => record.recordId === item.recordId)).length : mediaItems.length} media files</span>
           <span>Estimated IndexedDB usage: {storageStatus.usage ? `${Math.max(1, Math.round(storageStatus.usage / 1024))} KB` : 'Unavailable'}</span>
+          {(captureEmulator || getCaptureSyncConfiguration().enabled) && (
+            <>
+              <span>{pendingSyncCount} pending</span>
+              <span>{lastSuccessfulSync ? `Last sync ${new Date(lastSuccessfulSync).toLocaleString()}` : 'No successful sync'}</span>
+            </>
+          )}
           {persistenceError && <span className="text-[#991B1B] font-semibold">{persistenceError}</span>}
         </div>
-        {exportPreview && (
+        {exportPreview && (!captureEmulator || exportScope === emulatorScope) && (
           <div className="mt-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] p-2 text-[11px]">
             <div className="flex flex-wrap gap-x-4">
               <span>Records: {exportPreview.recordCount}</span>
@@ -440,10 +929,25 @@ export const HbaCaptureView: React.FC = () => {
           </div>
         )}
         {exportError && <p className="mt-2 text-xs font-semibold text-[#991B1B]">{exportError}</p>}
+        {firstSyncReview && captureEmulator && reviewScope === emulatorScope && (
+          <div className="mt-3 rounded border border-[#D9DDEC] p-3 text-xs">
+            <p>{firstSyncReview.records.length} records in this property; {pendingSyncCount} pending operations in this property.</p>
+            {firstSyncReview.records.map(({ record, status }) => (
+              <label key={record.recordId} className="flex items-center gap-2 mt-2">
+                <input type="checkbox" disabled={status !== 'READY' && !legacyReview.some((item) => item.record.recordId === record.recordId)} checked={approvedIds.includes(record.recordId)}
+                  onChange={(event) => setApprovedIds((ids) => event.target.checked
+                    ? [...ids, record.recordId] : ids.filter((id) => id !== record.recordId))} />
+                <span>{record.title} — {status}{legacyReview.some((item) => item.record.recordId === record.recordId) ? ' (confirm approval to retry)' : ''}</span>
+              </label>
+            ))}
+            <button type="button" disabled={approvedIds.length === 0} onClick={() => void syncSelected()} className="mt-2 mr-2 rounded border px-3 py-2">Sync selected</button>
+            <button type="button" onClick={() => { setFirstSyncReview(null); setApprovedIds([]); setLegacyReview([]); }} className="mt-2 rounded border px-3 py-2">Cancel</button>
+          </div>
+        )}
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
-        {editing ? (
+        {editing && (!captureEmulator || editingScope === emulatorScope) ? (
           <CaptureEditor
             editing={editing}
             setEditing={setEditing}
@@ -527,8 +1031,22 @@ export const HbaCaptureView: React.FC = () => {
                   record={selected}
                   projects={projects}
                   canManage={canManage}
-                  onEdit={() => { setEditing({ ...selected, media: selected.media.map((item) => ({ ...item })) }); setIsCreating(false); setValidationErrors([]); }}
+                  onEdit={() => {
+                    setEditingScope(emulatorScope);
+                    setEditing({
+                      ...selected,
+                      captureMetadata: captureEmulator && currentEmulatorAccess && firebaseUser &&
+                        selected.syncStatus === 'LOCAL' && isCaptureLocalOnly(selected) &&
+                        selected.captureMetadata.localOwnerUid === undefined
+                        ? { ...selected.captureMetadata, localOwnerUid: firebaseUser.uid }
+                        : selected.captureMetadata,
+                      media: selected.media.map((item) => ({ ...item })),
+                    });
+                    setIsCreating(false);
+                    setValidationErrors([]);
+                  }}
                   onDelete={() => void deleteDraft(selected)}
+                  onResolveConflict={(resolution) => void resolveConflict(selected, resolution)}
                   showExport={showExport}
                   setShowExport={setShowExport}
                   exportPreview={spatialPreview}
@@ -694,10 +1212,11 @@ const CaptureDetails: React.FC<{
   canManage: boolean;
   onEdit: () => void;
   onDelete: () => void;
+  onResolveConflict: (resolution: 'KEEP_LOCAL' | 'ACCEPT_CLOUD') => void;
   showExport: boolean;
   setShowExport: (value: boolean) => void;
   exportPreview: CaptureRecord[];
-}> = ({ record, projects, canManage, onEdit, onDelete, showExport, setShowExport, exportPreview }) => (
+}> = ({ record, projects, canManage, onEdit, onDelete, onResolveConflict, showExport, setShowExport, exportPreview }) => (
   <div className="h-full min-h-[280px]">
     <div className="px-4 py-3 border-b border-[#D9DDEC] flex items-start justify-between gap-3">
       <div className="min-w-0">
@@ -711,6 +1230,16 @@ const CaptureDetails: React.FC<{
         </div>
       )}
     </div>
+    {record.syncStatus === 'CONFLICT' && canManage && (
+      <div className="mx-4 mt-3 border border-[#E9B4B4] bg-[#FFF7F7] rounded p-3">
+        <p className="text-xs font-bold text-[#991B1B]">Cloud conflict requires resolution</p>
+        <p className="text-[11px] text-[#5E698E] mt-1">Both local and cloud versions are preserved until you choose one.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" onClick={() => onResolveConflict('KEEP_LOCAL')} className="h-9 px-3 rounded border border-[#991B1B] text-[#991B1B] text-xs font-bold">Keep local</button>
+          <button type="button" onClick={() => onResolveConflict('ACCEPT_CLOUD')} className="h-9 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Accept cloud</button>
+        </div>
+      </div>
+    )}
     <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
       <Detail label="Type" value={record.recordType.replaceAll('_', ' ')} />
       <Detail label="Project" value={record.projectId ? projects.find((project) => project.projectId === record.projectId)?.name ?? record.projectId : 'No project'} />

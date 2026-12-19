@@ -1,0 +1,15 @@
+{
+  "firestore": {
+    "rules": "security/capture.firestore.rules"
+  },
+  "storage": {
+    "rules": "security/capture.storage.rules"
+  },
+  "emulators": {
+    "firestore": { "host": "127.0.0.1", "port": 8187 },
+    "storage": { "host": "127.0.0.1", "port": 9297 },
+    "auth": { "host": "127.0.0.1", "port": 9099 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}

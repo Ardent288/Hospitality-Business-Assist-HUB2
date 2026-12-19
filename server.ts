@@ -47,6 +47,15 @@ import {
 } from './server/services/dailyBriefingStore.ts';
 import { startAutomatedBriefingScheduler } from './server/services/briefingScheduler.ts';
 import { isFirebaseConfiguredOnServer } from './server/services/firebaseTokenVerifier.ts';
+import {
+  approveCaptureMapping,
+  changeMappedUser,
+  listCaptureMappings,
+  listPendingCaptureProjections,
+  registerCaptureAuthorizationEndpoint,
+  retryCaptureProjection,
+  revokeCaptureMapping,
+} from './server/services/captureIdentityManagement.ts';
 import { getGeminiClient, getGeminiLiveClient, isGeminiConfigured } from './server/services/geminiClient.ts';
 import {
   getModelUsageSnapshot,
@@ -57,6 +66,10 @@ import {
   listAuthorizedUsers,
   removeAuthorizedUser,
   updateAuthorizedUser,
+  listOrganisationMemberships,
+  upsertOrganisationMembership,
+  provisionCaptureOrganisation,
+  listCaptureOrganisations,
   UserDirectoryForbiddenError,
   UserDirectoryValidationError,
 } from './server/services/userDirectoryStore.ts';
@@ -137,6 +150,10 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
+  const isolatedCaptureEmulator = process.env.NODE_ENV === 'test'
+    && process.env.HBA_CAPTURE_ADMIN_MODE === 'emulator'
+    && process.env.GCLOUD_PROJECT === 'demo-hba-capture'
+    && Boolean(process.env.HBA_CAPTURE_FIXTURE_DIR);
   app.use(express.json({ limit: '25mb' }));
 
   app.get('/api/status', (_req, res) => {
@@ -1977,7 +1994,7 @@ async function startServer() {
     const propertyId = typeof req.body?.propertyId === 'string' ? req.body.propertyId : 'BSCP';
     const ctx = await resolveSecurityContextFromRequest(req, '', propertyId);
     try {
-      const user = updateAuthorizedUser(ctx, req.params.id, {
+      const user = await changeMappedUser(ctx, req.params.id, (revoked) => updateAuthorizedUser(ctx, req.params.id, {
         displayName: typeof req.body?.displayName === 'string' ? req.body.displayName : undefined,
         role: req.body?.role,
         assignedProperties: Array.isArray(req.body?.assignedProperties)
@@ -1986,7 +2003,7 @@ async function startServer() {
         capabilities: Array.isArray(req.body?.capabilities) ? req.body.capabilities : undefined,
         active: typeof req.body?.active === 'boolean' ? req.body.active : undefined,
         notes: typeof req.body?.notes === 'string' ? req.body.notes : undefined,
-      });
+      }, revoked));
       res.json({ user });
     } catch (err) {
       const status =
@@ -2008,7 +2025,9 @@ async function startServer() {
         : 'BSCP';
     const ctx = await resolveSecurityContextFromRequest(req, '', propertyId);
     try {
-      const result = removeAuthorizedUser(ctx, req.params.id);
+      const result = await changeMappedUser(ctx, req.params.id, (revoked) =>
+        removeAuthorizedUser(ctx, req.params.id, revoked)
+      );
       res.json(result);
     } catch (err) {
       const status =
@@ -2020,6 +2039,143 @@ async function startServer() {
       res.status(status).json({ error: err instanceof Error ? err.message : 'Unable to remove user.' });
     }
   });
+
+  app.get('/api/users/organisation-memberships', async (req, res) => {
+    const ctx = await resolveSecurityContextFromRequest(req, '', 'BSCP');
+    try {
+      await listCaptureMappings(ctx, captureBearerToken(req));
+      res.json({ memberships: listOrganisationMemberships(ctx) });
+    } catch (err) {
+      const status = err instanceof UserDirectoryForbiddenError ? 403 : 400;
+      res.status(status).json({ error: err instanceof Error ? err.message : 'Access denied.' });
+    }
+  });
+
+  app.get('/api/users/capture-organisations', async (req, res) => {
+    const ctx = await resolveSecurityContextFromRequest(req, '', 'BSCP');
+    try {
+      await listCaptureMappings(ctx, captureBearerToken(req));
+      res.json({ organisations: listCaptureOrganisations(ctx) });
+    } catch (error) {
+      const status = error instanceof UserDirectoryForbiddenError ? 403 : 503;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Unable to list Capture organisations.' });
+    }
+  });
+
+  app.post('/api/users/capture-organisations', async (req, res) => {
+    const ctx = await resolveSecurityContextFromRequest(req, '', 'BSCP');
+    try {
+      await listCaptureMappings(ctx, captureBearerToken(req));
+      const organisationId = typeof req.body?.organisationId === 'string' ? req.body.organisationId.trim() : '';
+      res.status(201).json({ organisation: provisionCaptureOrganisation(ctx, organisationId) });
+    } catch (error) {
+      const status = error instanceof UserDirectoryForbiddenError ? 403
+        : error instanceof UserDirectoryValidationError ? 400 : 503;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Unable to provision Capture organisation.' });
+    }
+  });
+
+  app.put('/api/users/:id/organisation-memberships/:organisationId', async (req, res) => {
+    const ctx = await resolveSecurityContextFromRequest(req, '', 'BSCP');
+    try {
+      await listCaptureMappings(ctx, captureBearerToken(req));
+      if ((req.body?.membershipStatus !== 'ACTIVE' && req.body?.membershipStatus !== 'INACTIVE')
+        || !Array.isArray(req.body?.propertyIds) || !Array.isArray(req.body?.captureCapabilities)
+        || typeof req.body?.organisationWideCaptureAccess !== 'boolean') {
+        throw new UserDirectoryValidationError('Invalid Capture organisation membership.');
+      }
+      const membership = await changeMappedUser(ctx, req.params.id, (revoked) =>
+        upsertOrganisationMembership(ctx, req.params.id, req.params.organisationId, {
+          membershipStatus: req.body.membershipStatus,
+          propertyIds: req.body.propertyIds,
+          captureCapabilities: req.body.captureCapabilities,
+          organisationWideCaptureAccess: req.body.organisationWideCaptureAccess,
+        }, revoked)
+      );
+      res.json({ membership });
+    } catch (err) {
+      const status =
+        err instanceof UserDirectoryForbiddenError
+          ? 403
+          : err instanceof UserDirectoryValidationError
+          ? 400
+          : 500;
+      res.status(status).json({ error: err instanceof Error ? err.message : 'Unable to update membership.' });
+    }
+  });
+
+  function captureBearerToken(req: express.Request): string {
+    const header = req.headers.authorization;
+    return typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  }
+
+  app.get('/api/users/firebase-mappings', async (req, res) => {
+    const propertyId = typeof req.query.propertyId === 'string' ? req.query.propertyId : 'BSCP';
+    const ctx = await resolveSecurityContextFromRequest(req, '', propertyId);
+    try {
+      res.json({ mappings: await listCaptureMappings(ctx, captureBearerToken(req)) });
+    } catch (error) {
+      const status = error instanceof UserDirectoryForbiddenError ? 403 : 503;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Unable to list Firebase mappings.' });
+    }
+  });
+
+  app.post('/api/users/:id/firebase-mapping', async (req, res) => {
+    const propertyId = typeof req.body?.propertyId === 'string' ? req.body.propertyId : 'BSCP';
+    const ctx = await resolveSecurityContextFromRequest(req, '', propertyId);
+    try {
+      const uid = typeof req.body?.firebaseUid === 'string' ? req.body.firebaseUid.trim() : '';
+      const organisationId = typeof req.body?.organisationId === 'string' ? req.body.organisationId.trim() : '';
+      const mapping = await approveCaptureMapping(
+        ctx, captureBearerToken(req), req.params.id, uid, organisationId, req.body?.bindingConfirmed === true
+      );
+      res.status(201).json({ mapping });
+    } catch (error) {
+      const status = error instanceof UserDirectoryForbiddenError ? 403
+        : error instanceof UserDirectoryValidationError ? 400 : 503;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Unable to approve Firebase mapping.' });
+    }
+  });
+
+  app.delete('/api/users/:id/firebase-mapping', async (req, res) => {
+    const propertyId = typeof req.query.propertyId === 'string' ? req.query.propertyId : 'BSCP';
+    const ctx = await resolveSecurityContextFromRequest(req, '', propertyId);
+    try {
+      const mapping = await revokeCaptureMapping(ctx, captureBearerToken(req), req.params.id);
+      res.json({ mapping });
+    } catch (error) {
+      const status = error instanceof UserDirectoryForbiddenError ? 403
+        : error instanceof UserDirectoryValidationError ? 400 : 503;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Unable to revoke Firebase mapping.' });
+    }
+  });
+
+  app.post('/api/users/:id/firebase-mapping/retry', async (req, res) => {
+    const propertyId = typeof req.body?.propertyId === 'string' ? req.body.propertyId : 'BSCP';
+    const ctx = await resolveSecurityContextFromRequest(req, '', propertyId);
+    try {
+      await retryCaptureProjection(ctx, captureBearerToken(req), req.params.id);
+      res.json({ updated: true });
+    } catch (error) {
+      const status = error instanceof UserDirectoryForbiddenError ? 403
+        : error instanceof UserDirectoryValidationError ? 400 : 503;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Unable to retry Capture projection.' });
+    }
+  });
+
+  app.get('/api/users/:id/capture-projection-jobs', async (req, res) => {
+    const propertyId = typeof req.query.propertyId === 'string' ? req.query.propertyId : 'BSCP';
+    const ctx = await resolveSecurityContextFromRequest(req, '', propertyId);
+    try {
+      const jobs = await listPendingCaptureProjections(ctx, captureBearerToken(req), req.params.id);
+      res.json({ jobs });
+    } catch (error) {
+      const status = error instanceof UserDirectoryForbiddenError ? 403 : 503;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Unable to list Capture projection jobs.' });
+    }
+  });
+
+  registerCaptureAuthorizationEndpoint(app);
 
   // AI Assistant Chat Reference Attachments (automatically saved into Knowledge Library)
   app.post('/api/chat/attachments', async (req, res) => {
@@ -3500,6 +3656,11 @@ async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
+      ...(isolatedCaptureEmulator ? {
+        root: __dirname,
+        configFile: path.join(__dirname, 'vite.config.ts'),
+        envDir: process.env.HBA_CAPTURE_FIXTURE_DIR,
+      } : {}),
       server: {
         middlewareMode: true,
         hmr: false,
@@ -3524,9 +3685,10 @@ async function startServer() {
   }
 
   const port = Number(process.env.PORT || 3000);
-  httpServer.listen(port, '0.0.0.0', () => {
-    console.log(`HBA AI server listening on http://0.0.0.0:${port}`);
-    startAutomatedBriefingScheduler();
+  const host = isolatedCaptureEmulator ? '127.0.0.1' : '0.0.0.0';
+  httpServer.listen(port, host, () => {
+    console.log(`HBA AI server listening on http://${host}:${port}`);
+    if (!isolatedCaptureEmulator) startAutomatedBriefingScheduler();
   });
 }
 

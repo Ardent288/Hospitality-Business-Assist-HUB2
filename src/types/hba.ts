@@ -56,6 +56,29 @@ export interface AuthorizedUserRecord {
   updatedAt: string;
 }
 
+export interface HbaOrganisationMembership {
+  userId: string;
+  organisationId: string;
+  membershipStatus: 'ACTIVE' | 'INACTIVE';
+  propertyIds: PropertyId[];
+  captureCapabilities: Array<'capture.view' | 'capture.manage'>;
+  organisationWideCaptureAccess: boolean;
+  revision: number;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface HbaFirebaseIdentityMapping {
+  hbaUserId: string;
+  firebaseUid: string;
+  firebaseProjectId: string;
+  organisationId: string;
+  mappingStatus: 'ACTIVE' | 'REVOKED';
+  verifiedAt: string;
+  verifiedBy: string;
+  updatedAt: string;
+}
+
 export type ConnectionStatus =
   | 'Connected'
   | 'Connecting'

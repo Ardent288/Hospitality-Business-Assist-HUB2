@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function grantPath() {
+      return /databases/$(database)/documents/captureAuthorization/$(request.auth.uid);
+    }
+
+    function validGrant(organisationId, capability) {
+      let grant = get(grantPath()).data;
+      return signedIn() && exists(grantPath())
+        && grant.keys().hasAll(['uid', 'firebaseUid', 'hbaUserId', 'organisationId', 'active',
+          'captureView', 'captureManage', 'propertyIds', 'capabilities',
+          'assignedProperties', 'organisationWideCaptureAccess', 'revision',
+          'updatedAt', 'updatedBy', 'validUntil', 'schemaVersion'])
+        && grant.uid == request.auth.uid
+        && grant.firebaseUid == request.auth.uid
+        && validId(grant.hbaUserId)
+        && grant.organisationId == organisationId
+        && grant.active == true
+        && grant.capabilities is list && capability in grant.capabilities
+        && grant.assignedProperties is list
+        && grant.propertyIds == grant.assignedProperties
+        && grant.captureView is bool && grant.captureView == ('capture.view' in grant.capabilities)
+        && grant.captureManage is bool && grant.captureManage == ('capture.manage' in grant.capabilities)
+        && grant.organisationWideCaptureAccess is bool
+        && grant.revision is int && grant.revision > 0
+        && grant.updatedAt is timestamp
+        && grant.updatedBy is string
+        && grant.validUntil is timestamp && request.time < grant.validUntil
+        && grant.schemaVersion == 1;
+    }
+
+    function allowedProperty(propertyId) {
+      let grant = get(grantPath()).data;
+      return (propertyId == null && grant.organisationWideCaptureAccess == true)
+        || (validId(propertyId) && propertyId in grant.assignedProperties);
+    }
+
+    function allowedScope(organisationId, propertyId, capability) {
+      return validGrant(organisationId, capability) && allowedProperty(propertyId);
+    }
+
+    function validRecord(data, organisationId, recordId) {
+      return data.keys().hasAll(['recordId', 'organisationId', 'propertyId', 'recordType',
+          'title', 'timestamp', 'media', 'tags', 'relatedEntities', 'collectionMethod',
+          'verificationStatus', 'coordinateReferenceSystem', 'captureMetadata',
+          'schemaVersion', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt', 'revision'])
+        && data.keys().hasOnly(['recordId', 'organisationId', 'projectId', 'propertyId',
+          'recordType', 'title', 'description', 'latitude', 'longitude', 'altitude',
+          'horizontalAccuracy', 'timestamp', 'media', 'tags', 'relatedEntities',
+          'sourceDevice', 'collectionMethod', 'verificationStatus',
+          'coordinateReferenceSystem', 'captureMetadata', 'schemaVersion',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt', 'revision',
+          'syncOperationId', 'tombstone'])
+        && validId(organisationId) && validId(recordId)
+        && data.recordId == recordId && data.organisationId == organisationId
+        && (data.propertyId == null || validId(data.propertyId))
+        && (!('projectId' in data) || validId(data.projectId))
+        && data.recordType in ['GENERAL_NOTE', 'FIELD_OBSERVATION', 'POI', 'ASSET',
+          'PHOTO_LOCATION', 'SURVEY_OBSERVATION', 'GCP_CANDIDATE', 'ROUTE_NOTE', 'PROJECT_DOCUMENT']
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && (!('description' in data) || (data.description is string && data.description.size() <= 10000))
+        && (('latitude' in data) == ('longitude' in data))
+        && (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+          && data.longitude is number && data.longitude >= -180 && data.longitude <= 180))
+        && (!('altitude' in data) || data.altitude is number)
+        && (!('horizontalAccuracy' in data) || (data.horizontalAccuracy is number && data.horizontalAccuracy >= 0))
+        && data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 40
+        && data.media is list && data.media.size() <= 100
+        && data.tags is list && data.tags.size() <= 100
+        && data.relatedEntities is list && data.relatedEntities.size() <= 100
+        && data.collectionMethod in ['MANUAL', 'PHONE_GPS', 'CAMERA', 'SURVEY_IMPORT', 'OTHER']
+        && data.verificationStatus in ['DRAFT', 'REVIEWED', 'VERIFIED', 'UNVERIFIED']
+        && (data.collectionMethod != 'PHONE_GPS' || data.verificationStatus == 'UNVERIFIED')
+        && data.coordinateReferenceSystem == 'EPSG:4326'
+        && data.captureMetadata is map && data.schemaVersion == '1.0'
+        && validId(data.createdBy) && validId(data.updatedBy)
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && data.revision is int && data.revision > 0
+        && (!('syncOperationId' in data) || validId(data.syncOperationId))
+        && (!('tombstone' in data) || data.tombstone is bool);
+    }
+
+    // Projection documents are writable only by trusted server code.
+    match /captureAuthorization/{uid} {
+      allow read, write: if false;
+    }
+
+    match /organisations/{organisationId}/captures/{recordId} {
+      allow read: if signedIn()
+        && allowedScope(organisationId, resource.data.propertyId, 'capture.view');
+      allow create: if signedIn() && validRecord(request.resource.data, organisationId, recordId)
+        && allowedScope(organisationId, request.resource.data.propertyId, 'capture.manage')
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.revision == 1;
+      allow update: if signedIn()
+        && request.resource.data.revision == resource.data.revision + 1
+        && validGrant(organisationId, 'capture.manage')
+        && allowedProperty(resource.data.propertyId)
+        && allowedProperty(request.resource.data.propertyId)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && validRecord(request.resource.data, organisationId, recordId);
+      allow delete: if signedIn()
+        && allowedScope(organisationId, resource.data.propertyId, 'capture.manage');
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
