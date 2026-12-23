@@ -1,7 +1,13 @@
-import type { CaptureMediaReference, CaptureProject, CaptureRecord } from './captureTypes';
+import type {
+  CaptureLookupPreset,
+  CaptureMediaReference,
+  CaptureProject,
+  CaptureProperty,
+  CaptureRecord,
+} from './captureTypes';
 
 const DB_NAME = 'hba-capture-offline-v1';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 export type CaptureQueueOperationType = 'CREATE' | 'UPDATE' | 'DELETE';
 export type CaptureQueueStatus = 'QUEUED' | 'SYNCING' | 'FAILED';
@@ -189,6 +195,8 @@ function openDatabase(factory?: IDBFactory): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('records')) db.createObjectStore('records', { keyPath: 'recordId' });
       if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'mediaId' });
       if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'projectId' });
+      if (!db.objectStoreNames.contains('properties')) db.createObjectStore('properties', { keyPath: 'propertyId' });
+      if (!db.objectStoreNames.contains('presets')) db.createObjectStore('presets', { keyPath: 'presetId' });
       if (!db.objectStoreNames.contains('syncQueue')) db.createObjectStore('syncQueue', { keyPath: 'operationId' });
       if (!db.objectStoreNames.contains('conflictBackups')) db.createObjectStore('conflictBackups', { keyPath: 'backupId' });
     };
@@ -199,7 +207,7 @@ function openDatabase(factory?: IDBFactory): Promise<IDBDatabase> {
 
 function transaction<T>(
   db: IDBDatabase,
-  storeName: 'records' | 'media' | 'projects' | 'syncQueue' | 'conflictBackups',
+  storeName: 'records' | 'media' | 'projects' | 'properties' | 'presets' | 'syncQueue' | 'conflictBackups',
   mode: IDBTransactionMode,
   operation: (store: IDBObjectStore) => IDBRequest<T>
 ): Promise<T> {
@@ -263,11 +271,55 @@ export async function putCaptureProject(project: CaptureProject): Promise<void> 
   db.close();
 }
 
+export async function deleteCaptureProject(projectId: string): Promise<void> {
+  const db = await openDatabase();
+  await transaction(db, 'projects', 'readwrite', (store) => store.delete(projectId));
+  db.close();
+}
+
 export async function listCaptureProjects(): Promise<CaptureProject[]> {
   const db = await openDatabase();
   const projects = await transaction<CaptureProject[]>(db, 'projects', 'readonly', (store) => store.getAll());
   db.close();
   return projects;
+}
+
+export async function putCaptureProperty(property: CaptureProperty): Promise<void> {
+  const db = await openDatabase();
+  await transaction(db, 'properties', 'readwrite', (store) => store.put(property));
+  db.close();
+}
+
+export async function deleteCaptureProperty(propertyId: string): Promise<void> {
+  const db = await openDatabase();
+  await transaction(db, 'properties', 'readwrite', (store) => store.delete(propertyId));
+  db.close();
+}
+
+export async function listCaptureProperties(): Promise<CaptureProperty[]> {
+  const db = await openDatabase();
+  const properties = await transaction<CaptureProperty[]>(db, 'properties', 'readonly', (store) => store.getAll());
+  db.close();
+  return properties;
+}
+
+export async function putCapturePreset(preset: CaptureLookupPreset): Promise<void> {
+  const db = await openDatabase();
+  await transaction(db, 'presets', 'readwrite', (store) => store.put(preset));
+  db.close();
+}
+
+export async function deleteCapturePreset(presetId: string): Promise<void> {
+  const db = await openDatabase();
+  await transaction(db, 'presets', 'readwrite', (store) => store.delete(presetId));
+  db.close();
+}
+
+export async function listCapturePresets(): Promise<CaptureLookupPreset[]> {
+  const db = await openDatabase();
+  const presets = await transaction<CaptureLookupPreset[]>(db, 'presets', 'readonly', (store) => store.getAll());
+  db.close();
+  return presets;
 }
 
 export async function estimateCaptureStorage(): Promise<{ usage: number; quota: number | null }> {

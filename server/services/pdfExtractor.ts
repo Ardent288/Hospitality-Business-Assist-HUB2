@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { getDocumentProxy } from 'unpdf';
 
 export interface PdfExtractionResult {
   text: string;
@@ -16,29 +16,6 @@ interface PdfTextItemLike {
   transform?: number[];
 }
 
-interface PdfJsLegacyModule {
-  getDocument: (params: Record<string, unknown>) => {
-    promise: Promise<{
-      numPages: number;
-      getPage: (pageNumber: number) => Promise<{
-        getTextContent: () => Promise<{ items: PdfTextItemLike[] }>;
-        cleanup?: () => void;
-      }>;
-      cleanup?: () => Promise<void>;
-    }>;
-    destroy: () => Promise<void>;
-  };
-}
-
-let cachedPdfJsPromise: Promise<PdfJsLegacyModule> | null = null;
-
-async function loadPdfJs(): Promise<PdfJsLegacyModule> {
-  if (!cachedPdfJsPromise) {
-    cachedPdfJsPromise = import('pdfjs-dist/legacy/build/pdf.mjs') as unknown as Promise<PdfJsLegacyModule>;
-  }
-  return cachedPdfJsPromise;
-}
-
 export function isPdfBufferOrName(fileName?: string, mimeType?: string, bytes?: Buffer): boolean {
   if (mimeType && mimeType.toLowerCase().includes('pdf')) return true;
   if (fileName && path.extname(fileName).toLowerCase() === '.pdf') return true;
@@ -47,8 +24,8 @@ export function isPdfBufferOrName(fileName?: string, mimeType?: string, bytes?: 
 }
 
 /**
- * Extracts layout-aware text from PDF bytes using pdfjs-dist (supports FlateDecode streams,
- * multi-page reports, Unicode text, and tabular NewBook exports).
+ * Extracts layout-aware text from PDF bytes using unpdf's serverless PDF.js build
+ * (supports FlateDecode streams, multi-page reports, Unicode text, and tabular NewBook exports).
  */
 export async function extractPdfText(
   bytes: Buffer,
@@ -62,25 +39,10 @@ export async function extractPdfText(
     };
   }
 
-  let loadingTask: ReturnType<PdfJsLegacyModule['getDocument']> | null = null;
+  let doc: Awaited<ReturnType<typeof getDocumentProxy>> | null = null;
 
   try {
-    const pdfjs = await loadPdfJs();
-    const standardFontDataUrl =
-      pathToFileURL(
-        path.resolve(process.cwd(), 'node_modules', 'pdfjs-dist', 'standard_fonts')
-      ).href + '/';
-
-    loadingTask = pdfjs.getDocument({
-      data: new Uint8Array(bytes),
-      useSystemFonts: true,
-      disableFontFace: true,
-      isEvalSupported: false,
-      standardFontDataUrl,
-      verbosity: 0,
-    });
-
-    const doc = await loadingTask.promise;
+    doc = await getDocumentProxy(new Uint8Array(bytes));
     const totalPages = doc.numPages;
     const pagesToRead = Math.min(totalPages, MAX_PDF_PAGES);
     const pageSections: string[] = [];
@@ -95,7 +57,8 @@ export async function extractPdfText(
       let currentLine = '';
       let lastY: number | null = null;
 
-      for (const item of content.items) {
+      for (const rawItem of content.items) {
+        const item = rawItem as PdfTextItemLike;
         const str = typeof item.str === 'string' ? item.str : '';
         const y = Array.isArray(item.transform) ? item.transform[5] : null;
 
@@ -139,8 +102,9 @@ export async function extractPdfText(
       }
     }
 
-    await loadingTask.destroy();
-    loadingTask = null;
+    const disposable = doc as { destroy?: () => Promise<void>; cleanup?: () => Promise<void> };
+    await (disposable.destroy ? disposable.destroy() : disposable.cleanup?.());
+    doc = null;
 
     const combined = pageSections.join('\n\n').slice(0, MAX_EXTRACTED_PDF_CHARS).trim();
     if (combined.length > 0) {
@@ -167,8 +131,9 @@ export async function extractPdfText(
       hasExtractedText: false,
     };
   } finally {
-    if (loadingTask) {
-      await loadingTask.destroy().catch(() => {});
+    if (doc) {
+      const disposable = doc as { destroy?: () => Promise<void>; cleanup?: () => Promise<void> };
+      await (disposable.destroy ? disposable.destroy() : disposable.cleanup?.())?.catch(() => {});
     }
   }
 }

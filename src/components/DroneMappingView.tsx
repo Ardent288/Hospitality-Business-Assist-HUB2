@@ -154,7 +154,7 @@ const ParkGraphicMapOverlay: React.FC<ParkGraphicOverlayProps> = ({ visible, opa
         div.style.transformOrigin = '50% 50%';
 
         const img = document.createElement('img');
-        img.src = '/assets/aistudio/Map5d_daddb236.png';
+        img.src = '/assets/aistudio/Map5d_daddb236.webp';
         img.alt = 'Bridport Seaside Caravan Park georeferenced graphic overlay';
         img.style.width = '100%';
         img.style.height = '100%';
@@ -2380,7 +2380,7 @@ ${foldersXml}
               className="transition-transform duration-200 shadow-2xl rounded-lg overflow-hidden border border-slate-700 bg-black/40 max-w-6xl"
             >
               <img
-                src="/assets/aistudio/Map5d_daddb236.png"
+                src="/assets/aistudio/Map5d_daddb236.webp"
                 alt="Bridport Seaside Caravan Park Official Map Graphic"
                 className="w-full h-auto object-contain max-h-[76vh]"
               />

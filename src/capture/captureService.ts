@@ -1,6 +1,7 @@
 import {
   CAPTURE_RECORD_TYPES,
   type CaptureProject,
+  type CaptureProperty,
   type CaptureRecord,
   type CaptureMediaReference,
 } from './captureTypes.ts';
@@ -59,6 +60,17 @@ export function validateCaptureProject(project: CaptureProject): CaptureValidati
   if (!project.projectType?.trim()) errors.push('projectType is required.');
   if (!isIsoTimestamp(project.createdAt)) errors.push('createdAt must be a valid ISO date.');
   if (!isIsoTimestamp(project.updatedAt)) errors.push('updatedAt must be a valid ISO date.');
+  return errors.length === 0 ? { valid: true, errors: [] } : { valid: false, errors };
+}
+
+export function validateCaptureProperty(property: CaptureProperty): CaptureValidationResult {
+  const errors: string[] = [];
+  if (!property.propertyId?.trim()) errors.push('propertyId is required.');
+  if (!property.organisationId?.trim()) errors.push('organisationId is required.');
+  if (!property.name?.trim()) errors.push('Property name is required.');
+  if (!property.propertyType?.trim()) errors.push('Property type is required.');
+  if (!isIsoTimestamp(property.createdAt)) errors.push('createdAt must be a valid ISO date.');
+  if (!isIsoTimestamp(property.updatedAt)) errors.push('updatedAt must be a valid ISO date.');
   return errors.length === 0 ? { valid: true, errors: [] } : { valid: false, errors };
 }
 

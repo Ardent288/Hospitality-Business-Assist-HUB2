@@ -85,3 +85,23 @@ export interface CaptureProject {
   updatedAt: string;
   propertyIds?: string[];
 }
+
+export interface CaptureProperty {
+  propertyId: string;
+  organisationId: string;
+  name: string;
+  code?: string;
+  propertyType: string;
+  location?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CaptureLookupPreset {
+  presetId: string;
+  organisationId: string;
+  kind: 'TAG' | 'DEVICE' | 'PROJECT_TYPE';
+  label: string;
+  createdAt: string;
+}

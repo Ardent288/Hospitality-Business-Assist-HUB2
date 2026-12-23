@@ -69,7 +69,7 @@ export interface RenderedMapExportImage {
   fallbackNotice?: string;
 }
 
-const PARK_GRAPHIC_URL = '/assets/aistudio/Map5d_daddb236.png';
+const PARK_GRAPHIC_URL = '/assets/aistudio/Map5d_daddb236.webp';
 
 function priorityColorHex(priority: ParkWorksPriority, status: string): string {
   if (status === 'Completed') return '#15803D';

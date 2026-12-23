@@ -3,6 +3,8 @@ import {
   Camera,
   FileText,
   Filter,
+  FolderCog,
+  Link2,
   LocateFixed,
   MapPin,
   Mic,
@@ -25,6 +27,8 @@ import {
   isCaptureLocalOnly,
   updateCaptureDraft,
   validateCaptureMedia,
+  validateCaptureProject,
+  validateCaptureProperty,
   validateCaptureRecord,
   createCaptureFixtureStore,
 } from '../capture/captureService';
@@ -33,12 +37,19 @@ import {
 } from '../capture/capturePersistence';
 import {
   deleteCaptureMedia,
+  deleteCapturePreset,
+  deleteCaptureProject,
+  deleteCaptureProperty,
   estimateCaptureStorage,
   listCaptureMedia,
+  listCapturePresets,
   listCaptureProjects,
+  listCaptureProperties,
   listCaptureRecordsIndexedDb,
   putCaptureMedia,
+  putCapturePreset,
   putCaptureProject,
+  putCaptureProperty,
   putCaptureRecord,
   persistCaptureChange,
   saveCaptureOfflineDraft,
@@ -61,11 +72,21 @@ import {
 } from '../capture/captureSyncService';
 import {
   CAPTURE_RECORD_TYPES,
+  type CaptureCollectionMethod,
+  type CaptureLookupPreset,
   type CaptureMediaReference,
   type CaptureProject,
+  type CaptureProperty,
   type CaptureRecord,
   type CaptureRecordType,
+  type CaptureRelatedEntity,
 } from '../capture/captureTypes';
+import {
+  CaptureSetupManager,
+  DEFAULT_QUICK_TAGS,
+  DEFAULT_SOURCE_DEVICES,
+  type UnifiedCapturePropertyOption,
+} from './CaptureSetupManager';
 
 const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 
@@ -111,7 +132,7 @@ function emptyDraft(propertyId?: string, organisationId = 'DEV-ORG'): CaptureRec
 }
 
 export const HbaCaptureView: React.FC = () => {
-  const { authorized, activeIdentity, activeProperty, activePropertyId, firebaseUser, hasCapability, refreshOperationalContext } = useSecurityContext();
+  const { authorized, activeIdentity, activeProperty, activePropertyId, properties: systemProperties, firebaseUser, hasCapability, refreshOperationalContext } = useSecurityContext();
   const [emulatorAccess, setEmulatorAccess] = useState<{
     propertyId: string;
     grant: CaptureEmulatorAuthorization;
@@ -139,6 +160,9 @@ export const HbaCaptureView: React.FC = () => {
   const [records, setRecords] = useState<CaptureRecord[]>([]);
   const [offlineDrafts, setOfflineDrafts] = useState<{ scope: string; records: CaptureRecord[] } | null>(null);
   const [projects, setProjects] = useState<CaptureProject[]>(seedDevelopmentProjects());
+  const [customProperties, setCustomProperties] = useState<CaptureProperty[]>([]);
+  const [presets, setPresets] = useState<CaptureLookupPreset[]>([]);
+  const [setupManagerTab, setSetupManagerTab] = useState<'projects' | 'properties' | 'presets' | null>(null);
   const [mediaItems, setMediaItems] = useState<StoredCaptureMedia[]>([]);
   const [storageStatus, setStorageStatus] = useState({ usage: 0, quota: null as number | null });
   const [persistenceError, setPersistenceError] = useState('');
@@ -309,8 +333,10 @@ export const HbaCaptureView: React.FC = () => {
       listCaptureRecordsIndexedDb(),
       listCaptureMedia(),
       listCaptureProjects(),
+      listCaptureProperties(),
+      listCapturePresets(),
       estimateCaptureStorage(),
-    ]).then(async ([savedRecords, savedMedia, savedProjects, estimate]) => {
+    ]).then(async ([savedRecords, savedMedia, savedProjects, savedProperties, savedPresets, estimate]) => {
       if (cancelled) return;
       const nextProjects = savedProjects.length > 0 ? savedProjects : seedDevelopmentProjects();
       if (savedProjects.length === 0) {
@@ -327,6 +353,8 @@ export const HbaCaptureView: React.FC = () => {
       setRecords(reconciledRecords);
       setMediaItems(savedMedia);
       setProjects(nextProjects);
+      setCustomProperties(savedProperties);
+      setPresets(savedPresets);
       setStorageStatus(estimate);
       setPersistenceError('');
     }).catch((error) => {
@@ -397,6 +425,76 @@ export const HbaCaptureView: React.FC = () => {
     };
   }, []);
 
+  const currentOrgId = scopedAccess?.organisationId ?? 'DEV-ORG';
+
+  const allPropertyOptions = useMemo<UnifiedCapturePropertyOption[]>(() => {
+    const result: UnifiedCapturePropertyOption[] = [];
+    const seen = new Set<string>();
+    const baseIds = captureEmulator
+      ? (scopedAccess?.propertyIds ?? [])
+      : activeIdentity.assignedProperties;
+    for (const propId of baseIds) {
+      if (seen.has(propId)) continue;
+      seen.add(propId);
+      const match = systemProperties.find((p) => p.id === propId);
+      result.push({
+        id: propId,
+        name: match?.name ?? propId,
+        code: propId,
+        propertyType: 'Hospitality Property',
+        location: match?.location,
+        isSystemProperty: true,
+      });
+    }
+    if (!captureEmulator && activeProperty && !seen.has(activeProperty.id)) {
+      seen.add(activeProperty.id);
+      result.push({
+        id: activeProperty.id,
+        name: activeProperty.name,
+        code: activeProperty.id,
+        propertyType: 'Hospitality Property',
+        location: activeProperty.location,
+        isSystemProperty: true,
+      });
+    }
+    if (!captureEmulator) {
+      for (const custom of customProperties) {
+        if (custom.organisationId !== currentOrgId || seen.has(custom.propertyId)) continue;
+        seen.add(custom.propertyId);
+        result.push({
+          id: custom.propertyId,
+          name: custom.name,
+          code: custom.code ?? custom.propertyId,
+          propertyType: custom.propertyType,
+          location: custom.location,
+          notes: custom.notes,
+          isSystemProperty: false,
+        });
+      }
+    }
+    return result;
+  }, [activeIdentity.assignedProperties, activeProperty, currentOrgId, customProperties, scopedAccess?.propertyIds, systemProperties]);
+
+  const quickTagOptions = useMemo(() => {
+    const merged = [...DEFAULT_QUICK_TAGS];
+    for (const preset of presets) {
+      if (preset.kind === 'TAG' && !merged.some((t) => t.toLowerCase() === preset.label.toLowerCase())) {
+        merged.push(preset.label);
+      }
+    }
+    return merged;
+  }, [presets]);
+
+  const sourceDeviceOptions = useMemo(() => {
+    const merged = [...DEFAULT_SOURCE_DEVICES];
+    for (const preset of presets) {
+      if (preset.kind === 'DEVICE' && !merged.some((d) => d.toLowerCase() === preset.label.toLowerCase())) {
+        merged.push(preset.label);
+      }
+    }
+    return merged;
+  }, [presets]);
+
   if (!canView) {
     return (
       <div className="h-full overflow-y-auto p-4 sm:p-8 flex items-center justify-center bg-[#F4F5FA]">
@@ -408,13 +506,24 @@ export const HbaCaptureView: React.FC = () => {
     );
   }
 
-  const allowedPropertyIds = new Set(scopedAccess?.propertyIds ?? activeIdentity.assignedProperties);
+  const propertyLabel = (propertyId?: string): string => {
+    if (!propertyId) return 'No property';
+    return allPropertyOptions.find((option) => option.id === propertyId)?.name ?? propertyId;
+  };
+
+  const allowedPropertyIds = captureEmulator
+    ? new Set(scopedAccess?.propertyIds ?? [])
+    : new Set([
+        ...activeIdentity.assignedProperties,
+        ...(activeProperty ? [activeProperty.id] : []),
+        ...customProperties.filter((p) => p.organisationId === currentOrgId).map((p) => p.propertyId),
+      ]);
   const sourceRecords = offlineLocalAccess
     ? offlineDrafts?.scope === emulatorScope ? offlineDrafts.records : []
     : records;
   const visibleRecords = sourceRecords.filter(
     (record) =>
-      record.organisationId === (scopedAccess?.organisationId ?? 'DEV-ORG') &&
+      record.organisationId === currentOrgId &&
       (captureEmulator || isCaptureLocalOnly(record)) &&
       (!offlineLocalAccess || (record.syncStatus === 'LOCAL' && isCaptureLocalOnly(record) &&
         record.captureMetadata.localOwnerUid === firebaseUser?.uid)) &&
@@ -436,6 +545,7 @@ export const HbaCaptureView: React.FC = () => {
     if (!canManage) return;
     const draft = emptyDraft(activePropertyId || undefined, scopedAccess?.organisationId);
     if (captureEmulator && firebaseUser) draft.captureMetadata.localOwnerUid = firebaseUser.uid;
+    setSetupManagerTab(null);
     setEditing(draft);
     setEditingScope(emulatorScope);
     setSelectedId(null);
@@ -443,15 +553,113 @@ export const HbaCaptureView: React.FC = () => {
     setValidationErrors([]);
   };
 
+  const handleSaveProject = async (project: CaptureProject) => {
+    const validation = validateCaptureProject(project);
+    if (!validation.valid) throw new Error(validation.errors.join(' '));
+    await putCaptureProject(project);
+    setProjects((current) => {
+      const exists = current.some((item) => item.projectId === project.projectId);
+      return exists
+        ? current.map((item) => (item.projectId === project.projectId ? project : item))
+        : [project, ...current];
+    });
+  };
+
+  const handleDeleteProject = async (projectId: string) => {
+    await deleteCaptureProject(projectId);
+    setProjects((current) => current.filter((item) => item.projectId !== projectId));
+    if (projectFilter === projectId) setProjectFilter('ALL');
+  };
+
+  const handleSaveProperty = async (property: CaptureProperty) => {
+    const validation = validateCaptureProperty(property);
+    if (!validation.valid) throw new Error(validation.errors.join(' '));
+    await putCaptureProperty(property);
+    setCustomProperties((current) => {
+      const exists = current.some((item) => item.propertyId === property.propertyId);
+      return exists
+        ? current.map((item) => (item.propertyId === property.propertyId ? property : item))
+        : [property, ...current];
+    });
+  };
+
+  const handleDeleteProperty = async (propertyId: string) => {
+    await deleteCaptureProperty(propertyId);
+    setCustomProperties((current) => current.filter((item) => item.propertyId !== propertyId));
+    if (propertyFilter === propertyId) setPropertyFilter('ALL');
+  };
+
+  const handleAddPreset = async (kind: CaptureLookupPreset['kind'], label: string) => {
+    const preset: CaptureLookupPreset = {
+      presetId: makeId('PRESET'),
+      organisationId: currentOrgId,
+      kind,
+      label: label.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    await putCapturePreset(preset);
+    setPresets((current) => [...current, preset]);
+  };
+
+  const handleDeletePreset = async (presetId: string) => {
+    await deleteCapturePreset(presetId);
+    setPresets((current) => current.filter((item) => item.presetId !== presetId));
+  };
+
+  const quickCreateProject = async (name: string): Promise<CaptureProject> => {
+    const cleanName = name.trim();
+    if (!cleanName) throw new Error('Enter a project name.');
+    const now = new Date().toISOString();
+    const baseSlug = cleanName.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+    const projectId = `PROJ-${baseSlug || Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+    const project: CaptureProject = {
+      projectId,
+      organisationId: currentOrgId,
+      name: cleanName,
+      projectType: 'Field Capture',
+      status: 'ACTIVE',
+      createdAt: now,
+      updatedAt: now,
+      propertyIds: editing?.propertyId ? [editing.propertyId] : undefined,
+    };
+    await handleSaveProject(project);
+    return project;
+  };
+
+  const quickCreateProperty = async (name: string): Promise<CaptureProperty> => {
+    const cleanName = name.trim();
+    if (!cleanName) throw new Error('Enter a property or site name.');
+    const now = new Date().toISOString();
+    const baseSlug = cleanName.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+    const propertyId = `SITE-${baseSlug || Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+    const property: CaptureProperty = {
+      propertyId,
+      organisationId: currentOrgId,
+      name: cleanName,
+      code: baseSlug || propertyId,
+      propertyType: 'Field / Survey Site',
+      createdAt: now,
+      updatedAt: now,
+    };
+    await handleSaveProperty(property);
+    return property;
+  };
+
   const refreshStorage = async () => {
-    const [savedRecords, savedMedia, estimate, queue] = await Promise.all([
+    const [savedRecords, savedMedia, savedProjects, savedProperties, savedPresets, estimate, queue] = await Promise.all([
       listCaptureRecordsIndexedDb(),
       listCaptureMedia(),
+      listCaptureProjects(),
+      listCaptureProperties(),
+      listCapturePresets(),
       estimateCaptureStorage(),
       listCaptureQueue(),
     ]);
     setRecords(savedRecords);
     setMediaItems(savedMedia);
+    if (savedProjects.length > 0) setProjects(savedProjects);
+    setCustomProperties(savedProperties);
+    setPresets(savedPresets);
     setStorageStatus(estimate);
     if (offlineLocalAccess && emulatorScope && firebaseUser) {
       const queued = new Set(queue.map((operation) => operation.recordId));
@@ -895,14 +1103,33 @@ export const HbaCaptureView: React.FC = () => {
             <button type="button" disabled={exportBusy} onClick={() => void downloadExport('all')} className="h-10 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold">Export all ZIP</button>
             {selected && <button type="button" disabled={exportBusy} onClick={() => void downloadExport('selected')} className="h-10 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold">Export selected ZIP</button>}
             {canManage && (
-              <button type="button" onClick={startCreate} className="h-10 px-3 rounded bg-[#2F3B69] text-white text-xs font-bold inline-flex items-center gap-2 shrink-0">
-                <Plus className="w-4 h-4" /> New capture
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing(null);
+                    setIsCreating(false);
+                    setSetupManagerTab((current) => (current ? null : 'projects'));
+                  }}
+                  className={`h-10 px-3 rounded border text-xs font-bold inline-flex items-center gap-1.5 shrink-0 ${
+                    setupManagerTab
+                      ? 'border-[#2F3B69] bg-[#ECEDF7] text-[#1B2340]'
+                      : 'border-[#2F3B69] text-[#2F3B69] hover:bg-[#F4F5FA]'
+                  }`}
+                >
+                  <FolderCog className="w-4 h-4" /> Projects & Properties
+                </button>
+                <button type="button" onClick={startCreate} className="h-10 px-3 rounded bg-[#2F3B69] text-white text-xs font-bold inline-flex items-center gap-2 shrink-0">
+                  <Plus className="w-4 h-4" /> New capture
+                </button>
+              </>
             )}
           </div>
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#5E698E]">
           <span>{captureEmulator ? visibleRecords.length : records.length} local records</span>
+          <span>{projects.length} projects</span>
+          <span>{allPropertyOptions.length} properties</span>
           <span>{captureEmulator ? mediaItems.filter((item) => visibleRecords.some((record) => record.recordId === item.recordId)).length : mediaItems.length} media files</span>
           <span>Estimated IndexedDB usage: {storageStatus.usage ? `${Math.max(1, Math.round(storageStatus.usage / 1024))} KB` : 'Unavailable'}</span>
           {(captureEmulator || getCaptureSyncConfiguration().enabled) && (
@@ -947,18 +1174,42 @@ export const HbaCaptureView: React.FC = () => {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
-        {editing && (!captureEmulator || editingScope === emulatorScope) ? (
+        {setupManagerTab ? (
+          <CaptureSetupManager
+            initialTab={setupManagerTab}
+            organisationId={currentOrgId}
+            projects={projects}
+            customProperties={customProperties.filter((item) => item.organisationId === currentOrgId)}
+            allPropertyOptions={allPropertyOptions}
+            presets={presets.filter((item) => item.organisationId === currentOrgId)}
+            records={visibleRecords}
+            canManage={canManage}
+            emulatorRestricted={captureEmulator}
+            onSaveProject={handleSaveProject}
+            onDeleteProject={handleDeleteProject}
+            onSaveProperty={handleSaveProperty}
+            onDeleteProperty={handleDeleteProperty}
+            onAddPreset={handleAddPreset}
+            onDeletePreset={handleDeletePreset}
+            onClose={() => setSetupManagerTab(null)}
+          />
+        ) : editing && (!captureEmulator || editingScope === emulatorScope) ? (
           <CaptureEditor
             editing={editing}
             setEditing={setEditing}
             projects={projects}
-            activeProperty={activeProperty}
+            propertyOptions={allPropertyOptions}
+            quickTags={quickTagOptions}
+            sourceDevices={sourceDeviceOptions}
+            allowCustomProperties={!captureEmulator}
             validationErrors={validationErrors}
             gpsError={gpsError}
             gpsBusy={gpsBusy}
             mediaError={mediaError}
             isRecording={isRecording}
             isCreating={isCreating}
+            onQuickCreateProject={quickCreateProject}
+            onQuickCreateProperty={quickCreateProperty}
             onUseLocation={useCurrentLocation}
             onAddMedia={addMediaFiles}
             onStartVoice={startVoiceRecording}
@@ -990,7 +1241,7 @@ export const HbaCaptureView: React.FC = () => {
                   </select>
                   <select aria-label="Filter by property" value={propertyFilter} onChange={(event) => setPropertyFilter(event.target.value)} className="h-9 min-w-0 rounded border border-[#C2C8DF] px-2 text-xs">
                     <option value="ALL">All properties</option>
-                    {activeIdentity.assignedProperties.map((property) => <option key={property} value={property}>{property}</option>)}
+                    {allPropertyOptions.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
                   </select>
                   <button type="button" onClick={() => setSortNewest((value) => !value)} className="h-9 rounded border border-[#C2C8DF] px-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
                     <Filter className="w-3.5 h-3.5" /> {sortNewest ? 'Newest' : 'Oldest'}
@@ -1016,7 +1267,7 @@ export const HbaCaptureView: React.FC = () => {
                     </div>
                     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#5E698E]">
                       <span>{record.projectId ? projects.find((project) => project.projectId === record.projectId)?.name ?? record.projectId : 'No project'}</span>
-                      <span>{record.propertyId ?? 'No property'}</span>
+                      <span>{propertyLabel(record.propertyId)}</span>
                       <span>{new Date(record.timestamp).toLocaleString()}</span>
                       {typeof record.latitude === 'number' && <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" /> Located</span>}
                     </div>
@@ -1030,6 +1281,7 @@ export const HbaCaptureView: React.FC = () => {
                 <CaptureDetails
                   record={selected}
                   projects={projects}
+                  propertyName={propertyLabel(selected.propertyId)}
                   canManage={canManage}
                   onEdit={() => {
                     setEditingScope(emulatorScope);
@@ -1068,13 +1320,18 @@ interface CaptureEditorProps {
   editing: CaptureRecord;
   setEditing: React.Dispatch<React.SetStateAction<CaptureRecord | null>>;
   projects: CaptureProject[];
-  activeProperty: { id: string; name: string } | null;
+  propertyOptions: UnifiedCapturePropertyOption[];
+  quickTags: string[];
+  sourceDevices: string[];
+  allowCustomProperties: boolean;
   validationErrors: string[];
   gpsError: string;
   gpsBusy: boolean;
   mediaError: string;
   isRecording: boolean;
   isCreating: boolean;
+  onQuickCreateProject: (name: string) => Promise<CaptureProject>;
+  onQuickCreateProperty: (name: string) => Promise<CaptureProperty>;
   onUseLocation: () => void;
   onAddMedia: (files: FileList | null) => void;
   onStartVoice: () => void;
@@ -1084,114 +1341,371 @@ interface CaptureEditorProps {
   onCancel: () => void;
 }
 
+const RELATED_ENTITY_TYPES: CaptureRelatedEntity['entityType'][] = [
+  'HOSPITALITY_PROPERTY',
+  'PROJECT',
+  'TASK',
+  'GUEST',
+  'ENQUIRY',
+  'PMS_BOOKING',
+  'CUSTOM',
+];
+
+const COLLECTION_METHODS: CaptureCollectionMethod[] = [
+  'MANUAL',
+  'PHONE_GPS',
+  'CAMERA',
+  'SURVEY_IMPORT',
+  'OTHER',
+];
+
 const CaptureEditor: React.FC<CaptureEditorProps> = ({
-  editing, setEditing, projects, activeProperty, validationErrors, gpsError, gpsBusy, mediaError, isRecording, isCreating,
-  onUseLocation, onAddMedia, onStartVoice, onStopVoice, onRemoveMedia, onSave, onCancel,
-}) => (
-  <div className="max-w-5xl mx-auto bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-    <div className="px-4 py-3 border-b border-[#D9DDEC] flex items-center justify-between">
-      <h2 className="text-sm font-bold text-[#1B2340]">{isCreating ? 'New Capture draft' : 'Edit Capture draft'}</h2>
-      <button type="button" onClick={onCancel} aria-label="Close editor" className="w-9 h-9 rounded border border-[#C2C8DF] inline-flex items-center justify-center"><X className="w-4 h-4" /></button>
-    </div>
-    <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-      {validationErrors.length > 0 && (
-        <div className="md:col-span-2 border border-[#E9B4B4] bg-[#FFF7F7] rounded p-3 text-xs text-[#991B1B]">
-          {validationErrors.map((error) => <div key={error}>• {error}</div>)}
-        </div>
-      )}
-      <label className="text-xs font-semibold text-[#434E72]">Record type
-        <select value={editing.recordType} onChange={(event) => setEditing({ ...editing, recordType: event.target.value as CaptureRecordType })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm">
-          {CAPTURE_RECORD_TYPES.map((type) => <option key={type} value={type}>{type.replaceAll('_', ' ')}</option>)}
-        </select>
-      </label>
-      <label className="text-xs font-semibold text-[#434E72]">Title
-        <input value={editing.title} onChange={(event) => setEditing({ ...editing, title: event.target.value })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm" placeholder="Capture title" />
-      </label>
-      <label className="md:col-span-2 text-xs font-semibold text-[#434E72]">Description
-        <textarea value={editing.description ?? ''} onChange={(event) => setEditing({ ...editing, description: event.target.value })} className="mt-1.5 w-full min-h-24 rounded border border-[#C2C8DF] px-3 py-2 text-sm" placeholder="Observed information or context" />
-      </label>
-      <label className="text-xs font-semibold text-[#434E72]">Project
-        <select value={editing.projectId ?? ''} onChange={(event) => setEditing({ ...editing, projectId: event.target.value || undefined })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm">
-          <option value="">No project</option>
-          {projects.map((project) => <option key={project.projectId} value={project.projectId}>{project.name}</option>)}
-        </select>
-      </label>
-      <label className="text-xs font-semibold text-[#434E72]">Property
-        <select value={editing.propertyId ?? ''} onChange={(event) => setEditing({ ...editing, propertyId: event.target.value || undefined })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm">
-          <option value="">No property</option>
-          {activeProperty && <option value={activeProperty.id}>{activeProperty.name}</option>}
-        </select>
-      </label>
-      <label className="text-xs font-semibold text-[#434E72]">Tags
-        <input value={editing.tags.join(', ')} onChange={(event) => setEditing({ ...editing, tags: event.target.value.split(',').map((tag) => tag.trim()).filter(Boolean) })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm" placeholder="field, access, observation" />
-      </label>
-      <label className="text-xs font-semibold text-[#434E72]">Capture date/time
-        <input type="datetime-local" value={editing.timestamp.slice(0, 16)} onChange={(event) => setEditing({ ...editing, timestamp: new Date(event.target.value).toISOString() })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm" />
-      </label>
-      <label className="text-xs font-semibold text-[#434E72]">Verification status
-        <select
-          value={editing.verificationStatus}
-          disabled={editing.collectionMethod === 'PHONE_GPS'}
-          onChange={(event) => setEditing({ ...editing, verificationStatus: event.target.value as CaptureRecord['verificationStatus'] })}
-          className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm disabled:bg-[#F4F5FA]"
-        >
-          <option value="DRAFT">DRAFT</option>
-          <option value="REVIEWED">REVIEWED</option>
-          <option value="VERIFIED">VERIFIED</option>
-          <option value="UNVERIFIED">UNVERIFIED</option>
-        </select>
-      </label>
+  editing, setEditing, projects, propertyOptions, quickTags, sourceDevices, allowCustomProperties,
+  validationErrors, gpsError, gpsBusy, mediaError, isRecording, isCreating,
+  onQuickCreateProject, onQuickCreateProperty, onUseLocation, onAddMedia, onStartVoice, onStopVoice, onRemoveMedia, onSave, onCancel,
+}) => {
+  const [showQuickProject, setShowQuickProject] = useState(false);
+  const [quickProjectName, setQuickProjectName] = useState('');
+  const [showQuickProperty, setShowQuickProperty] = useState(false);
+  const [quickPropertyName, setQuickPropertyName] = useState('');
+  const [quickError, setQuickError] = useState('');
+  const [relEntityType, setRelEntityType] = useState<CaptureRelatedEntity['entityType']>('CUSTOM');
+  const [relEntityId, setRelEntityId] = useState('');
+  const [relRelationship, setRelRelationship] = useState('');
 
-      <fieldset className="md:col-span-2 border border-[#D9DDEC] rounded p-3">
-        <legend className="px-1 text-xs font-bold text-[#434E72]">Location</legend>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <CoordinateInput label="Latitude" value={editing.latitude} onChange={(value) => setEditing({ ...editing, latitude: value })} />
-          <CoordinateInput label="Longitude" value={editing.longitude} onChange={(value) => setEditing({ ...editing, longitude: value })} />
-          <CoordinateInput label="Altitude" value={editing.altitude} onChange={(value) => setEditing({ ...editing, altitude: value })} />
-          <CoordinateInput label="Accuracy (m)" value={editing.horizontalAccuracy} onChange={(value) => setEditing({ ...editing, horizontalAccuracy: value })} />
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button type="button" disabled={gpsBusy} onClick={onUseLocation} className="h-10 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold inline-flex items-center gap-2">
-            <LocateFixed className="w-4 h-4" /> {gpsBusy ? 'Capturing…' : 'Use current location'}
-          </button>
-          <span className="text-[11px] text-[#5E698E]">CRS: EPSG:4326 · Phone GPS remains UNVERIFIED</span>
-        </div>
-        {gpsError && <p className="mt-2 text-xs text-[#991B1B]">{gpsError}</p>}
-      </fieldset>
+  const handleQuickProjectAdd = async () => {
+    setQuickError('');
+    try {
+      const created = await onQuickCreateProject(quickProjectName);
+      setEditing({ ...editing, projectId: created.projectId });
+      setQuickProjectName('');
+      setShowQuickProject(false);
+    } catch (error) {
+      setQuickError(error instanceof Error ? error.message : 'Unable to add project.');
+    }
+  };
 
-      <fieldset className="md:col-span-2 border border-[#D9DDEC] rounded p-3">
-        <legend className="px-1 text-xs font-bold text-[#434E72]">Staged media</legend>
-        <div className="flex flex-wrap gap-2">
-          <label className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
-            <Paperclip className="w-4 h-4" /> Attach files
-            <input type="file" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx" onChange={(event) => onAddMedia(event.target.files)} className="sr-only" />
-          </label>
-          <button type="button" onClick={isRecording ? onStopVoice : onStartVoice} className={`h-10 px-3 rounded border text-xs font-bold inline-flex items-center gap-2 ${isRecording ? 'border-[#DC2626] text-[#991B1B]' : 'border-[#C2C8DF] text-[#434E72]'}`}>
-            {isRecording ? <Trash2 className="w-4 h-4" /> : <Mic className="w-4 h-4" />} {isRecording ? 'Stop recording' : 'Record voice note'}
-          </button>
-        </div>
-        {mediaError && <p className="mt-2 text-xs text-[#991B1B]">{mediaError}</p>}
-        {editing.media.length > 0 ? (
-          <div className="mt-3 divide-y divide-[#E7E9F2]">
-            {editing.media.map((media) => (
-              <div key={media.mediaId} className="py-2 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold truncate">{media.filename}</p>
-                  <p className="text-[10px] text-[#5E698E]">{media.mediaType} · {Math.max(1, Math.round(media.size / 1024))} KB · STAGED LOCALLY</p>
-                </div>
-                <button type="button" onClick={() => onRemoveMedia(media.mediaId)} aria-label={`Remove ${media.filename}`} className="w-9 h-9 rounded border border-[#C2C8DF] inline-flex items-center justify-center shrink-0"><Trash2 className="w-4 h-4" /></button>
-              </div>
-            ))}
+  const handleQuickPropertyAdd = async () => {
+    setQuickError('');
+    try {
+      const created = await onQuickCreateProperty(quickPropertyName);
+      setEditing({ ...editing, propertyId: created.propertyId });
+      setQuickPropertyName('');
+      setShowQuickProperty(false);
+    } catch (error) {
+      setQuickError(error instanceof Error ? error.message : 'Unable to add property.');
+    }
+  };
+
+  const toggleTag = (tag: string) => {
+    const exists = editing.tags.some((t) => t.toLowerCase() === tag.toLowerCase());
+    setEditing({
+      ...editing,
+      tags: exists
+        ? editing.tags.filter((t) => t.toLowerCase() !== tag.toLowerCase())
+        : [...editing.tags, tag],
+    });
+  };
+
+  const addRelatedEntity = () => {
+    const cleanId = relEntityId.trim();
+    if (!cleanId) return;
+    setEditing({
+      ...editing,
+      relatedEntities: [
+        ...editing.relatedEntities,
+        {
+          entityType: relEntityType,
+          entityId: cleanId,
+          relationship: relRelationship.trim() || undefined,
+        },
+      ],
+    });
+    setRelEntityId('');
+    setRelRelationship('');
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
+      <div className="px-4 py-3 border-b border-[#D9DDEC] flex items-center justify-between">
+        <h2 className="text-sm font-bold text-[#1B2340]">{isCreating ? 'New Capture draft' : 'Edit Capture draft'}</h2>
+        <button type="button" onClick={onCancel} aria-label="Close editor" className="w-9 h-9 rounded border border-[#C2C8DF] inline-flex items-center justify-center"><X className="w-4 h-4" /></button>
+      </div>
+      <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {validationErrors.length > 0 && (
+          <div className="md:col-span-2 border border-[#E9B4B4] bg-[#FFF7F7] rounded p-3 text-xs text-[#991B1B]">
+            {validationErrors.map((error) => <div key={error}>• {error}</div>)}
           </div>
-        ) : <p className="mt-2 text-[11px] text-[#5E698E]">No media staged. Attachments are metadata-only for this interface.</p>}
-      </fieldset>
+        )}
+        {quickError && (
+          <div className="md:col-span-2 border border-[#E9B4B4] bg-[#FFF7F7] rounded p-2.5 text-xs text-[#991B1B]">
+            {quickError}
+          </div>
+        )}
+        <label className="text-xs font-semibold text-[#434E72]">Record type
+          <select value={editing.recordType} onChange={(event) => setEditing({ ...editing, recordType: event.target.value as CaptureRecordType })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm">
+            {CAPTURE_RECORD_TYPES.map((type) => <option key={type} value={type}>{type.replaceAll('_', ' ')}</option>)}
+          </select>
+        </label>
+        <label className="text-xs font-semibold text-[#434E72]">Title
+          <input value={editing.title} onChange={(event) => setEditing({ ...editing, title: event.target.value })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm" placeholder="Capture title" />
+        </label>
+        <label className="md:col-span-2 text-xs font-semibold text-[#434E72]">Description
+          <textarea value={editing.description ?? ''} onChange={(event) => setEditing({ ...editing, description: event.target.value })} className="mt-1.5 w-full min-h-24 rounded border border-[#C2C8DF] px-3 py-2 text-sm" placeholder="Observed information or context" />
+        </label>
+
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="capture-project-select" className="text-xs font-semibold text-[#434E72]">Project</label>
+            <button
+              type="button"
+              onClick={() => { setShowQuickProject((v) => !v); setQuickError(''); }}
+              className="text-[11px] font-bold text-[#2F3B69] hover:underline inline-flex items-center gap-0.5"
+            >
+              <Plus className="w-3 h-3" /> {showQuickProject ? 'Cancel' : 'Add project'}
+            </button>
+          </div>
+          <select id="capture-project-select" value={editing.projectId ?? ''} onChange={(event) => setEditing({ ...editing, projectId: event.target.value || undefined })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm">
+            <option value="">No project</option>
+            {projects.map((project) => <option key={project.projectId} value={project.projectId}>{project.name}</option>)}
+          </select>
+          {showQuickProject && (
+            <div className="mt-2 flex gap-1.5">
+              <input
+                value={quickProjectName}
+                onChange={(e) => setQuickProjectName(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleQuickProjectAdd(); } }}
+                placeholder="New project name"
+                className="flex-1 min-w-0 h-9 rounded border border-[#2F3B69] px-2.5 text-xs"
+              />
+              <button
+                type="button"
+                disabled={!quickProjectName.trim()}
+                onClick={() => void handleQuickProjectAdd()}
+                className="h-9 px-3 rounded bg-[#2F3B69] text-white text-xs font-bold disabled:opacity-50"
+              >
+                Add
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="capture-property-select" className="text-xs font-semibold text-[#434E72]">Property / Site</label>
+            {allowCustomProperties && (
+              <button
+                type="button"
+                onClick={() => { setShowQuickProperty((v) => !v); setQuickError(''); }}
+                className="text-[11px] font-bold text-[#2F3B69] hover:underline inline-flex items-center gap-0.5"
+              >
+                <Plus className="w-3 h-3" /> {showQuickProperty ? 'Cancel' : 'Add property'}
+              </button>
+            )}
+          </div>
+          <select id="capture-property-select" value={editing.propertyId ?? ''} onChange={(event) => setEditing({ ...editing, propertyId: event.target.value || undefined })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm">
+            <option value="">No property</option>
+            {propertyOptions.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
+          </select>
+          {showQuickProperty && allowCustomProperties && (
+            <div className="mt-2 flex gap-1.5">
+              <input
+                value={quickPropertyName}
+                onChange={(e) => setQuickPropertyName(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleQuickPropertyAdd(); } }}
+                placeholder="New property or site name"
+                className="flex-1 min-w-0 h-9 rounded border border-[#2F3B69] px-2.5 text-xs"
+              />
+              <button
+                type="button"
+                disabled={!quickPropertyName.trim()}
+                onClick={() => void handleQuickPropertyAdd()}
+                className="h-9 px-3 rounded bg-[#2F3B69] text-white text-xs font-bold disabled:opacity-50"
+              >
+                Add
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="md:col-span-2">
+          <label className="block text-xs font-semibold text-[#434E72]">Tags
+            <input value={editing.tags.join(', ')} onChange={(event) => setEditing({ ...editing, tags: event.target.value.split(',').map((tag) => tag.trim()).filter(Boolean) })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm" placeholder="field, access, observation" />
+          </label>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {quickTags.map((tag) => {
+              const active = editing.tags.some((t) => t.toLowerCase() === tag.toLowerCase());
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => toggleTag(tag)}
+                  className={`px-2 py-0.5 rounded border text-[11px] font-semibold transition-colors ${
+                    active
+                      ? 'border-[#2F3B69] bg-[#2F3B69] text-white'
+                      : 'border-[#D9DDEC] bg-[#F8F9FC] text-[#434E72] hover:border-[#2F3B69]'
+                  }`}
+                >
+                  #{tag}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <label className="text-xs font-semibold text-[#434E72]">Capture date/time
+          <input type="datetime-local" value={editing.timestamp.slice(0, 16)} onChange={(event) => setEditing({ ...editing, timestamp: new Date(event.target.value).toISOString() })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm" />
+        </label>
+        <label className="text-xs font-semibold text-[#434E72]">Verification status
+          <select
+            value={editing.verificationStatus}
+            disabled={editing.collectionMethod === 'PHONE_GPS'}
+            onChange={(event) => setEditing({ ...editing, verificationStatus: event.target.value as CaptureRecord['verificationStatus'] })}
+            className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm disabled:bg-[#F4F5FA]"
+          >
+            <option value="DRAFT">DRAFT</option>
+            <option value="REVIEWED">REVIEWED</option>
+            <option value="VERIFIED">VERIFIED</option>
+            <option value="UNVERIFIED">UNVERIFIED</option>
+          </select>
+        </label>
+        <label className="text-xs font-semibold text-[#434E72]">Collection method
+          <select
+            value={editing.collectionMethod}
+            onChange={(event) => {
+              const nextMethod = event.target.value as CaptureCollectionMethod;
+              setEditing({
+                ...editing,
+                collectionMethod: nextMethod,
+                verificationStatus: nextMethod === 'PHONE_GPS' ? 'UNVERIFIED' : editing.verificationStatus,
+              });
+            }}
+            className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm"
+          >
+            {COLLECTION_METHODS.map((method) => (
+              <option key={method} value={method}>{method.replaceAll('_', ' ')}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs font-semibold text-[#434E72]">Source device
+          <input
+            list="capture-source-devices-list"
+            value={editing.sourceDevice ?? ''}
+            onChange={(event) => setEditing({ ...editing, sourceDevice: event.target.value || undefined })}
+            placeholder="e.g. iPhone, DJI Mini 4 Pro, Emlid RS3"
+            className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm"
+          />
+          <datalist id="capture-source-devices-list">
+            {sourceDevices.map((device) => <option key={device} value={device} />)}
+          </datalist>
+        </label>
+
+        <fieldset className="md:col-span-2 border border-[#D9DDEC] rounded p-3">
+          <legend className="px-1 text-xs font-bold text-[#434E72]">Location</legend>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <CoordinateInput label="Latitude" value={editing.latitude} onChange={(value) => setEditing({ ...editing, latitude: value })} />
+            <CoordinateInput label="Longitude" value={editing.longitude} onChange={(value) => setEditing({ ...editing, longitude: value })} />
+            <CoordinateInput label="Altitude" value={editing.altitude} onChange={(value) => setEditing({ ...editing, altitude: value })} />
+            <CoordinateInput label="Accuracy (m)" value={editing.horizontalAccuracy} onChange={(value) => setEditing({ ...editing, horizontalAccuracy: value })} />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" disabled={gpsBusy} onClick={onUseLocation} className="h-10 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold inline-flex items-center gap-2">
+              <LocateFixed className="w-4 h-4" /> {gpsBusy ? 'Capturing…' : 'Use current location'}
+            </button>
+            <span className="text-[11px] text-[#5E698E]">CRS: EPSG:4326 · Phone GPS remains UNVERIFIED</span>
+          </div>
+          {gpsError && <p className="mt-2 text-xs text-[#991B1B]">{gpsError}</p>}
+        </fieldset>
+
+        <fieldset className="md:col-span-2 border border-[#D9DDEC] rounded p-3">
+          <legend className="px-1 text-xs font-bold text-[#434E72]">Related entities (optional)</legend>
+          <div className="grid grid-cols-1 sm:grid-cols-[180px_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
+            <select
+              aria-label="Related entity type"
+              value={relEntityType}
+              onChange={(e) => setRelEntityType(e.target.value as CaptureRelatedEntity['entityType'])}
+              className="h-9 rounded border border-[#C2C8DF] px-2 text-xs"
+            >
+              {RELATED_ENTITY_TYPES.map((type) => (
+                <option key={type} value={type}>{type.replaceAll('_', ' ')}</option>
+              ))}
+            </select>
+            <input
+              value={relEntityId}
+              onChange={(e) => setRelEntityId(e.target.value)}
+              placeholder="Entity reference / ID (e.g. Site 42, Valve SV-3)"
+              className="h-9 rounded border border-[#C2C8DF] px-2.5 text-xs"
+            />
+            <input
+              value={relRelationship}
+              onChange={(e) => setRelRelationship(e.target.value)}
+              placeholder="Relationship (optional, e.g. located at)"
+              className="h-9 rounded border border-[#C2C8DF] px-2.5 text-xs"
+            />
+            <button
+              type="button"
+              disabled={!relEntityId.trim()}
+              onClick={addRelatedEntity}
+              className="h-9 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50"
+            >
+              <Link2 className="w-3.5 h-3.5" /> Link
+            </button>
+          </div>
+          {editing.relatedEntities.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {editing.relatedEntities.map((entity, idx) => (
+                <span key={`${entity.entityType}-${entity.entityId}-${idx}`} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F8F9FC] border border-[#D9DDEC] text-xs text-[#1B2340]">
+                  <span className="font-bold text-[#2F3B69]">{entity.entityType.replaceAll('_', ' ')}:</span>
+                  <span>{entity.entityId}</span>
+                  {entity.relationship && <span className="text-[#5E698E]">({entity.relationship})</span>}
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ ...editing, relatedEntities: editing.relatedEntities.filter((_, i) => i !== idx) })}
+                    aria-label={`Remove linked ${entity.entityId}`}
+                    className="text-[#5E698E] hover:text-[#991B1B]"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </fieldset>
+
+        <fieldset className="md:col-span-2 border border-[#D9DDEC] rounded p-3">
+          <legend className="px-1 text-xs font-bold text-[#434E72]">Staged media</legend>
+          <div className="flex flex-wrap gap-2">
+            <label className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
+              <Paperclip className="w-4 h-4" /> Attach files
+              <input type="file" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx" onChange={(event) => onAddMedia(event.target.files)} className="sr-only" />
+            </label>
+            <button type="button" onClick={isRecording ? onStopVoice : onStartVoice} className={`h-10 px-3 rounded border text-xs font-bold inline-flex items-center gap-2 ${isRecording ? 'border-[#DC2626] text-[#991B1B]' : 'border-[#C2C8DF] text-[#434E72]'}`}>
+              {isRecording ? <Trash2 className="w-4 h-4" /> : <Mic className="w-4 h-4" />} {isRecording ? 'Stop recording' : 'Record voice note'}
+            </button>
+          </div>
+          {mediaError && <p className="mt-2 text-xs text-[#991B1B]">{mediaError}</p>}
+          {editing.media.length > 0 ? (
+            <div className="mt-3 divide-y divide-[#E7E9F2]">
+              {editing.media.map((media) => (
+                <div key={media.mediaId} className="py-2 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold truncate">{media.filename}</p>
+                    <p className="text-[10px] text-[#5E698E]">{media.mediaType} · {Math.max(1, Math.round(media.size / 1024))} KB · STAGED LOCALLY</p>
+                  </div>
+                  <button type="button" onClick={() => onRemoveMedia(media.mediaId)} aria-label={`Remove ${media.filename}`} className="w-9 h-9 rounded border border-[#C2C8DF] inline-flex items-center justify-center shrink-0"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              ))}
+            </div>
+          ) : <p className="mt-2 text-[11px] text-[#5E698E]">No media staged. Attachments are metadata-only for this interface.</p>}
+        </fieldset>
+      </div>
+      <div className="px-4 py-3 border-t border-[#D9DDEC] flex justify-end gap-2">
+        <button type="button" onClick={onCancel} className="h-10 px-4 rounded border border-[#C2C8DF] text-xs font-bold">Cancel</button>
+        <button type="button" onClick={onSave} className="h-10 px-4 rounded bg-[#2F3B69] text-white text-xs font-bold inline-flex items-center gap-2"><Save className="w-4 h-4" /> Save local draft</button>
+      </div>
     </div>
-    <div className="px-4 py-3 border-t border-[#D9DDEC] flex justify-end gap-2">
-      <button type="button" onClick={onCancel} className="h-10 px-4 rounded border border-[#C2C8DF] text-xs font-bold">Cancel</button>
-      <button type="button" onClick={onSave} className="h-10 px-4 rounded bg-[#2F3B69] text-white text-xs font-bold inline-flex items-center gap-2"><Save className="w-4 h-4" /> Save local draft</button>
-    </div>
-  </div>
-);
+  );
+};
 
 const CoordinateInput: React.FC<{ label: string; value?: number; onChange: (value: number | undefined) => void }> = ({ label, value, onChange }) => (
   <label className="text-xs font-semibold text-[#434E72]">{label}
@@ -1209,6 +1723,7 @@ const StatusPills: React.FC<{ record: CaptureRecord }> = ({ record }) => (
 const CaptureDetails: React.FC<{
   record: CaptureRecord;
   projects: CaptureProject[];
+  propertyName: string;
   canManage: boolean;
   onEdit: () => void;
   onDelete: () => void;
@@ -1216,7 +1731,7 @@ const CaptureDetails: React.FC<{
   showExport: boolean;
   setShowExport: (value: boolean) => void;
   exportPreview: CaptureRecord[];
-}> = ({ record, projects, canManage, onEdit, onDelete, onResolveConflict, showExport, setShowExport, exportPreview }) => (
+}> = ({ record, projects, propertyName, canManage, onEdit, onDelete, onResolveConflict, showExport, setShowExport, exportPreview }) => (
   <div className="h-full min-h-[280px]">
     <div className="px-4 py-3 border-b border-[#D9DDEC] flex items-start justify-between gap-3">
       <div className="min-w-0">
@@ -1243,16 +1758,30 @@ const CaptureDetails: React.FC<{
     <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
       <Detail label="Type" value={record.recordType.replaceAll('_', ' ')} />
       <Detail label="Project" value={record.projectId ? projects.find((project) => project.projectId === record.projectId)?.name ?? record.projectId : 'No project'} />
-      <Detail label="Property" value={record.propertyId ?? 'No property'} />
+      <Detail label="Property / Site" value={propertyName} />
       <Detail label="Date/time" value={new Date(record.timestamp).toLocaleString()} />
       <Detail label="Verification" value={record.verificationStatus} />
       <Detail label="Synchronisation" value={record.syncStatus} />
+      <Detail label="Collection method" value={record.collectionMethod.replaceAll('_', ' ')} />
+      <Detail label="Source device" value={record.sourceDevice || 'Not specified'} />
       <Detail label="CRS" value={record.coordinateReferenceSystem} />
       <Detail label="Location" value={typeof record.latitude === 'number' && typeof record.longitude === 'number'
         ? `${record.latitude.toFixed(6)}, ${record.longitude.toFixed(6)}`
         : 'No coordinates'} />
       <div className="sm:col-span-2"><Detail label="Description" value={record.description || 'No description'} /></div>
       <div className="sm:col-span-2"><Detail label="Tags" value={record.tags.length ? record.tags.join(', ') : 'No tags'} /></div>
+      {record.relatedEntities.length > 0 && (
+        <div className="sm:col-span-2">
+          <p className="text-[10px] uppercase tracking-wide font-bold text-[#5E698E] mb-1">Related entities</p>
+          <div className="flex flex-wrap gap-1.5">
+            {record.relatedEntities.map((entity, idx) => (
+              <span key={`${entity.entityType}-${entity.entityId}-${idx}`} className="px-2 py-0.5 rounded bg-[#F8F9FC] border border-[#D9DDEC] text-xs text-[#1B2340]">
+                {entity.entityType.replaceAll('_', ' ')}: {entity.entityId}{entity.relationship ? ` (${entity.relationship})` : ''}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="sm:col-span-2">
         <p className="text-[10px] uppercase tracking-wide font-bold text-[#5E698E] mb-1">Media</p>
         {record.media.length ? record.media.map((media) => (

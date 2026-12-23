@@ -1,6 +1,5 @@
 import type { ResolvedSecurityContext } from './securityGate.ts';
 import type { Express } from 'express';
-import { Timestamp } from 'firebase-admin/firestore';
 import {
   establishFirebaseIdentityMapping,
   findActiveFirebaseIdentityMapping,
@@ -16,6 +15,7 @@ import {
   type CaptureProjectionJob,
 } from './userDirectoryStore.ts';
 import {
+  isFirestoreTimestamp,
   verifyCaptureFirebaseAccount,
   verifyCaptureFirebaseToken,
   readCaptureAuthorizationProjection,
@@ -57,8 +57,8 @@ export async function getCaptureAuthorization(token: string, organisationId?: st
     || JSON.stringify(projection.assignedProperties) !== JSON.stringify(membership.propertyIds)
     || projection.organisationWideCaptureAccess !== membership.organisationWideCaptureAccess
     || !Number.isSafeInteger(projection.revision) || projection.revision < 1
-    || !(projection.updatedAt instanceof Timestamp) || typeof projection.updatedBy !== 'string'
-    || !(projection.validUntil instanceof Timestamp) || projection.validUntil.toMillis() <= Date.now()) {
+    || !isFirestoreTimestamp(projection.updatedAt) || typeof projection.updatedBy !== 'string'
+    || !isFirestoreTimestamp(projection.validUntil) || projection.validUntil.toMillis() <= Date.now()) {
     throw new Error('The Capture authorization projection is unavailable or inconsistent.');
   }
   return {
