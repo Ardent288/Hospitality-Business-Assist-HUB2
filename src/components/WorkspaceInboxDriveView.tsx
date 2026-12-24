@@ -951,14 +951,14 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F4F5FA] overflow-hidden">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-studio-canvas overflow-hidden">
       {/* Top Workspace Header Bar */}
-      <div className="bg-white border-b border-[#D9DDEC] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="bg-studio-surface border-b border-studio-border px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
-          <h1 className="text-base font-bold text-[#1B2340]">Gmail &amp; Google Drive</h1>
-          <p className="text-xs text-[#5E698E]">
+          <h1 className="text-base font-bold text-studio-ink">Gmail &amp; Google Drive</h1>
+          <p className="text-xs text-studio-ink-muted">
             Read incoming emails and attachments from Gmail or import files from Google Drive into{' '}
-            <span className="font-semibold text-[#1B2340]">
+            <span className="font-semibold text-studio-ink">
               {activeProperty?.name ?? activePropertyId}
             </span>
             .
@@ -968,14 +968,14 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
         <div className="flex items-center gap-2 flex-wrap">
           {workspaceConnected ? (
             <>
-              <div className="inline-flex rounded border border-[#D9DDEC] bg-[#F4F5FA] p-0.5">
+              <div className="inline-flex rounded border border-studio-border bg-studio-canvas p-0.5">
                 <button
                   type="button"
                   onClick={() => setActiveTab('gmail')}
                   className={`h-8 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     activeTab === 'gmail'
-                      ? 'bg-[#2F3B69] text-[#FAFAFF]'
-                      : 'text-[#434E72] hover:text-[#1B2340]'
+                      ? 'bg-studio-accent text-white'
+                      : 'text-studio-ink-secondary hover:text-studio-ink'
                   }`}
                 >
                   <Mail className="w-3.5 h-3.5" aria-hidden="true" />
@@ -986,8 +986,8 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                   onClick={() => setActiveTab('drive')}
                   className={`h-8 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     activeTab === 'drive'
-                      ? 'bg-[#2F3B69] text-[#FAFAFF]'
-                      : 'text-[#434E72] hover:text-[#1B2340]'
+                      ? 'bg-studio-accent text-white'
+                      : 'text-studio-ink-secondary hover:text-studio-ink'
                   }`}
                 >
                   <HardDrive className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1000,7 +1000,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                   type="button"
                   onClick={() => void handlePullMorningReportsAndBrief()}
                   disabled={Boolean(busyActionId)}
-                  className="h-9 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-xs font-semibold text-[#FAFAFF] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="h-9 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-xs font-semibold text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   {busyActionId === 'pull-morning-gmail' ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -1020,7 +1020,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                   type="button"
                   onClick={() => void handleSyncDriveToKnowledge()}
                   disabled={Boolean(busyActionId)}
-                  className="h-9 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-xs font-semibold text-[#FAFAFF] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="h-9 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-xs font-semibold text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   {busyActionId === 'sync-drive-kb' ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -1039,7 +1039,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                 type="button"
                 onClick={() => (activeTab === 'gmail' ? void loadGmail() : void loadDrive())}
                 disabled={gmailLoading || driveLoading}
-                className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${gmailLoading || driveLoading ? 'animate-spin' : ''}`}
@@ -1068,7 +1068,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
       {(workspaceError || authError || successNotice) && (
         <div className="px-4 sm:px-6 pt-3 space-y-2 shrink-0">
           {(workspaceError || authError) && (
-            <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-md px-3.5 py-2.5 text-xs flex items-start justify-between gap-3">
+            <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400 rounded-md px-3.5 py-2.5 text-xs flex items-start justify-between gap-3">
               <div className="flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{workspaceError || authError}</span>
@@ -1076,7 +1076,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
               <button
                 type="button"
                 onClick={() => setWorkspaceError(null)}
-                className="text-[#B91C1C] font-semibold hover:underline shrink-0"
+                className="text-red-700 dark:text-red-400 font-semibold hover:underline shrink-0"
               >
                 Dismiss
               </button>
@@ -1084,7 +1084,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
           )}
 
           {successNotice && (
-            <div className="bg-[#ECFDF5] border border-[#A7F3D0] text-[#15803D] rounded-md px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400 rounded-md px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{successNotice.message}</span>
@@ -1094,7 +1094,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                   <button
                     type="button"
                     onClick={() => onNavigateView(successNotice.targetView!)}
-                    className="font-semibold underline hover:text-[#14532D]"
+                    className="font-semibold underline hover:text-emerald-800 dark:hover:text-emerald-300"
                   >
                     {successNotice.targetLabel ?? 'Open'}
                   </button>
@@ -1102,7 +1102,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                 <button
                   type="button"
                   onClick={() => setSuccessNotice(null)}
-                  className="text-[#15803D] hover:underline"
+                  className="text-emerald-700 dark:text-emerald-400 hover:underline"
                 >
                   Dismiss
                 </button>
@@ -1115,16 +1115,16 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
       {/* Main Content */}
       {!workspaceConnected ? (
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-          <div className="max-w-2xl mx-auto bg-white border border-[#D9DDEC] rounded-md p-6 space-y-4">
+          <div className="max-w-2xl mx-auto bg-studio-surface border border-studio-border rounded-md p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-md bg-[#ECEDF7] text-[#2F3B69] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-md bg-studio-accent-tint text-studio-accent-ink flex items-center justify-center shrink-0">
                 <Mail className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-[#1B2340]">
+                <h2 className="text-base font-bold text-studio-ink">
                   Connect your Google account for Gmail &amp; Google Drive
                 </h2>
-                <p className="text-xs text-[#434E72] mt-1 leading-relaxed">
+                <p className="text-xs text-studio-ink-secondary mt-1 leading-relaxed">
                   {firebaseUser
                     ? `Signed in as ${firebaseUser.email}. Click below to grant an active in-memory session token for reading Gmail and Google Drive in this browser tab.`
                     : 'Sign in with Google to read incoming emails, download emailed NewBook reports, and import documents or spreadsheets from Google Drive directly into HBA Admin Hub.'}
@@ -1133,29 +1133,29 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="bg-[#F8F9FC] border border-[#E5E8F3] rounded p-3.5 space-y-1">
-                <div className="font-semibold text-[#1B2340] flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+              <div className="bg-studio-muted/60 border border-studio-border rounded p-3.5 space-y-1">
+                <div className="font-semibold text-studio-ink flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                   <span>Gmail Inbox (Read-only)</span>
                 </div>
-                <p className="text-[#5E698E] leading-relaxed">
+                <p className="text-studio-ink-muted leading-relaxed">
                   Search incoming guest enquiries and report emails, ask HBA AI to summarize or draft replies, and save CSV/PDF attachments straight into your property&apos;s Reports Directory.
                 </p>
               </div>
-              <div className="bg-[#F8F9FC] border border-[#E5E8F3] rounded p-3.5 space-y-1">
-                <div className="font-semibold text-[#1B2340] flex items-center gap-1.5">
-                  <HardDrive className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+              <div className="bg-studio-muted/60 border border-studio-border rounded p-3.5 space-y-1">
+                <div className="font-semibold text-studio-ink flex items-center gap-1.5">
+                  <HardDrive className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                   <span>Google Drive (Read-only)</span>
                 </div>
-                <p className="text-[#5E698E] leading-relaxed">
+                <p className="text-studio-ink-muted leading-relaxed">
                   Browse PDFs, Google Sheets, Google Docs, and CSVs. Import operational reports for AI grounding or bring SOPs into the Knowledge Library as reviewable drafts.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5E8F3]">
-              <div className="inline-flex items-center gap-1.5 text-[11px] text-[#5E698E]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-studio-border">
+              <div className="inline-flex items-center gap-1.5 text-[11px] text-studio-ink-muted">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 <span>Read-only access · Token kept in memory only · Never modifies or deletes data</span>
               </div>
               <GoogleSignInButton
@@ -1165,13 +1165,13 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
               />
             </div>
 
-            <div className="rounded border border-[#D9DDEC] bg-[#F8F9FC] p-3 text-[11px] text-[#434E72] space-y-1">
-              <div className="font-semibold text-[#1B2340]">
+            <div className="rounded border border-studio-border bg-studio-muted/60 p-3 text-[11px] text-studio-ink-secondary space-y-1">
+              <div className="font-semibold text-studio-ink">
                 Seeing &ldquo;Error 403: access_denied&rdquo; when signing in?
               </div>
               <p className="leading-relaxed">
                 Because Gmail &amp; Drive read access is currently in Google OAuth Testing mode on project{' '}
-                <span className="font-mono font-semibold text-[#1B2340]">ffjrthyf</span>, Google only
+                <span className="font-mono font-semibold text-studio-ink">ffjrthyf</span>, Google only
                 permits accounts explicitly listed under <span className="font-semibold">Test users</span>{' '}
                 (such as <span className="font-mono">admin.hbahub@gmail.com</span>).
               </p>
@@ -1179,7 +1179,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                 href="https://console.cloud.google.com/auth/audience?project=ffjrthyf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-[#2F3B69] hover:underline pt-0.5"
+                className="inline-flex items-center gap-1 font-semibold text-studio-accent-ink hover:underline pt-0.5"
               >
                 <span>Add Test Users in Google Cloud Console</span>
                 <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -1196,11 +1196,11 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
               e.preventDefault();
               void loadGmail(gmailFilter, gmailSearch);
             }}
-            className="bg-white border border-[#D9DDEC] rounded-md p-3 flex flex-wrap items-center gap-2 shrink-0"
+            className="bg-studio-surface border border-studio-border rounded-md p-3 flex flex-wrap items-center gap-2 shrink-0"
           >
             <div className="relative flex-1 min-w-[200px]">
               <Search
-                className="w-3.5 h-3.5 text-[#5E698E] absolute left-3 top-1/2 -translate-y-1/2"
+                className="w-3.5 h-3.5 text-studio-ink-muted absolute left-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
@@ -1208,13 +1208,13 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                 value={gmailSearch}
                 onChange={(e) => setGmailSearch(e.target.value)}
                 placeholder="Search Gmail (e.g., NewBook, Bridport, cabin, invoice)..."
-                className="w-full h-9 pl-8 pr-3 rounded border border-[#C2C8DF] bg-[#F8F9FC] text-xs text-[#1B2340] placeholder:text-[#5E698E]"
+                className="w-full h-9 pl-8 pr-3 rounded border border-studio-border-strong bg-studio-muted/60 text-xs text-studio-ink placeholder:text-studio-ink-muted"
               />
             </div>
             <button
               type="submit"
               disabled={gmailLoading}
-              className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold whitespace-nowrap shrink-0"
+              className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold whitespace-nowrap shrink-0"
             >
               Search
             </button>
@@ -1236,8 +1236,8 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                   }}
                   className={`h-8 px-2.5 rounded text-[11px] font-semibold border transition-colors whitespace-nowrap shrink-0 ${
                     gmailFilter === key
-                      ? 'bg-[#ECEDF7] border-[#2F3B69] text-[#2F3B69]'
-                      : 'bg-white border-[#D9DDEC] text-[#434E72] hover:bg-[#F8F9FC]'
+                      ? 'bg-studio-accent-tint border-studio-accent text-studio-accent-ink'
+                      : 'bg-studio-surface border-studio-border text-studio-ink-secondary hover:bg-studio-surface-hover'
                   }`}
                 >
                   {label}
@@ -1249,24 +1249,24 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
           {/* Master-Detail Split */}
           <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
             {/* Message List */}
-            <section className="lg:col-span-5 bg-white border border-[#D9DDEC] rounded-md flex flex-col min-h-0 overflow-hidden">
-              <div className="px-3.5 py-2.5 border-b border-[#E5E8F3] flex items-center justify-between text-xs">
-                <span className="font-bold text-[#1B2340]">
+            <section className="lg:col-span-5 bg-studio-surface border border-studio-border rounded-md flex flex-col min-h-0 overflow-hidden">
+              <div className="px-3.5 py-2.5 border-b border-studio-border flex items-center justify-between text-xs">
+                <span className="font-bold text-studio-ink">
                   Messages ({messages.length})
                 </span>
-                <span className="text-[11px] text-[#5E698E] truncate">
+                <span className="text-[11px] text-studio-ink-muted truncate">
                   {firebaseUser?.email}
                 </span>
               </div>
 
-              <div className="flex-1 overflow-y-auto divide-y divide-[#E5E8F3]">
+              <div className="flex-1 overflow-y-auto divide-y divide-studio-border">
                 {gmailLoading ? (
-                  <div className="p-8 text-center text-xs text-[#5E698E] flex flex-col items-center gap-2">
-                    <Loader2 className="w-5 h-5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                  <div className="p-8 text-center text-xs text-studio-ink-muted flex flex-col items-center gap-2">
+                    <Loader2 className="w-5 h-5 animate-spin text-studio-accent-ink" aria-hidden="true" />
                     <span>Loading Gmail messages…</span>
                   </div>
                 ) : messages.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#5E698E]">
+                  <div className="p-8 text-center text-xs text-studio-ink-muted">
                     No Gmail messages matched this filter.
                   </div>
                 ) : (
@@ -1278,35 +1278,35 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         type="button"
                         onClick={() => setSelectedMessageId(msg.id)}
                         className={`w-full text-left px-3.5 py-3 transition-colors block ${
-                          isSelected ? 'bg-[#ECEDF7]' : 'hover:bg-[#F8F9FC]'
+                          isSelected ? 'bg-studio-accent-tint' : 'hover:bg-studio-surface-hover'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
                             className={`text-xs truncate ${
                               msg.isUnread
-                                ? 'font-bold text-[#1B2340]'
-                                : 'font-semibold text-[#434E72]'
+                                ? 'font-bold text-studio-ink'
+                                : 'font-semibold text-studio-ink-secondary'
                             }`}
                           >
                             {msg.from.replace(/<[^>]+>/g, '').trim() || msg.from}
                           </span>
-                          <span className="text-[10px] text-[#5E698E] font-mono tabular-nums shrink-0">
+                          <span className="text-[10px] text-studio-ink-muted font-mono tabular-nums shrink-0">
                             {formatDateShort(msg.date)}
                           </span>
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5">
-                          <span className="text-xs font-semibold text-[#1B2340] truncate flex-1">
+                          <span className="text-xs font-semibold text-studio-ink truncate flex-1">
                             {msg.subject}
                           </span>
                           {msg.hasAttachments && (
                             <Paperclip
-                              className="w-3.5 h-3.5 text-[#2F3B69] shrink-0"
+                              className="w-3.5 h-3.5 text-studio-accent-ink shrink-0"
                               aria-label="Has attachments"
                             />
                           )}
                         </div>
-                        <p className="mt-1 text-[11px] text-[#5E698E] line-clamp-2 leading-snug">
+                        <p className="mt-1 text-[11px] text-studio-ink-muted line-clamp-2 leading-snug">
                           {msg.snippet}
                         </p>
                       </button>
@@ -1317,35 +1317,35 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
             </section>
 
             {/* Message Reader */}
-            <section className="lg:col-span-7 bg-white border border-[#D9DDEC] rounded-md flex flex-col min-h-0 overflow-hidden">
+            <section className="lg:col-span-7 bg-studio-surface border border-studio-border rounded-md flex flex-col min-h-0 overflow-hidden">
               {detailLoading ? (
-                <div className="flex-1 flex flex-col items-center justify-center gap-2 text-xs text-[#5E698E]">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                <div className="flex-1 flex flex-col items-center justify-center gap-2 text-xs text-studio-ink-muted">
+                  <Loader2 className="w-5 h-5 animate-spin text-studio-accent-ink" aria-hidden="true" />
                   <span>Reading message…</span>
                 </div>
               ) : !selectedMessageDetail ? (
-                <div className="flex-1 flex items-center justify-center p-6 text-xs text-[#5E698E]">
+                <div className="flex-1 flex items-center justify-center p-6 text-xs text-studio-ink-muted">
                   Select an email on the left to read its contents, summarize with HBA AI, or import attachments.
                 </div>
               ) : (
                 <>
-                  <div className="p-4 border-b border-[#E5E8F3] space-y-2 shrink-0">
+                  <div className="p-4 border-b border-studio-border space-y-2 shrink-0">
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h2 className="text-sm font-bold text-[#1B2340]">
+                      <h2 className="text-sm font-bold text-studio-ink">
                         {selectedMessageDetail.subject}
                       </h2>
-                      <span className="text-[11px] font-mono text-[#5E698E] tabular-nums">
+                      <span className="text-[11px] font-mono text-studio-ink-muted tabular-nums">
                         {formatDateShort(selectedMessageDetail.date)}
                       </span>
                     </div>
-                    <div className="text-xs text-[#434E72] space-y-0.5">
+                    <div className="text-xs text-studio-ink-secondary space-y-0.5">
                       <div>
-                        <span className="font-semibold text-[#1B2340]">From:</span>{' '}
+                        <span className="font-semibold text-studio-ink">From:</span>{' '}
                         {selectedMessageDetail.from}
                       </div>
                       {selectedMessageDetail.to && (
                         <div>
-                          <span className="font-semibold text-[#1B2340]">To:</span>{' '}
+                          <span className="font-semibold text-studio-ink">To:</span>{' '}
                           {selectedMessageDetail.to}
                         </div>
                       )}
@@ -1356,7 +1356,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         <button
                           type="button"
                           onClick={() => handleSummarizeEmailWithAi(selectedMessageDetail, 'summarize')}
-                          className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                          className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                           <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Summarize with HBA AI</span>
@@ -1364,9 +1364,9 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         <button
                           type="button"
                           onClick={() => handleSummarizeEmailWithAi(selectedMessageDetail, 'reply')}
-                          className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                          className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
-                          <Mail className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                          <Mail className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                           <span>Draft Reply in HBA AI</span>
                         </button>
                       </div>
@@ -1375,9 +1375,9 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
 
                   {/* Attachments Panel */}
                   {selectedMessageDetail.attachments.length > 0 && (
-                    <div className="px-4 py-3 bg-[#F8F9FC] border-b border-[#E5E8F3] space-y-2 shrink-0">
-                      <div className="text-[11px] font-bold text-[#1B2340] flex items-center gap-1.5">
-                        <Paperclip className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                    <div className="px-4 py-3 bg-studio-muted/60 border-b border-studio-border space-y-2 shrink-0">
+                      <div className="text-[11px] font-bold text-studio-ink flex items-center gap-1.5">
+                        <Paperclip className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                         <span>
                           Attachments ({selectedMessageDetail.attachments.length})
                         </span>
@@ -1389,13 +1389,13 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                           return (
                             <div
                               key={att.attachmentId}
-                              className="bg-white border border-[#D9DDEC] rounded px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                              className="bg-studio-surface border border-studio-border rounded px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
                             >
                               <div className="min-w-0">
-                                <div className="font-semibold text-[#1B2340] truncate">
+                                <div className="font-semibold text-studio-ink truncate">
                                   {att.filename}
                                 </div>
-                                <div className="text-[11px] text-[#5E698E]">
+                                <div className="text-[11px] text-studio-ink-muted">
                                   {att.mimeType} · {formatBytes(att.size)}
                                 </div>
                               </div>
@@ -1407,7 +1407,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                                     onClick={() =>
                                       void handleImportAttachmentToReports(selectedMessageDetail, att)
                                     }
-                                    className="h-7 px-2.5 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-[#FAFAFF] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                                    className="h-7 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                                   >
                                     {repBusy ? (
                                       <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
@@ -1424,12 +1424,12 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                                     onClick={() =>
                                       void handleImportAttachmentToKnowledge(selectedMessageDetail, att)
                                     }
-                                    className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-50 text-[#1B2340] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                                    className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-50 text-studio-ink text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                                   >
                                     {kbBusy ? (
                                       <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
                                     ) : (
-                                      <BookOpen className="w-3 h-3 text-[#2F3B69]" aria-hidden="true" />
+                                      <BookOpen className="w-3 h-3 text-studio-accent-ink" aria-hidden="true" />
                                     )}
                                     <span>Import to Knowledge</span>
                                   </button>
@@ -1444,7 +1444,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
 
                   {/* Plain-text Email Body */}
                   <div className="flex-1 overflow-y-auto p-4">
-                    <pre className="whitespace-pre-wrap break-words font-sans text-xs text-[#1B2340] leading-relaxed">
+                    <pre className="whitespace-pre-wrap break-words font-sans text-xs text-studio-ink leading-relaxed">
                       {selectedMessageDetail.bodyText}
                     </pre>
                   </div>
@@ -1461,11 +1461,11 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
               e.preventDefault();
               void loadDrive(driveFilter, driveSearch);
             }}
-            className="bg-white border border-[#D9DDEC] rounded-md p-3 flex flex-wrap items-center gap-2 shrink-0"
+            className="bg-studio-surface border border-studio-border rounded-md p-3 flex flex-wrap items-center gap-2 shrink-0"
           >
             <div className="relative flex-1 min-w-[200px]">
               <Search
-                className="w-3.5 h-3.5 text-[#5E698E] absolute left-3 top-1/2 -translate-y-1/2"
+                className="w-3.5 h-3.5 text-studio-ink-muted absolute left-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
@@ -1473,13 +1473,13 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                 value={driveSearch}
                 onChange={(e) => setDriveSearch(e.target.value)}
                 placeholder="Search Google Drive file names (e.g., NewBook, SOP, Bridport)..."
-                className="w-full h-9 pl-8 pr-3 rounded border border-[#C2C8DF] bg-[#F8F9FC] text-xs text-[#1B2340] placeholder:text-[#5E698E]"
+                className="w-full h-9 pl-8 pr-3 rounded border border-studio-border-strong bg-studio-muted/60 text-xs text-studio-ink placeholder:text-studio-ink-muted"
               />
             </div>
             <button
               type="submit"
               disabled={driveLoading}
-              className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold whitespace-nowrap shrink-0"
+              className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold whitespace-nowrap shrink-0"
             >
               Search
             </button>
@@ -1502,8 +1502,8 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                   }}
                   className={`h-8 px-2.5 rounded text-[11px] font-semibold border transition-colors whitespace-nowrap shrink-0 ${
                     driveFilter === key
-                      ? 'bg-[#ECEDF7] border-[#2F3B69] text-[#2F3B69]'
-                      : 'bg-white border-[#D9DDEC] text-[#434E72] hover:bg-[#F8F9FC]'
+                      ? 'bg-studio-accent-tint border-studio-accent text-studio-accent-ink'
+                      : 'bg-studio-surface border-studio-border text-studio-ink-secondary hover:bg-studio-surface-hover'
                   }`}
                 >
                   {label}
@@ -1512,24 +1512,24 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
             </div>
           </form>
 
-          <section className="flex-1 min-h-0 bg-white border border-[#D9DDEC] rounded-md flex flex-col overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-[#E5E8F3] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <section className="flex-1 min-h-0 bg-studio-surface border border-studio-border rounded-md flex flex-col overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-studio-border flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-[#1B2340] tabular-nums">
+                <span className="font-bold text-studio-ink tabular-nums">
                   Google Drive Files ({driveFiles.length})
                 </span>
                 {importableDriveFiles.length > 0 && (canImportKnowledge || canImportReports) && (
                   <>
-                    <span className="text-[#C2C8DF]" aria-hidden="true">
+                    <span className="text-studio-ink-muted" aria-hidden="true">
                       ·
                     </span>
-                    <span className="text-[11px] text-[#434E72] tabular-nums">
+                    <span className="text-[11px] text-studio-ink-secondary tabular-nums">
                       {selectedDriveFiles.length} selected
                     </span>
                     <button
                       type="button"
                       onClick={handleSelectAllDriveFiles}
-                      className="text-[11px] font-semibold text-[#2F3B69] hover:underline whitespace-nowrap shrink-0"
+                      className="text-[11px] font-semibold text-studio-accent-ink hover:underline whitespace-nowrap shrink-0"
                     >
                       Select All ({importableDriveFiles.length})
                     </button>
@@ -1537,7 +1537,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                       <button
                         type="button"
                         onClick={handleClearDriveSelection}
-                        className="text-[11px] text-[#5E698E] hover:text-[#1B2340] hover:underline whitespace-nowrap shrink-0"
+                        className="text-[11px] text-studio-ink-muted hover:text-studio-ink hover:underline whitespace-nowrap shrink-0"
                       >
                         Clear
                       </button>
@@ -1554,7 +1554,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         type="button"
                         disabled={Boolean(busyActionId) || bulkDriveBusy}
                         onClick={() => openBulkDriveModal('reports')}
-                        className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                        className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                       >
                         <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Save Selected to Reports ({selectedDriveFiles.length})</span>
@@ -1565,9 +1565,9 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         type="button"
                         disabled={Boolean(busyActionId) || bulkDriveBusy}
                         onClick={() => openBulkDriveModal('knowledge')}
-                        className="h-8 px-3 rounded border border-[#2F3B69] bg-[#ECEDF7] hover:bg-[#DFE3F3] disabled:opacity-50 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                        className="h-8 px-3 rounded border border-studio-accent bg-studio-accent-tint hover:bg-studio-muted disabled:opacity-50 text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                       >
-                        <BookOpen className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                        <BookOpen className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                         <span>Save Selected to Knowledge ({selectedDriveFiles.length})</span>
                       </button>
                     )}
@@ -1575,9 +1575,9 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                       type="button"
                       disabled={Boolean(busyActionId) || bulkDriveBusy}
                       onClick={() => openBulkDriveModal()}
-                      className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-50 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-50 text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                     >
-                      <CheckSquare className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                      <CheckSquare className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                       <span>
                         {selectedDriveFiles.length > 0
                           ? `Bulk Edit & Save (${selectedDriveFiles.length})`
@@ -1586,7 +1586,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                     </button>
                   </>
                 ) : (
-                  <span className="text-[11px] text-[#5E698E]">
+                  <span className="text-[11px] text-studio-ink-muted">
                     Supports Word, Excel, PDF, Text &amp; Images · Sheets &amp; Docs export with full formatting
                   </span>
                 )}
@@ -1595,18 +1595,18 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
 
             <div className="flex-1 overflow-auto">
               {driveLoading ? (
-                <div className="p-10 text-center text-xs text-[#5E698E] flex flex-col items-center gap-2">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                <div className="p-10 text-center text-xs text-studio-ink-muted flex flex-col items-center gap-2">
+                  <Loader2 className="w-5 h-5 animate-spin text-studio-accent-ink" aria-hidden="true" />
                   <span>Loading Google Drive files…</span>
                 </div>
               ) : driveFiles.length === 0 ? (
-                <div className="p-10 text-center text-xs text-[#5E698E]">
+                <div className="p-10 text-center text-xs text-studio-ink-muted">
                   No Google Drive files matched this search.
                 </div>
               ) : (
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-[#F8F9FC] border-b border-[#E5E8F3] text-[11px] text-[#5E698E]">
+                    <tr className="bg-studio-muted/60 border-b border-studio-border text-[11px] text-studio-ink-muted">
                       {(canImportReports || canImportKnowledge) && (
                         <th className="py-2.5 pl-4 pr-2 w-9">
                           <input
@@ -1619,7 +1619,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                                 : handleSelectAllDriveFiles()
                             }
                             aria-label="Select all importable Google Drive files"
-                            className="w-3.5 h-3.5 rounded border-[#C2C8DF] text-[#2F3B69] focus:ring-[#2F3B69] cursor-pointer disabled:opacity-40"
+                            className="w-3.5 h-3.5 rounded border-studio-border-strong text-studio-accent-ink focus:ring-studio-accent cursor-pointer disabled:opacity-40"
                           />
                         </th>
                       )}
@@ -1630,7 +1630,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                       <th className="py-2.5 px-4 font-semibold text-right">Import / Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E5E8F3]">
+                  <tbody className="divide-y divide-studio-border">
                     {driveFiles.map((file) => {
                       const repBusy = busyActionId === `rep-drv-${file.id}`;
                       const kbBusy = busyActionId === `kb-drv-${file.id}`;
@@ -1640,7 +1640,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         <tr
                           key={file.id}
                           className={`transition-colors ${
-                            isChecked ? 'bg-[#ECEDF7]/60' : 'hover:bg-[#F8F9FC]'
+                            isChecked ? 'bg-studio-accent-tint/60' : 'hover:bg-studio-surface-hover'
                           }`}
                         >
                           {(canImportReports || canImportKnowledge) && (
@@ -1651,36 +1651,36 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                                 disabled={file.isFolder || bulkDriveBusy}
                                 onChange={() => handleToggleDriveFileSelected(file.id)}
                                 aria-label={`Select ${file.name}`}
-                                className="w-3.5 h-3.5 rounded border-[#C2C8DF] text-[#2F3B69] focus:ring-[#2F3B69] cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                                className="w-3.5 h-3.5 rounded border-studio-border-strong text-studio-accent-ink focus:ring-studio-accent cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                               />
                             </td>
                           )}
-                          <td className="py-2.5 px-4 font-medium text-[#1B2340]">
+                          <td className="py-2.5 px-4 font-medium text-studio-ink">
                             <div className="flex items-center gap-2 min-w-0">
                               {file.isFolder ? (
-                                <Folder className="w-4 h-4 text-[#5E698E] shrink-0" aria-hidden="true" />
+                                <Folder className="w-4 h-4 text-studio-ink-muted shrink-0" aria-hidden="true" />
                               ) : file.mimeType.includes('spreadsheet') ||
                                 file.mimeType.includes('excel') ||
                                 file.mimeType === 'text/csv' ||
                                 file.mimeType === 'text/tab-separated-values' ? (
-                                <FileSpreadsheet className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
+                                <FileSpreadsheet className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                               ) : file.mimeType.startsWith('image/') ? (
-                                <ImageIcon className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                                <ImageIcon className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
                               ) : (
-                                <FileText className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                                <FileText className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
                               )}
                               <span className="truncate max-w-[280px] sm:max-w-[360px]" title={file.name}>
                                 {file.name}
                               </span>
                             </div>
                           </td>
-                          <td className="py-2.5 px-3 text-[#434E72] whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-studio-ink-secondary whitespace-nowrap">
                             {getDriveTypeLabel(file.mimeType)}
                           </td>
-                          <td className="py-2.5 px-3 font-mono tabular-nums text-[#5E698E] whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-studio-ink-muted whitespace-nowrap">
                             {formatDateShort(file.modifiedTime)}
                           </td>
-                          <td className="py-2.5 px-3 font-mono tabular-nums text-[#5E698E] whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-studio-ink-muted whitespace-nowrap">
                             {formatBytes(file.size)}
                           </td>
                           <td className="py-2.5 px-4 text-right whitespace-nowrap">
@@ -1690,7 +1690,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                                   type="button"
                                   disabled={Boolean(busyActionId) || bulkDriveBusy}
                                   onClick={() => void handleImportDriveFileToReports(file)}
-                                  className="h-7 px-2.5 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-[#FAFAFF] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                                  className="h-7 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                                 >
                                   {repBusy ? (
                                     <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
@@ -1705,12 +1705,12 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                                   type="button"
                                   disabled={Boolean(busyActionId) || bulkDriveBusy}
                                   onClick={() => void handleImportDriveFileToKnowledge(file)}
-                                  className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-50 text-[#1B2340] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                                  className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-50 text-studio-ink text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                                 >
                                   {kbBusy ? (
                                     <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
                                   ) : (
-                                    <BookOpen className="w-3 h-3 text-[#2F3B69]" aria-hidden="true" />
+                                    <BookOpen className="w-3 h-3 text-studio-accent-ink" aria-hidden="true" />
                                   )}
                                   <span>To Knowledge</span>
                                 </button>
@@ -1720,7 +1720,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                                   type="button"
                                   disabled={Boolean(busyActionId) || bulkDriveBusy}
                                   onClick={() => void handleSummarizeDriveWithAi(file)}
-                                  className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-50 text-[#2F3B69] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                                  className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-50 text-studio-accent-ink text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                                 >
                                   {aiBusy ? (
                                     <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
@@ -1736,7 +1736,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   aria-label={`Open ${file.name} in Google Drive`}
-                                  className="h-7 w-7 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#434E72] inline-flex items-center justify-center shrink-0"
+                                  className="h-7 w-7 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary inline-flex items-center justify-center shrink-0"
                                 >
                                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                                 </a>
@@ -1757,18 +1757,18 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
       {/* Bulk Edit & Save Modal for Google Drive */}
       {showBulkDriveModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B2340]/40 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="bulk-drive-modal-title"
         >
-          <div className="bg-white border border-[#D9DDEC] rounded-md w-full max-w-xl p-5 space-y-4 my-auto">
-            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8F3] pb-3">
+          <div className="bg-studio-surface border border-studio-border rounded-md w-full max-w-xl p-5 space-y-4 my-auto">
+            <div className="flex items-start justify-between gap-3 border-b border-studio-border pb-3">
               <div>
-                <h2 id="bulk-drive-modal-title" className="text-base font-bold text-[#1B2340]">
+                <h2 id="bulk-drive-modal-title" className="text-base font-bold text-studio-ink">
                   Bulk Edit &amp; Save Google Drive Files
                 </h2>
-                <p className="text-xs text-[#5E698E] mt-0.5">
+                <p className="text-xs text-studio-ink-muted mt-0.5">
                   Configure batch metadata and save selected Google Drive files to the Knowledge Library or Reports Directory.
                 </p>
               </div>
@@ -1777,7 +1777,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                 disabled={bulkDriveBusy}
                 onClick={() => setShowBulkDriveModal(false)}
                 aria-label="Close bulk Drive save dialog"
-                className="w-8 h-8 inline-flex items-center justify-center rounded border border-[#D9DDEC] text-[#434E72] hover:bg-[#F8F9FC] disabled:opacity-50 shrink-0"
+                className="w-8 h-8 inline-flex items-center justify-center rounded border border-studio-border text-studio-ink-secondary hover:bg-studio-surface-hover disabled:opacity-50 shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -1786,7 +1786,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
             <form onSubmit={(e) => void handleBulkDriveSubmit(e)} className="space-y-4 text-xs">
               {/* Destination Selector */}
               <div className="space-y-1.5">
-                <span className="block font-semibold text-[#1B2340]">Destination</span>
+                <span className="block font-semibold text-studio-ink">Destination</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -1794,8 +1794,8 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                     onClick={() => setBulkDriveDestination('knowledge')}
                     className={`h-10 px-3 rounded border font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 ${
                       bulkDriveDestination === 'knowledge'
-                        ? 'border-[#2F3B69] bg-[#2F3B69] text-[#FAFAFF]'
-                        : 'border-[#D9DDEC] bg-[#F8F9FC] text-[#434E72] hover:bg-[#ECEDF7] hover:text-[#1B2340]'
+                        ? 'border-studio-accent bg-studio-accent text-white'
+                        : 'border-studio-border bg-studio-muted/60 text-studio-ink-secondary hover:bg-studio-muted hover:text-studio-ink'
                     }`}
                   >
                     <BookOpen className="w-4 h-4" aria-hidden="true" />
@@ -1807,8 +1807,8 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                     onClick={() => setBulkDriveDestination('reports')}
                     className={`h-10 px-3 rounded border font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 ${
                       bulkDriveDestination === 'reports'
-                        ? 'border-[#2F3B69] bg-[#2F3B69] text-[#FAFAFF]'
-                        : 'border-[#D9DDEC] bg-[#F8F9FC] text-[#434E72] hover:bg-[#ECEDF7] hover:text-[#1B2340]'
+                        ? 'border-studio-accent bg-studio-accent text-white'
+                        : 'border-studio-border bg-studio-muted/60 text-studio-ink-secondary hover:bg-studio-muted hover:text-studio-ink'
                     }`}
                   >
                     <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
@@ -1819,13 +1819,13 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
 
               {/* Target Files Scope */}
               <div className="space-y-1.5">
-                <span className="block font-semibold text-[#1B2340]">Files to include</span>
+                <span className="block font-semibold text-studio-ink">Files to include</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <label
                     className={`flex items-center gap-2 p-2.5 rounded border cursor-pointer ${
                       bulkDriveScope === 'selected' && selectedDriveFiles.length > 0
-                        ? 'border-[#2F3B69] bg-[#ECEDF7] text-[#1B2340]'
-                        : 'border-[#D9DDEC] bg-[#F8F9FC] text-[#434E72]'
+                        ? 'border-studio-accent bg-studio-accent-tint text-studio-ink'
+                        : 'border-studio-border bg-studio-muted/60 text-studio-ink-secondary'
                     } ${selectedDriveFiles.length === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <input
@@ -1842,8 +1842,8 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                   <label
                     className={`flex items-center gap-2 p-2.5 rounded border cursor-pointer ${
                       bulkDriveScope === 'visible' || selectedDriveFiles.length === 0
-                        ? 'border-[#2F3B69] bg-[#ECEDF7] text-[#1B2340]'
-                        : 'border-[#D9DDEC] bg-[#F8F9FC] text-[#434E72]'
+                        ? 'border-studio-accent bg-studio-accent-tint text-studio-ink'
+                        : 'border-studio-border bg-studio-muted/60 text-studio-ink-secondary'
                     }`}
                   >
                     <input
@@ -1860,14 +1860,14 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                 </div>
 
                 {bulkTargetDriveFiles.length > 0 && (
-                  <div className="max-h-24 overflow-y-auto rounded border border-[#E5E8F3] bg-[#F8F9FC] px-3 py-2 divide-y divide-[#E5E8F3]">
+                  <div className="max-h-24 overflow-y-auto rounded border border-studio-border bg-studio-muted/60 px-3 py-2 divide-y divide-studio-border">
                     {bulkTargetDriveFiles.map((f) => (
                       <div
                         key={f.id}
                         className="py-1 flex items-center justify-between gap-2 text-[11px]"
                       >
-                        <span className="font-medium text-[#1B2340] truncate">{f.name}</span>
-                        <span className="text-[#5E698E] font-mono tabular-nums shrink-0">
+                        <span className="font-medium text-studio-ink truncate">{f.name}</span>
+                        <span className="text-studio-ink-muted font-mono tabular-nums shrink-0">
                           {getDriveTypeLabel(f.mimeType)}
                         </span>
                       </div>
@@ -1878,10 +1878,10 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
 
               {/* Bulk Edit Fields: Knowledge Library vs Reports Directory */}
               {bulkDriveDestination === 'knowledge' ? (
-                <div className="space-y-3 pt-1 border-t border-[#E5E8F3]">
+                <div className="space-y-3 pt-1 border-t border-studio-border">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor="bulk-kb-cat" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-kb-cat" className="block font-semibold text-studio-ink mb-1">
                         Category
                       </label>
                       <select
@@ -1889,7 +1889,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         disabled={bulkDriveBusy}
                         value={bulkKbCategory}
                         onChange={(e) => setBulkKbCategory(e.target.value)}
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                       >
                         {availableKnowledgeCategories.map((cat) => (
                           <option key={cat} value={cat}>
@@ -1901,7 +1901,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                     </div>
 
                     <div>
-                      <label htmlFor="bulk-kb-scope" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-kb-scope" className="block font-semibold text-studio-ink mb-1">
                         Property Scope
                       </label>
                       <select
@@ -1911,7 +1911,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         onChange={(e) =>
                           setBulkKbPropertyScope(e.target.value as 'Organisation-wide' | PropertyId)
                         }
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                       >
                         <option value="Organisation-wide">Organisation-wide</option>
                         {properties.map((p) => (
@@ -1927,7 +1927,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                     <div>
                       <label
                         htmlFor="bulk-kb-custom-cat"
-                        className="block font-semibold text-[#1B2340] mb-1"
+                        className="block font-semibold text-studio-ink mb-1"
                       >
                         New Category Name
                       </label>
@@ -1938,14 +1938,14 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         value={bulkKbCustomCategory}
                         onChange={(e) => setBulkKbCustomCategory(e.target.value)}
                         placeholder="e.g., Park Maps & Emergency Plans"
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                       />
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
-                      <label htmlFor="bulk-kb-gov" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-kb-gov" className="block font-semibold text-studio-ink mb-1">
                         Governance &amp; AI Grounding
                       </label>
                       <select
@@ -1957,7 +1957,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                             e.target.value as BulkKnowledgeGovernancePreset
                           )
                         }
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                       >
                         <option value="draft">Draft · Pending Review · Grounding Off</option>
                         <option value="approved_grounding">
@@ -1970,7 +1970,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                     </div>
 
                     <div>
-                      <label htmlFor="bulk-kb-ver" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-kb-ver" className="block font-semibold text-studio-ink mb-1">
                         Version
                       </label>
                       <input
@@ -1978,14 +1978,14 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         disabled={bulkDriveBusy}
                         value={bulkKbVersion}
                         onChange={(e) => setBulkKbVersion(e.target.value)}
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white font-mono text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface font-mono text-studio-ink"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor="bulk-kb-auth" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-kb-auth" className="block font-semibold text-studio-ink mb-1">
                         Authority
                       </label>
                       <input
@@ -1994,11 +1994,11 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         value={bulkKbAuthority}
                         onChange={(e) => setBulkKbAuthority(e.target.value)}
                         placeholder="Google Drive Import"
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                       />
                     </div>
                     <div>
-                      <label htmlFor="bulk-kb-note" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-kb-note" className="block font-semibold text-studio-ink mb-1">
                         Batch Summary Note (optional)
                       </label>
                       <input
@@ -2007,16 +2007,16 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         value={bulkKbSummaryNote}
                         onChange={(e) => setBulkKbSummaryNote(e.target.value)}
                         placeholder="Applied to all imported documents"
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                       />
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="space-y-3 pt-1 border-t border-[#E5E8F3]">
+                <div className="space-y-3 pt-1 border-t border-studio-border">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor="bulk-rep-cat" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-rep-cat" className="block font-semibold text-studio-ink mb-1">
                         Report Category
                       </label>
                       <select
@@ -2026,7 +2026,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         onChange={(e) =>
                           setBulkRepCategory(e.target.value as 'auto' | ReportCategory)
                         }
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                       >
                         <option value="auto">Auto-detect from file name</option>
                         {REPORT_CATEGORY_OPTIONS.map((cat) => (
@@ -2038,7 +2038,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                     </div>
 
                     <div>
-                      <label htmlFor="bulk-rep-sys" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-rep-sys" className="block font-semibold text-studio-ink mb-1">
                         Source System
                       </label>
                       <select
@@ -2048,7 +2048,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         onChange={(e) =>
                           setBulkRepSourceSystem(e.target.value as 'NewBook' | 'Manual Upload')
                         }
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                       >
                         <option value="Manual Upload">Manual Upload</option>
                         <option value="NewBook">NewBook</option>
@@ -2058,7 +2058,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor="bulk-rep-date" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-rep-date" className="block font-semibold text-studio-ink mb-1">
                         Report Date
                       </label>
                       <input
@@ -2067,12 +2067,12 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         disabled={bulkDriveBusy}
                         value={bulkRepDate}
                         onChange={(e) => setBulkRepDate(e.target.value)}
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white font-mono tabular-nums text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface font-mono tabular-nums text-studio-ink"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="bulk-rep-ai" className="block font-semibold text-[#1B2340] mb-1">
+                      <label htmlFor="bulk-rep-ai" className="block font-semibold text-studio-ink mb-1">
                         AI Briefing &amp; Grounding
                       </label>
                       <select
@@ -2080,7 +2080,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                         disabled={bulkDriveBusy}
                         value={bulkRepAiEnabled ? 'yes' : 'no'}
                         onChange={(e) => setBulkRepAiEnabled(e.target.value === 'yes')}
-                        className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                        className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                       >
                         <option value="yes">Enabled (Use in Daily Briefing &amp; AI)</option>
                         <option value="no">Disabled (Store file only)</option>
@@ -2089,7 +2089,7 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                   </div>
 
                   <div>
-                    <label htmlFor="bulk-rep-notes" className="block font-semibold text-[#1B2340] mb-1">
+                    <label htmlFor="bulk-rep-notes" className="block font-semibold text-studio-ink mb-1">
                       Batch Notes (optional)
                     </label>
                     <input
@@ -2098,41 +2098,41 @@ export const WorkspaceInboxDriveView: React.FC<WorkspaceInboxDriveViewProps> = (
                       value={bulkRepNotes}
                       onChange={(e) => setBulkRepNotes(e.target.value)}
                       placeholder={`Saved to ${activeProperty?.name ?? activePropertyId} Reports Directory`}
-                      className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                      className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                     />
                   </div>
                 </div>
               )}
 
               {bulkDriveProgress && (
-                <div className="p-2.5 rounded border border-[#C2C8DF] bg-[#ECEDF7] text-[#1B2340] flex items-center gap-2 tabular-nums">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F3B69] shrink-0" aria-hidden="true" />
+                <div className="p-2.5 rounded border border-studio-border-strong bg-studio-accent-tint text-studio-ink flex items-center gap-2 tabular-nums">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-studio-accent-ink shrink-0" aria-hidden="true" />
                   <span className="truncate">{bulkDriveProgress}</span>
                 </div>
               )}
 
               {bulkDriveError && (
                 <div
-                  className="p-2.5 rounded border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
+                  className="p-2.5 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400"
                   role="alert"
                 >
                   {bulkDriveError}
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E8F3]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-studio-border">
                 <button
                   type="button"
                   disabled={bulkDriveBusy}
                   onClick={() => setShowBulkDriveModal(false)}
-                  className="h-9 px-3.5 rounded border border-[#D9DDEC] bg-white text-[#434E72] hover:bg-[#F8F9FC] font-medium whitespace-nowrap shrink-0 disabled:opacity-50"
+                  className="h-9 px-3.5 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary hover:bg-studio-surface-hover font-medium whitespace-nowrap shrink-0 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={bulkDriveBusy || bulkTargetDriveFiles.length === 0}
-                  className="h-9 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
+                  className="h-9 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover text-white font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
                 >
                   {bulkDriveBusy ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

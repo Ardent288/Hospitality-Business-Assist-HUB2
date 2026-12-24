@@ -90,12 +90,12 @@ const VIEW_META: Record<
 
 function getResolutionBadgeStyle(status: OperationalResolutionStatus): string {
   if (status === 'Done') {
-    return 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]';
+    return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70';
   }
   if (status === 'Investigated') {
-    return 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]';
+    return 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/70';
   }
-  return 'bg-[#F8F9FC] text-[#434E72] border border-[#D9DDEC]';
+  return 'bg-studio-muted/60 text-studio-ink-secondary border border-studio-border';
 }
 
 function formatShortTimestamp(iso?: string): string {
@@ -730,13 +730,13 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
 
   if (!permitted || !activeProperty) {
     return (
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F4F5FA]">
-        <div className="max-w-2xl mx-auto bg-white border border-[#FECACA] rounded-md p-6">
-          <div className="flex items-center gap-2 text-[#B91C1C] font-bold text-base">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-studio-canvas">
+        <div className="max-w-2xl mx-auto bg-studio-surface border border-red-200 dark:border-red-800/70 rounded-md p-6">
+          <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-bold text-base">
             <Lock className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>{meta.title} Restricted</span>
           </div>
-          <p className="mt-2 text-sm text-[#434E72]">
+          <p className="mt-2 text-sm text-studio-ink-secondary">
             {denialReason ??
               `Account "${activeIdentity.name}" lacks the ${meta.capability} capability required to view ${meta.title}.`}
           </p>
@@ -1138,8 +1138,8 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
               field === 'name' && guestSortField === 'surname' ? 'surname' : field
             )
           }
-          className={`inline-flex items-center gap-1 hover:text-[#1B2340] transition-colors whitespace-nowrap shrink-0 ${
-            isNameActive ? 'text-[#2F3B69] font-bold' : 'text-[#5E698E]'
+          className={`inline-flex items-center gap-1 hover:text-studio-ink transition-colors whitespace-nowrap shrink-0 ${
+            isNameActive ? 'text-studio-accent-ink font-bold' : 'text-studio-ink-muted'
           } ${align === 'right' ? 'ml-auto' : ''}`}
         >
           <span>
@@ -1147,9 +1147,9 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
           </span>
           {isNameActive ? (
             guestSortDirection === 'asc' ? (
-              <ArrowUp className="w-3 h-3 text-[#2F3B69] shrink-0" aria-hidden="true" />
+              <ArrowUp className="w-3 h-3 text-studio-accent-ink shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown className="w-3 h-3 text-[#2F3B69] shrink-0" aria-hidden="true" />
+              <ArrowDown className="w-3 h-3 text-studio-accent-ink shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown className="w-3 h-3 opacity-55 shrink-0" aria-hidden="true" />
@@ -1165,14 +1165,14 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
     mode: 'powered_unpowered' | 'annual' | 'other'
   ) => {
     if (rows.length === 0) {
-      return <div className="px-4 py-6 text-xs text-[#5E698E]">{emptyMessage}</div>;
+      return <div className="px-4 py-6 text-xs text-studio-ink-muted">{emptyMessage}</div>;
     }
 
     return (
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-[#F8F9FC] border-b border-[#E5E8F3] text-[11px] text-[#5E698E]">
+            <tr className="bg-studio-muted/60 border-b border-studio-border text-[11px] text-studio-ink-muted">
               {renderGuestSortableHeader('Guest Name', 'name', 'left', 'px-4')}
               {renderGuestSortableHeader('Site', 'site', 'left', 'px-3')}
               {renderGuestSortableHeader('Guests', 'guests', 'right', 'px-3')}
@@ -1184,7 +1184,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
               <th className="py-2.5 px-4 font-semibold whitespace-nowrap">Email</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5E8F3]">
+          <tbody className="divide-y divide-studio-border">
             {rows.map((g) => {
               const mobiles = splitContactEntries(g.mobilePhone);
               const phones = splitContactEntries(g.phone);
@@ -1199,37 +1199,37 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   : g.category || 'Onsite';
 
               return (
-                <tr key={g.id} className="hover:bg-[#F8F9FC] align-top">
+                <tr key={g.id} className="hover:bg-studio-surface-hover align-top">
                   <td className="py-2.5 px-4">
-                    <div className="font-semibold text-[#1B2340] leading-snug">{g.name}</div>
-                    <div className="mt-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                    <div className="font-semibold text-studio-ink leading-snug">{g.name}</div>
+                    <div className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                       {g.bookingRef ? `${g.bookingRef} · ` : ''}
                       {g.stayDates}
                       {g.followUpNeeded ? (
-                        <span className="text-[#B45309] font-semibold"> · Follow-up needed</span>
+                        <span className="text-amber-700 dark:text-amber-400 font-semibold"> · Follow-up needed</span>
                       ) : null}
                     </div>
                   </td>
 
                   <td className="py-2.5 px-3 whitespace-nowrap">
-                    <div className="font-medium text-[#1B2340] tabular-nums">{g.site}</div>
-                    <div className="mt-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                    <div className="font-medium text-studio-ink tabular-nums">{g.site}</div>
+                    <div className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                       {siteKindLabel}
                       {g.carRego ? ` · Rego ${g.carRego}` : ''}
                     </div>
                   </td>
 
-                  <td className="py-2.5 px-3 text-right font-mono font-semibold text-[#1B2340] tabular-nums whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-right font-mono font-semibold text-studio-ink tabular-nums whitespace-nowrap">
                     {typeof g.guestsCount === 'number' ? g.guestsCount : 1}
                   </td>
 
-                  <td className="py-2.5 px-3 text-[#1B2340] tabular-nums">
+                  <td className="py-2.5 px-3 text-studio-ink tabular-nums">
                     {formatGuestBreakdown(g)}
                   </td>
 
                   <td className="py-2.5 px-3 font-mono tabular-nums">
                     {mobiles.length === 0 ? (
-                      <span className="text-[#9AA3C2]">—</span>
+                      <span className="text-studio-ink-muted">—</span>
                     ) : (
                       <div className="space-y-0.5">
                         {mobiles.map((m, idx) => (
@@ -1237,15 +1237,15 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                             {m.dialHref ? (
                               <a
                                 href={m.dialHref}
-                                className="text-[#1B2340] hover:text-[#2F3B69] hover:underline font-medium"
+                                className="text-studio-ink hover:text-studio-accent-ink hover:underline font-medium"
                               >
                                 {m.numberPart}
                               </a>
                             ) : (
-                              <span className="text-[#1B2340] font-medium">{m.numberPart}</span>
+                              <span className="text-studio-ink font-medium">{m.numberPart}</span>
                             )}
                             {m.notePart ? (
-                              <span className="font-sans text-[11px] text-[#5E698E] ml-1">
+                              <span className="font-sans text-[11px] text-studio-ink-muted ml-1">
                                 {m.notePart}
                               </span>
                             ) : null}
@@ -1257,7 +1257,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
 
                   <td className="py-2.5 px-3 font-mono tabular-nums">
                     {phones.length === 0 ? (
-                      <span className="text-[#9AA3C2]">—</span>
+                      <span className="text-studio-ink-muted">—</span>
                     ) : (
                       <div className="space-y-0.5">
                         {phones.map((p, idx) => (
@@ -1265,15 +1265,15 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                             {p.dialHref ? (
                               <a
                                 href={p.dialHref}
-                                className="text-[#1B2340] hover:text-[#2F3B69] hover:underline font-medium"
+                                className="text-studio-ink hover:text-studio-accent-ink hover:underline font-medium"
                               >
                                 {p.numberPart}
                               </a>
                             ) : (
-                              <span className="text-[#1B2340] font-medium">{p.numberPart}</span>
+                              <span className="text-studio-ink font-medium">{p.numberPart}</span>
                             )}
                             {p.notePart ? (
-                              <span className="font-sans text-[11px] text-[#5E698E] ml-1">
+                              <span className="font-sans text-[11px] text-studio-ink-muted ml-1">
                                 {p.notePart}
                               </span>
                             ) : null}
@@ -1283,9 +1283,9 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                     )}
                   </td>
 
-                  <td className="py-2.5 px-4 text-[#434E72]">
+                  <td className="py-2.5 px-4 text-studio-ink-secondary">
                     {emails.length === 0 ? (
-                      <span className="text-[#9AA3C2]">—</span>
+                      <span className="text-studio-ink-muted">—</span>
                     ) : (
                       <div className="space-y-0.5">
                         {emails.map((em, idx) => (
@@ -1293,7 +1293,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                             {em.mailtoHref ? (
                               <a
                                 href={em.mailtoHref}
-                                className="text-[#2F3B69] hover:underline"
+                                className="text-studio-accent-ink hover:underline"
                               >
                                 {em.addressPart}
                               </a>
@@ -1301,7 +1301,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                               <span>{em.addressPart}</span>
                             )}
                             {em.notePart ? (
-                              <span className="text-[11px] text-[#5E698E] ml-1">
+                              <span className="text-[11px] text-studio-ink-muted ml-1">
                                 {em.notePart}
                               </span>
                             ) : null}
@@ -1320,13 +1320,13 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
   };
 
   const renderEmptyReportPrompt = (sectionName: string) => (
-    <div className="bg-white border border-[#D9DDEC] rounded-md p-6 text-center space-y-3">
-      <div className="text-sm font-bold text-[#1B2340]">
+    <div className="bg-studio-surface border border-studio-border rounded-md p-6 text-center space-y-3">
+      <div className="text-sm font-bold text-studio-ink">
         {hasBriefing
           ? `No ${sectionName} listed in today’s daily reports`
           : `No daily reports loaded yet for ${activeProperty.name}`}
       </div>
-      <p className="text-xs text-[#5E698E] max-w-lg mx-auto leading-relaxed">
+      <p className="text-xs text-studio-ink-muted max-w-lg mx-auto leading-relaxed">
         {hasBriefing
           ? `Today’s AI Daily Report Briefing (${operationalContext?.briefingDate}) did not find ${sectionName} entries in the uploaded reports. Upload additional reports (e.g. Arrivals, In-House, Maintenance, or EOD exports) and rebuild the briefing.`
           : 'HBA Admin Hub shows only real live report data (zero synthetic records). Emailed reports arrive at 07:00, 12:00 & 16:00 with automatic Briefing updates at 07:15, 12:15 & 16:15 — or pull from Gmail / Google Drive anytime.'}
@@ -1335,7 +1335,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
         <button
           type="button"
           onClick={() => onNavigateView('dashboard')}
-          className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5"
+          className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5"
         >
           <Mail className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Go to Dashboard (Gmail &amp; Schedule)</span>
@@ -1343,9 +1343,9 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
         <button
           type="button"
           onClick={() => onNavigateView('reports')}
-          className="h-9 px-3.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5"
+          className="h-9 px-3.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5"
         >
-          <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+          <FileSpreadsheet className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
           <span>Open Reports &amp; NewBook</span>
         </button>
       </div>
@@ -1353,15 +1353,15 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
   );
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F4F5FA]">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-studio-canvas">
       <div className="max-w-6xl mx-auto space-y-4">
         {/* Header & Live Search */}
-        <div className="bg-white border border-[#D9DDEC] rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-studio-surface border border-studio-border rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-base font-bold text-[#1B2340]">{meta.title}</h1>
-            <p className="text-xs text-[#5E698E] mt-0.5 tabular-nums">
+            <h1 className="text-base font-bold text-studio-ink">{meta.title}</h1>
+            <p className="text-xs text-studio-ink-muted mt-0.5 tabular-nums">
               {meta.subtitle} ·{' '}
-              <span className="font-semibold text-[#1B2340]">{activeProperty.name}</span>
+              <span className="font-semibold text-studio-ink">{activeProperty.name}</span>
               {operationalContext?.briefingDate
                 ? ` · Briefing ${operationalContext.briefingDate}`
                 : ' · Awaiting daily reports'}
@@ -1372,7 +1372,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-60 sm:flex-none">
               <Search
-                className="w-3.5 h-3.5 text-[#5E698E] absolute left-3 top-1/2 -translate-y-1/2"
+                className="w-3.5 h-3.5 text-studio-ink-muted absolute left-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
@@ -1384,7 +1384,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                     ? 'Search name, site, mobile, phone, email...'
                     : `Filter ${meta.title.toLowerCase()}...`
                 }
-                className="w-full h-9 pl-8 pr-3 rounded border border-[#C2C8DF] bg-[#F8F9FC] text-xs text-[#1B2340] placeholder:text-[#5E698E]"
+                className="w-full h-9 pl-8 pr-3 rounded border border-studio-border-strong bg-studio-muted/60 text-xs text-studio-ink placeholder:text-studio-ink-muted"
               />
             </div>
 
@@ -1397,10 +1397,10 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   ? 'Pull latest emailed reports (Stay list.pdf) from Gmail, rescan Reports Directory, and list changes'
                   : 'Connect Gmail to pull latest emailed reports (Stay list.pdf) and list changes'
               }
-              className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-50"
+              className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-50"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 text-[#2F3B69] ${
+                className={`w-3.5 h-3.5 text-studio-accent-ink ${
                   isUpdatingOperational ? 'animate-spin' : ''
                 }`}
                 aria-hidden="true"
@@ -1421,8 +1421,8 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
               title="Toggle automatic live & scheduled 07:00 / 12:00 / 16:00 report updates"
               className={`h-9 px-3 rounded border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                 autoUpdateEnabled
-                  ? 'border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D]'
-                  : 'border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#434E72]'
+                  ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400'
+                  : 'border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary'
               }`}
             >
               <span>Auto-Update: {autoUpdateEnabled ? 'On' : 'Off'}</span>
@@ -1441,9 +1441,9 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   <button
                     type="button"
                     onClick={handleExportOnsiteGuestsCsv}
-                    className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                    className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                    <Download className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                     <span>Export Onsite CSV</span>
                   </button>
                 )}
@@ -1452,7 +1452,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                     type="button"
                     disabled={uploadingStayList}
                     onClick={() => stayListInputRef.current?.click()}
-                    className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-50"
+                    className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-50"
                   >
                     {uploadingStayList ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -1469,7 +1469,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddAutomation(true)}
-                className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>Add Automation</span>
@@ -1483,26 +1483,26 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
           <section
             role="status"
             aria-label="Latest update changes"
-            className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3 text-xs space-y-2"
+            className="bg-studio-surface border border-studio-border rounded-md px-4 py-3 text-xs space-y-2"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
-                <span className="font-bold text-[#1B2340]">{lastUpdateReport.headline}</span>
-                <span className="text-[#5E698E] tabular-nums">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <span className="font-bold text-studio-ink">{lastUpdateReport.headline}</span>
+                <span className="text-studio-ink-muted tabular-nums">
                   · {formatShortTimestamp(lastUpdateReport.completedAt)}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={dismissUpdateReport}
-                className="font-semibold text-[#434E72] hover:text-[#1B2340] hover:underline whitespace-nowrap shrink-0"
+                className="font-semibold text-studio-ink-secondary hover:text-studio-ink hover:underline whitespace-nowrap shrink-0"
               >
                 Dismiss
               </button>
             </div>
-            <div className="text-[11px] font-semibold text-[#5E698E]">List of Changes</div>
-            <ul className="space-y-1 pl-5 list-disc text-[#1B2340] tabular-nums">
+            <div className="text-[11px] font-semibold text-studio-ink-muted">List of Changes</div>
+            <ul className="space-y-1 pl-5 list-disc text-studio-ink tabular-nums">
               {lastUpdateReport.changes.map((line, idx) => (
                 <li key={`${lastUpdateReport.id}-chg-${idx}`} className="leading-snug">
                   {line}
@@ -1517,8 +1517,8 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
             role="status"
             className={`rounded-md border px-4 py-2.5 text-xs flex items-center justify-between gap-3 ${
               banner.tone === 'success'
-                ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
-                : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
+                : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
             }`}
           >
             <span className="inline-flex items-center gap-2">
@@ -1547,52 +1547,52 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
               aria-label="Today's arrival and departure movement summary"
               className="grid grid-cols-2 lg:grid-cols-4 gap-3"
             >
-              <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-                <div className="text-[11px] font-semibold text-[#5E698E]">Arrivals</div>
-                <div className="mt-1 text-2xl font-bold text-[#1B2340] tabular-nums">
+              <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+                <div className="text-[11px] font-semibold text-studio-ink-muted">Arrivals</div>
+                <div className="mt-1 text-2xl font-bold text-studio-ink tabular-nums">
                   {totalArrivalsCount}
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                <div className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                   {hasBriefing ? `From ${operationalContext?.briefingDate} reports` : 'Awaiting daily reports'}
                 </div>
               </article>
 
-              <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-                <div className="text-[11px] font-semibold text-[#5E698E]">Checked In</div>
+              <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+                <div className="text-[11px] font-semibold text-studio-ink-muted">Checked In</div>
                 <div
                   className={`mt-1 text-2xl font-bold tabular-nums ${
-                    checkedInCount > 0 ? 'text-[#15803D]' : 'text-[#1B2340]'
+                    checkedInCount > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-studio-ink'
                   }`}
                 >
                   {checkedInCount}
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                <div className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                   {hasBriefing
                     ? `of ${totalArrivalsCount} arrivals · ${pendingCheckIns} remaining`
                     : 'Updates from 07:00 / 12:00 / 16:00 reports'}
                 </div>
               </article>
 
-              <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-                <div className="text-[11px] font-semibold text-[#5E698E]">Departures</div>
-                <div className="mt-1 text-2xl font-bold text-[#1B2340] tabular-nums">
+              <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+                <div className="text-[11px] font-semibold text-studio-ink-muted">Departures</div>
+                <div className="mt-1 text-2xl font-bold text-studio-ink tabular-nums">
                   {totalDeparturesCount}
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                <div className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                   {hasBriefing ? `From ${operationalContext?.briefingDate} reports` : 'Awaiting daily reports'}
                 </div>
               </article>
 
-              <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-                <div className="text-[11px] font-semibold text-[#5E698E]">Checked Out</div>
+              <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+                <div className="text-[11px] font-semibold text-studio-ink-muted">Checked Out</div>
                 <div
                   className={`mt-1 text-2xl font-bold tabular-nums ${
-                    checkedOutCount > 0 ? 'text-[#2F3B69]' : 'text-[#1B2340]'
+                    checkedOutCount > 0 ? 'text-studio-accent-ink' : 'text-studio-ink'
                   }`}
                 >
                   {checkedOutCount}
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                <div className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                   {hasBriefing
                     ? `of ${totalDeparturesCount} departures · ${pendingCheckOuts} remaining`
                     : 'Updates from 07:00 / 12:00 / 16:00 reports'}
@@ -1608,19 +1608,19 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
             ) : (
               <div className="space-y-4">
                 {attentionItems.length > 0 && (
-                  <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-                    <div className="px-4 py-3 border-b border-[#E5E8F3] flex items-center justify-between gap-2">
+                  <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+                    <div className="px-4 py-3 border-b border-studio-border flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <TriangleAlert className="w-4 h-4 text-[#B45309]" aria-hidden="true" />
-                        <h2 className="text-sm font-bold text-[#1B2340]">
+                        <TriangleAlert className="w-4 h-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                        <h2 className="text-sm font-bold text-studio-ink">
                           Attention Required ({attentionItems.length})
                         </h2>
                       </div>
-                      <span className="text-[11px] text-[#5E698E]">
+                      <span className="text-[11px] text-studio-ink-muted">
                         Mark Done or Investigated with notes
                       </span>
                     </div>
-                    <div className="divide-y divide-[#E5E8F3]">
+                    <div className="divide-y divide-studio-border">
                       {attentionItems.map((item) => {
                         const status = item.resolutionStatus ?? 'Open';
                         const isEditing = editingAttentionId === item.id;
@@ -1630,7 +1630,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                           <div
                             key={item.id}
                             className={`px-4 py-3 text-xs space-y-2 ${
-                              status === 'Done' ? 'bg-[#F8FAFC] opacity-85' : ''
+                              status === 'Done' ? 'bg-studio-muted/60 opacity-85' : ''
                             }`}
                           >
                             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1638,15 +1638,15 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                 <div
                                   className={`font-semibold ${
                                     status === 'Done'
-                                      ? 'line-through text-[#5E698E]'
-                                      : 'text-[#1B2340]'
+                                      ? 'line-through text-studio-ink-muted'
+                                      : 'text-studio-ink'
                                   }`}
                                 >
                                   {item.title}
                                 </div>
-                                {item.detail && <div className="text-[#434E72]">{item.detail}</div>}
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#5E698E]">
-                                  <span className="inline-flex items-center gap-1 font-medium text-[#2F3B69]">
+                                {item.detail && <div className="text-studio-ink-secondary">{item.detail}</div>}
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-studio-ink-muted">
+                                  <span className="inline-flex items-center gap-1 font-medium text-studio-accent-ink">
                                     <Calendar className="w-3 h-3" aria-hidden="true" />
                                     <span>
                                       Received: {item.receivedDate || operationalContext?.briefingDate || '—'}
@@ -1667,10 +1667,10 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                 <span
                                   className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                                     item.severity === 'High'
-                                      ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                                      ? 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400'
                                       : item.severity === 'Medium'
-                                      ? 'bg-[#FFFBEB] text-[#B45309]'
-                                      : 'bg-[#EEF0F7] text-[#434E72]'
+                                      ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400'
+                                      : 'bg-studio-muted text-studio-ink-secondary'
                                   }`}
                                 >
                                   {item.severity}
@@ -1686,11 +1686,11 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                             </div>
 
                             {item.resolutionNotes && !isEditing && (
-                              <div className="text-[11px] text-[#1B2340] bg-[#F8F9FC] border border-[#E5E8F3] rounded px-2.5 py-1.5">
-                                <span className="font-semibold text-[#2F3B69]">Notes: </span>
+                              <div className="text-[11px] text-studio-ink bg-studio-muted/60 border border-studio-border rounded px-2.5 py-1.5">
+                                <span className="font-semibold text-studio-accent-ink">Notes: </span>
                                 {item.resolutionNotes}
                                 {item.updatedBy && (
-                                  <span className="text-[#5E698E] ml-1.5">
+                                  <span className="text-studio-ink-muted ml-1.5">
                                     — {item.updatedBy}
                                     {item.updatedAt ? ` (${formatShortTimestamp(item.updatedAt)})` : ''}
                                   </span>
@@ -1707,7 +1707,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                     onClick={() =>
                                       void handleQuickAttentionStatus(item, 'Investigated')
                                     }
-                                    className="h-7 px-2.5 rounded border border-[#BFDBFE] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                                    className="h-7 px-2.5 rounded border border-blue-200 dark:border-blue-800/70 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-950/60 text-blue-700 dark:text-blue-400 text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                                   >
                                     <SearchCheck className="w-3 h-3" aria-hidden="true" />
                                     <span>Mark Investigated</span>
@@ -1718,7 +1718,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                     type="button"
                                     disabled={isSaving}
                                     onClick={() => void handleQuickAttentionStatus(item, 'Done')}
-                                    className="h-7 px-2.5 rounded border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                                    className="h-7 px-2.5 rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                                   >
                                     <Check className="w-3 h-3" aria-hidden="true" />
                                     <span>Mark Done</span>
@@ -1728,7 +1728,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                     type="button"
                                     disabled={isSaving}
                                     onClick={() => void handleQuickAttentionStatus(item, 'Open')}
-                                    className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#434E72] text-[11px] font-semibold disabled:opacity-50"
+                                    className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary text-[11px] font-semibold disabled:opacity-50"
                                   >
                                     Reopen
                                   </button>
@@ -1741,16 +1741,16 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                     setAttentionStatusDraft(status);
                                     setAttentionNoteDraft(item.resolutionNotes ?? '');
                                   }}
-                                  className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#2F3B69] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                                  className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-accent-ink text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                                 >
                                   <MessageSquarePlus className="w-3 h-3" aria-hidden="true" />
                                   <span>{item.resolutionNotes ? 'Edit Notes' : 'Add Notes'}</span>
                                 </button>
                               </div>
                             ) : (
-                              <div className="p-2.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] space-y-2">
+                              <div className="p-2.5 rounded border border-studio-border-strong bg-studio-muted/60 space-y-2">
                                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                                  <span className="font-semibold text-[#1B2340]">Status:</span>
+                                  <span className="font-semibold text-studio-ink">Status:</span>
                                   {(['Open', 'Investigated', 'Done'] as OperationalResolutionStatus[]).map(
                                     (opt) => (
                                       <button
@@ -1759,8 +1759,8 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                         onClick={() => setAttentionStatusDraft(opt)}
                                         className={`px-2 py-0.5 rounded font-semibold border ${
                                           attentionStatusDraft === opt
-                                            ? 'bg-[#2F3B69] text-white border-[#2F3B69]'
-                                            : 'bg-white text-[#434E72] border-[#D9DDEC]'
+                                            ? 'bg-studio-accent text-white border-studio-accent'
+                                            : 'bg-studio-surface text-studio-ink-secondary border-studio-border'
                                         }`}
                                       >
                                         {opt}
@@ -1773,13 +1773,13 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                   value={attentionNoteDraft}
                                   onChange={(e) => setAttentionNoteDraft(e.target.value)}
                                   placeholder="Add investigation findings or resolution notes..."
-                                  className="w-full p-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                                  className="w-full p-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                                 />
                                 <div className="flex items-center justify-end gap-2">
                                   <button
                                     type="button"
                                     onClick={() => setEditingAttentionId(null)}
-                                    className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white text-[11px] font-medium text-[#434E72]"
+                                    className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface text-[11px] font-medium text-studio-ink-secondary"
                                   >
                                     Cancel
                                   </button>
@@ -1787,7 +1787,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                     type="button"
                                     disabled={isSaving}
                                     onClick={() => void handleSaveAttentionNote(item.id)}
-                                    className="h-7 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-[11px] font-semibold disabled:opacity-50"
+                                    className="h-7 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-[11px] font-semibold disabled:opacity-50"
                                   >
                                     {isSaving ? 'Saving…' : 'Save Update'}
                                   </button>
@@ -1803,7 +1803,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
 
                 {/* Interactive Movement Status Filter */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1 p-1 bg-[#EEF0F7] rounded">
+                  <div className="inline-flex items-center gap-1 p-1 bg-studio-muted rounded">
                     {(
                       [
                         { id: 'all', label: 'All Movements' },
@@ -1817,36 +1817,36 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                         onClick={() => setMovementFilter(opt.id)}
                         className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                           movementFilter === opt.id
-                            ? 'bg-white text-[#2F3B69] shadow-xs'
-                            : 'text-[#434E72] hover:text-[#1B2340]'
+                            ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                            : 'text-studio-ink-secondary hover:text-studio-ink'
                         }`}
                       >
                         {opt.label}
                       </button>
                     ))}
                   </div>
-                  <span className="text-[11px] text-[#5E698E] tabular-nums">
+                  <span className="text-[11px] text-studio-ink-muted tabular-nums">
                     Tick Checked In / Checked Out below or sync new 07:00, 12:00 &amp; 16:00 reports
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-                    <div className="px-4 py-3 border-b border-[#E5E8F3] flex items-center justify-between gap-2">
+                  <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+                    <div className="px-4 py-3 border-b border-studio-border flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <CalendarDays className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-                        <h2 className="text-sm font-bold text-[#1B2340] tabular-nums">
+                        <CalendarDays className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+                        <h2 className="text-sm font-bold text-studio-ink tabular-nums">
                           Arrivals ({arrivals.length})
                         </h2>
                       </div>
-                      <span className="text-[11px] text-[#15803D] font-semibold tabular-nums">
+                      <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
                         {checkedInCount} checked in · {pendingCheckIns} remaining
                       </span>
                     </div>
                     {arrivals.length === 0 ? (
-                      <div className="p-4 text-xs text-[#5E698E]">No arrivals matched this filter.</div>
+                      <div className="p-4 text-xs text-studio-ink-muted">No arrivals matched this filter.</div>
                     ) : (
-                      <div className="divide-y divide-[#E5E8F3]">
+                      <div className="divide-y divide-studio-border">
                         {arrivals.map((a) => {
                           const isBusy = togglingMovementId === a.id;
                           const isChecked = Boolean(a.checkedIn);
@@ -1854,7 +1854,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                             <div
                               key={a.id}
                               className={`px-4 py-3 text-xs flex items-start justify-between gap-3 transition-colors ${
-                                isChecked ? 'bg-[#F8FAFC]' : ''
+                                isChecked ? 'bg-studio-muted/60' : ''
                               }`}
                             >
                               <label className="flex items-start gap-2.5 cursor-pointer min-w-0 flex-1">
@@ -1864,16 +1864,16 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                   disabled={isBusy}
                                   onChange={() => void handleToggleArrivalCheckIn(a)}
                                   aria-label={`Checked in ${a.guestName} (${a.site})`}
-                                  className="mt-0.5 w-4 h-4 rounded border-[#C2C8DF] text-[#15803D] focus:ring-[#2F3B69] cursor-pointer shrink-0 disabled:opacity-50"
+                                  className="mt-0.5 w-4 h-4 rounded border-studio-border-strong text-emerald-700 dark:text-emerald-400 focus:ring-studio-accent cursor-pointer shrink-0 disabled:opacity-50"
                                 />
                                 <div className="space-y-0.5 min-w-0">
-                                  <div className="font-semibold text-[#1B2340]">
+                                  <div className="font-semibold text-studio-ink">
                                     {a.guestName} · {a.site}
                                   </div>
-                                  <div className="text-[11px] text-[#5E698E]">
+                                  <div className="text-[11px] text-studio-ink-muted">
                                     <span
                                       className={`font-semibold ${
-                                        isChecked ? 'text-[#15803D]' : 'text-[#2F3B69]'
+                                        isChecked ? 'text-emerald-700 dark:text-emerald-400' : 'text-studio-accent-ink'
                                       }`}
                                     >
                                       {isBusy ? 'Saving…' : isChecked ? 'Checked In' : a.status}
@@ -1887,7 +1887,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                   </div>
                                 </div>
                               </label>
-                              <span className="font-mono tabular-nums text-[11px] text-[#434E72] shrink-0">
+                              <span className="font-mono tabular-nums text-[11px] text-studio-ink-secondary shrink-0">
                                 {a.arrivalTime}
                               </span>
                             </div>
@@ -1897,22 +1897,22 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                     )}
                   </section>
 
-                  <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-                    <div className="px-4 py-3 border-b border-[#E5E8F3] flex items-center justify-between gap-2">
+                  <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+                    <div className="px-4 py-3 border-b border-studio-border flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <CalendarDays className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-                        <h2 className="text-sm font-bold text-[#1B2340] tabular-nums">
+                        <CalendarDays className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+                        <h2 className="text-sm font-bold text-studio-ink tabular-nums">
                           Departures ({departures.length})
                         </h2>
                       </div>
-                      <span className="text-[11px] text-[#2F3B69] font-semibold tabular-nums">
+                      <span className="text-[11px] text-studio-accent-ink font-semibold tabular-nums">
                         {checkedOutCount} checked out · {pendingCheckOuts} remaining
                       </span>
                     </div>
                     {departures.length === 0 ? (
-                      <div className="p-4 text-xs text-[#5E698E]">No departures matched this filter.</div>
+                      <div className="p-4 text-xs text-studio-ink-muted">No departures matched this filter.</div>
                     ) : (
-                      <div className="divide-y divide-[#E5E8F3]">
+                      <div className="divide-y divide-studio-border">
                         {departures.map((d) => {
                           const isBusy = togglingMovementId === d.id;
                           const isCheckedOut = Boolean(d.checkedOut);
@@ -1920,7 +1920,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                             <div
                               key={d.id}
                               className={`px-4 py-3 text-xs flex items-start justify-between gap-3 transition-colors ${
-                                isCheckedOut ? 'bg-[#F8FAFC]' : ''
+                                isCheckedOut ? 'bg-studio-muted/60' : ''
                               }`}
                             >
                               <label className="flex items-start gap-2.5 cursor-pointer min-w-0 flex-1">
@@ -1930,16 +1930,16 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                   disabled={isBusy}
                                   onChange={() => void handleToggleDepartureCheckOut(d)}
                                   aria-label={`Checked out ${d.guestName} (${d.site})`}
-                                  className="mt-0.5 w-4 h-4 rounded border-[#C2C8DF] text-[#2F3B69] focus:ring-[#2F3B69] cursor-pointer shrink-0 disabled:opacity-50"
+                                  className="mt-0.5 w-4 h-4 rounded border-studio-border-strong text-studio-accent-ink focus:ring-studio-accent cursor-pointer shrink-0 disabled:opacity-50"
                                 />
                                 <div className="space-y-0.5 min-w-0">
-                                  <div className="font-semibold text-[#1B2340]">
+                                  <div className="font-semibold text-studio-ink">
                                     {d.guestName} · {d.site}
                                   </div>
-                                  <div className="text-[11px] text-[#5E698E]">
+                                  <div className="text-[11px] text-studio-ink-muted">
                                     <span
                                       className={`font-semibold ${
-                                        isCheckedOut ? 'text-[#15803D]' : 'text-[#434E72]'
+                                        isCheckedOut ? 'text-emerald-700 dark:text-emerald-400' : 'text-studio-ink-secondary'
                                       }`}
                                     >
                                       {isBusy ? 'Saving…' : isCheckedOut ? 'Checked Out' : d.status}
@@ -1954,7 +1954,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                   </div>
                                 </div>
                               </label>
-                              <span className="font-mono tabular-nums text-[11px] text-[#434E72] shrink-0">
+                              <span className="font-mono tabular-nums text-[11px] text-studio-ink-secondary shrink-0">
                                 {d.departureTime}
                               </span>
                             </div>
@@ -1973,14 +1973,14 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
         {view === 'guests' &&
           (allRawGuestRecords.length === 0 ? (
             <div className="space-y-3">
-              <div className="bg-white border border-[#D9DDEC] rounded-md p-6 text-center space-y-3">
-                <div className="text-sm font-bold text-[#1B2340]">
+              <div className="bg-studio-surface border border-studio-border rounded-md p-6 text-center space-y-3">
+                <div className="text-sm font-bold text-studio-ink">
                   No emailed Stay List loaded yet for {activeProperty.name}
                 </div>
-                <p className="text-xs text-[#5E698E] max-w-xl mx-auto leading-relaxed">
+                <p className="text-xs text-studio-ink-muted max-w-xl mx-auto leading-relaxed">
                   The Guests tab strictly uses the latest{' '}
-                  <span className="font-semibold text-[#1B2340]">Stay list.pdf</span> (or{' '}
-                  <span className="font-semibold text-[#1B2340]">Bookings_Staying_List.pdf</span>)
+                  <span className="font-semibold text-studio-ink">Stay list.pdf</span> (or{' '}
+                  <span className="font-semibold text-studio-ink">Bookings_Staying_List.pdf</span>)
                   from your 07:00, 12:00 &amp; 16:00 email reports — never older Knowledge Library
                   copies. Pull the latest Stay List from Gmail below or upload a report file.
                 </p>
@@ -1990,7 +1990,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                       type="button"
                       disabled={isUpdatingOperational}
                       onClick={() => void handleManualUpdate()}
-                      className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
+                      className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
                     >
                       {isUpdatingOperational ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -2011,18 +2011,18 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                       type="button"
                       disabled={uploadingStayList}
                       onClick={() => stayListInputRef.current?.click()}
-                      className="h-9 px-3.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
+                      className="h-9 px-3.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
                     >
-                      <Upload className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                      <Upload className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                       <span>{uploadingStayList ? 'Uploading…' : 'Upload Stay list.pdf'}</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => onNavigateView('reports')}
-                    className="h-9 px-3.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="h-9 px-3.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                     <span>Open Reports Directory</span>
                   </button>
                 </div>
@@ -2032,14 +2032,14 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
             <div className="space-y-4">
               {/* Summary KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-                  <div className="text-[11px] font-semibold text-[#5E698E]">
+                <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+                  <div className="text-[11px] font-semibold text-studio-ink-muted">
                     Potential Guests Onsite (Excl. Waitlist)
                   </div>
-                  <div className="mt-1 text-2xl font-bold text-[#1B2340] tabular-nums">
+                  <div className="mt-1 text-2xl font-bold text-studio-ink tabular-nums">
                     {operationalContext?.onsitePotentialGuestsCount ?? unfilteredOnsiteTotals.guests}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#5E698E] tabular-nums">
+                  <div className="mt-1 text-[11px] text-studio-ink-muted tabular-nums">
                     {operationalContext?.onsiteBookingsCount ??
                       poweredUnpoweredUnfiltered.length +
                         annualOnsiteUnfiltered.length +
@@ -2051,42 +2051,42 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   </div>
                 </article>
 
-                <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-                  <div className="text-[11px] font-semibold text-[#5E698E]">
+                <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+                  <div className="text-[11px] font-semibold text-studio-ink-muted">
                     Powered &amp; Unpowered Sites Onsite
                   </div>
-                  <div className="mt-1 text-2xl font-bold text-[#1B2340] tabular-nums">
+                  <div className="mt-1 text-2xl font-bold text-studio-ink tabular-nums">
                     {operationalContext?.poweredUnpoweredGuestsCount ??
                       unfilteredPoweredTotals.guests}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#5E698E] tabular-nums">
+                  <div className="mt-1 text-[11px] text-studio-ink-muted tabular-nums">
                     {operationalContext?.poweredUnpoweredBookingsCount ??
                       poweredUnpoweredUnfiltered.length}{' '}
                     short-stay sites · {unfilteredPoweredTotals.summaryText}
                   </div>
                 </article>
 
-                <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-                  <div className="text-[11px] font-semibold text-[#5E698E]">
+                <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+                  <div className="text-[11px] font-semibold text-studio-ink-muted">
                     Annual Sites Onsite (Excl. Waitlist)
                   </div>
-                  <div className="mt-1 text-2xl font-bold text-[#2F3B69] tabular-nums">
+                  <div className="mt-1 text-2xl font-bold text-studio-accent-ink tabular-nums">
                     {operationalContext?.annualPhysicalSiteGuestsCount ??
                       unfilteredAnnualTotals.guests}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#5E698E] tabular-nums">
+                  <div className="mt-1 text-[11px] text-studio-ink-muted tabular-nums">
                     {operationalContext?.annualPhysicalSitesCount ?? annualOnsiteUnfiltered.length}{' '}
                     annual sites · {unfilteredAnnualTotals.summaryText}
                   </div>
                 </article>
 
-                <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-                  <div className="text-[11px] font-semibold text-[#5E698E]">
+                <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+                  <div className="text-[11px] font-semibold text-studio-ink-muted">
                     In-House vs Full Staying List
                   </div>
-                  <div className="mt-1 text-2xl font-bold text-[#434E72] tabular-nums">
+                  <div className="mt-1 text-2xl font-bold text-studio-ink-secondary tabular-nums">
                     {operationalContext?.guestsCount ?? 0}
-                    <span className="text-sm font-normal text-[#5E698E]">
+                    <span className="text-sm font-normal text-studio-ink-muted">
                       {' '}
                       /{' '}
                       {operationalContext?.potentialTotalGuestsCount ??
@@ -2095,7 +2095,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                       total
                     </span>
                   </div>
-                  <div className="mt-1 text-[11px] text-[#5E698E] tabular-nums">
+                  <div className="mt-1 text-[11px] text-studio-ink-muted tabular-nums">
                     In-House = Staying List minus {operationalContext?.annualGuestsCount ?? 0} annuals
                     {waitlistExcludedGuestsCount > 0
                       ? ` (incl. ${waitlistExcludedGuestsCount} waitlist)`
@@ -2105,13 +2105,13 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
               </div>
 
               {/* View Selector, Sort Controls & Source Info Bar */}
-              <div className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3 space-y-3">
+              <div className="bg-studio-surface border border-studio-border rounded-md px-4 py-3 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#434E72] tabular-nums">
-                    <Phone className="w-3.5 h-3.5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-studio-ink-secondary tabular-nums">
+                    <Phone className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
                     <span>
                       Email Report Source:{' '}
-                      <span className="font-semibold text-[#1B2340]">
+                      <span className="font-semibold text-studio-ink">
                         {operationalContext?.stayingListSourceName || 'Stay list.pdf'}
                       </span>
                       {operationalContext?.stayingListReportDate
@@ -2137,7 +2137,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <label
                       htmlFor="guest-sort-select"
-                      className="text-xs font-semibold text-[#434E72] whitespace-nowrap shrink-0"
+                      className="text-xs font-semibold text-studio-ink-secondary whitespace-nowrap shrink-0"
                     >
                       Sort by:
                     </label>
@@ -2149,7 +2149,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                         setGuestSortField(nextField);
                         setGuestSortDirection(nextField === 'guests' ? 'desc' : 'asc');
                       }}
-                      className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] text-xs font-semibold text-[#1B2340] focus:outline-none focus:border-[#2F3B69]"
+                      className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-muted/60 text-xs font-semibold text-studio-ink focus:outline-none focus:border-studio-accent"
                     >
                       {GUEST_SORT_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -2164,13 +2164,13 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                         setGuestSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))
                       }
                       title="Toggle ascending or descending sort order"
-                      className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 tabular-nums transition-colors"
+                      className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 tabular-nums transition-colors"
                     >
                       {guestSortDirection === 'asc' ? (
-                        <ArrowUp className="w-3.5 h-3.5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                        <ArrowUp className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
                       ) : (
                         <ArrowDown
-                          className="w-3.5 h-3.5 text-[#2F3B69] shrink-0"
+                          className="w-3.5 h-3.5 text-studio-accent-ink shrink-0"
                           aria-hidden="true"
                         />
                       )}
@@ -2183,15 +2183,15 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#E5E8F3] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4F5FA] rounded-md">
+                <div className="pt-2 border-t border-studio-border flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1 p-1 bg-studio-canvas rounded-md">
                     <button
                       type="button"
                       onClick={() => setGuestViewMode('onsite_both')}
                       className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                         guestViewMode === 'onsite_both'
-                          ? 'bg-white text-[#1B2340] shadow-xs'
-                          : 'text-[#5E698E] hover:text-[#1B2340]'
+                          ? 'bg-studio-surface text-studio-ink shadow-xs'
+                          : 'text-studio-ink-muted hover:text-studio-ink'
                       }`}
                     >
                       Both Onsite Lists ({poweredUnpoweredAllFiltered.length + annualOnsiteRows.length})
@@ -2201,8 +2201,8 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                       onClick={() => setGuestViewMode('powered_unpowered')}
                       className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                         guestViewMode === 'powered_unpowered'
-                          ? 'bg-white text-[#1B2340] shadow-xs'
-                          : 'text-[#5E698E] hover:text-[#1B2340]'
+                          ? 'bg-studio-surface text-studio-ink shadow-xs'
+                          : 'text-studio-ink-muted hover:text-studio-ink'
                       }`}
                     >
                       Powered &amp; Unpowered ({poweredUnpoweredAllFiltered.length})
@@ -2212,8 +2212,8 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                       onClick={() => setGuestViewMode('annual_onsite')}
                       className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                         guestViewMode === 'annual_onsite'
-                          ? 'bg-white text-[#1B2340] shadow-xs'
-                          : 'text-[#5E698E] hover:text-[#1B2340]'
+                          ? 'bg-studio-surface text-studio-ink shadow-xs'
+                          : 'text-studio-ink-muted hover:text-studio-ink'
                       }`}
                     >
                       Annual Sites ({annualOnsiteRows.length})
@@ -2223,15 +2223,15 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                       onClick={() => setGuestViewMode('full_staying_list')}
                       className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                         guestViewMode === 'full_staying_list'
-                          ? 'bg-white text-[#1B2340] shadow-xs'
-                          : 'text-[#5E698E] hover:text-[#1B2340]'
+                          ? 'bg-studio-surface text-studio-ink shadow-xs'
+                          : 'text-studio-ink-muted hover:text-studio-ink'
                       }`}
                     >
                       Full Staying List ({allGuestRecords.length})
                     </button>
                   </div>
 
-                  <span className="text-[11px] text-[#5E698E] tabular-nums">
+                  <span className="text-[11px] text-studio-ink-muted tabular-nums">
                     Sorted by {activeGuestSortOption.label} (
                     {guestSortDirection === 'asc'
                       ? activeGuestSortOption.ascHint
@@ -2243,12 +2243,12 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
 
               {/* LIST 1: Powered Sites & Unpowered Sites (Potential Guests Onsite — Excl. Waitlist) */}
               {(guestViewMode === 'onsite_both' || guestViewMode === 'powered_unpowered') && (
-                <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-                  <div className="px-4 py-3 border-b border-[#E5E8F3] flex flex-wrap items-center justify-between gap-3">
+                <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+                  <div className="px-4 py-3 border-b border-studio-border flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
-                        <h2 className="text-sm font-bold text-[#1B2340] tabular-nums">
+                        <Users className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
+                        <h2 className="text-sm font-bold text-studio-ink tabular-nums">
                           01. Powered Sites &amp; Unpowered Sites — Potential Guests Onsite (
                           {poweredUnpoweredRows.length}{' '}
                           {poweredUnpoweredRows.length === 1 ? 'site' : 'sites'} ·{' '}
@@ -2256,20 +2256,20 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                           {poweredUnpoweredTotals.guests === 1 ? 'guest' : 'guests'})
                         </h2>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                      <p className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                         {poweredUnpoweredTotals.summaryText} · Powered ({poweredOnlyCount}) &amp; Unpowered (
                         {unpoweredOnlyCount}) · Waitlist entries excluded
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1 p-1 bg-[#F4F5FA] rounded-md">
+                    <div className="flex items-center gap-1 p-1 bg-studio-canvas rounded-md">
                       <button
                         type="button"
                         onClick={() => setPoweredSiteSubFilter('all')}
                         className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                           poweredSiteSubFilter === 'all'
-                            ? 'bg-white text-[#1B2340] shadow-xs'
-                            : 'text-[#5E698E] hover:text-[#1B2340]'
+                            ? 'bg-studio-surface text-studio-ink shadow-xs'
+                            : 'text-studio-ink-muted hover:text-studio-ink'
                         }`}
                       >
                         All ({poweredUnpoweredAllFiltered.length})
@@ -2279,8 +2279,8 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                         onClick={() => setPoweredSiteSubFilter('powered')}
                         className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                           poweredSiteSubFilter === 'powered'
-                            ? 'bg-white text-[#1B2340] shadow-xs'
-                            : 'text-[#5E698E] hover:text-[#1B2340]'
+                            ? 'bg-studio-surface text-studio-ink shadow-xs'
+                            : 'text-studio-ink-muted hover:text-studio-ink'
                         }`}
                       >
                         Powered ({poweredOnlyCount})
@@ -2290,8 +2290,8 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                         onClick={() => setPoweredSiteSubFilter('unpowered')}
                         className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                           poweredSiteSubFilter === 'unpowered'
-                            ? 'bg-white text-[#1B2340] shadow-xs'
-                            : 'text-[#5E698E] hover:text-[#1B2340]'
+                            ? 'bg-studio-surface text-studio-ink shadow-xs'
+                            : 'text-studio-ink-muted hover:text-studio-ink'
                         }`}
                       >
                         Unpowered ({unpoweredOnlyCount})
@@ -2309,19 +2309,19 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
 
               {/* LIST 2: Annual Sites (Potential Guests Onsite — Excl. Waitlist) */}
               {(guestViewMode === 'onsite_both' || guestViewMode === 'annual_onsite') && (
-                <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-                  <div className="px-4 py-3 border-b border-[#E5E8F3] flex flex-wrap items-center justify-between gap-3">
+                <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+                  <div className="px-4 py-3 border-b border-studio-border flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
-                        <h2 className="text-sm font-bold text-[#1B2340] tabular-nums">
+                        <Users className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
+                        <h2 className="text-sm font-bold text-studio-ink tabular-nums">
                           02. Annual Sites — Potential Guests Onsite ({annualOnsiteRows.length}{' '}
                           {annualOnsiteRows.length === 1 ? 'site' : 'sites'} ·{' '}
                           {annualOnsiteTotals.guests}{' '}
                           {annualOnsiteTotals.guests === 1 ? 'guest' : 'guests'})
                         </h2>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                      <p className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                         {annualOnsiteTotals.summaryText} · Physical Annual Sites only
                         {waitlistExcludedBookingsCount > 0
                           ? ` · Excludes ${waitlistExcludedBookingsCount} Waitlist - Annual entries`
@@ -2340,9 +2340,9 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
 
               {/* Optional non-waitlist Other Onsite Accommodation (e.g. if Cabins exist on a property's Stay List) */}
               {guestViewMode === 'onsite_both' && otherOnsiteRows.length > 0 && (
-                <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-                  <div className="px-4 py-3 border-b border-[#E5E8F3]">
-                    <h2 className="text-sm font-bold text-[#1B2340] tabular-nums">
+                <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+                  <div className="px-4 py-3 border-b border-studio-border">
+                    <h2 className="text-sm font-bold text-studio-ink tabular-nums">
                       03. Other Onsite Accommodation ({otherOnsiteRows.length} bookings ·{' '}
                       {sumGuestBreakdownTotals(otherOnsiteRows).guests} guests)
                     </h2>
@@ -2357,30 +2357,30 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
 
               {/* Reference View: Full Bookings Staying List (including Waitlist) */}
               {guestViewMode === 'full_staying_list' && (
-                <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-                  <div className="px-4 py-3 border-b border-[#E5E8F3] flex flex-wrap items-center justify-between gap-3">
+                <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+                  <div className="px-4 py-3 border-b border-studio-border flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
-                        <h2 className="text-sm font-bold text-[#1B2340] tabular-nums">
+                        <Users className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
+                        <h2 className="text-sm font-bold text-studio-ink tabular-nums">
                           Full Bookings Staying List — Reference ({allGuestRecords.length} bookings)
                         </h2>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                      <p className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                         Includes {waitlistExcludedBookingsCount} Waitlist entries that are excluded from the Potential Guests Onsite lists above.
                       </p>
                     </div>
                   </div>
 
                   {allGuestRecords.length === 0 ? (
-                    <div className="px-4 py-6 text-xs text-[#5E698E]">
+                    <div className="px-4 py-6 text-xs text-studio-ink-muted">
                       No guest bookings match the current search filter.
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="bg-[#F8F9FC] border-b border-[#E5E8F3] text-[11px] text-[#5E698E]">
+                          <tr className="bg-studio-muted/60 border-b border-studio-border text-[11px] text-studio-ink-muted">
                             {renderGuestSortableHeader('Guest Name', 'name', 'left', 'px-4')}
                             {renderGuestSortableHeader('Site', 'site', 'left', 'px-3')}
                             {renderGuestSortableHeader('Guests', 'guests', 'right', 'px-3')}
@@ -2397,37 +2397,37 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                             )}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#E5E8F3]">
+                        <tbody className="divide-y divide-studio-border">
                           {allGuestRecords.map((g) => {
                             const waitlist = isWaitlistStayEntry(g);
                             return (
                               <tr
                                 key={g.id}
-                                className={`hover:bg-[#F8F9FC] align-top ${
-                                  waitlist ? 'opacity-70 bg-[#FAFAFC]' : ''
+                                className={`hover:bg-studio-surface-hover align-top ${
+                                  waitlist ? 'opacity-70 bg-studio-surface' : ''
                                 }`}
                               >
                                 <td className="py-2.5 px-4">
-                                  <div className="font-semibold text-[#1B2340]">{g.name}</div>
-                                  <div className="text-[11px] text-[#5E698E] tabular-nums">
+                                  <div className="font-semibold text-studio-ink">{g.name}</div>
+                                  <div className="text-[11px] text-studio-ink-muted tabular-nums">
                                     {g.bookingRef ? `${g.bookingRef} · ` : ''}
                                     {g.stayDates}
                                   </div>
                                 </td>
-                                <td className="py-2.5 px-3 text-[#1B2340] tabular-nums">{g.site}</td>
-                                <td className="py-2.5 px-3 text-right font-mono font-semibold text-[#1B2340] tabular-nums">
+                                <td className="py-2.5 px-3 text-studio-ink tabular-nums">{g.site}</td>
+                                <td className="py-2.5 px-3 text-right font-mono font-semibold text-studio-ink tabular-nums">
                                   {typeof g.guestsCount === 'number' ? g.guestsCount : 1}
                                 </td>
-                                <td className="py-2.5 px-3 text-[#1B2340] tabular-nums">
+                                <td className="py-2.5 px-3 text-studio-ink tabular-nums">
                                   {formatGuestBreakdown(g)}
                                 </td>
-                                <td className="py-2.5 px-3 font-mono text-[#1B2340] tabular-nums">
+                                <td className="py-2.5 px-3 font-mono text-studio-ink tabular-nums">
                                   {g.mobilePhone || '—'}
                                 </td>
-                                <td className="py-2.5 px-3 font-mono text-[#1B2340] tabular-nums">
+                                <td className="py-2.5 px-3 font-mono text-studio-ink tabular-nums">
                                   {g.phone || '—'}
                                 </td>
-                                <td className="py-2.5 px-4 text-[#434E72]">
+                                <td className="py-2.5 px-4 text-studio-ink-secondary">
                                   {waitlist
                                     ? 'Waitlist (Excluded from Onsite)'
                                     : g.isAnnual
@@ -2453,14 +2453,14 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
           (enquiries.length === 0 ? (
             <div className="space-y-3">
               {renderEmptyReportPrompt('enquiries')}
-              <div className="bg-white border border-[#D9DDEC] rounded-md p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <span className="text-[#434E72]">
+              <div className="bg-studio-surface border border-studio-border rounded-md p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span className="text-studio-ink-secondary">
                   Looking for live incoming guest emails? Open the Gmail &amp; Google Drive tab to read and reply-draft directly from your live inbox.
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateView('workspace')}
-                  className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] font-semibold inline-flex items-center gap-1.5"
+                  className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white font-semibold inline-flex items-center gap-1.5"
                 >
                   <Inbox className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Open Live Gmail Inbox</span>
@@ -2468,42 +2468,42 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
               </div>
             </div>
           ) : (
-            <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#E5E8F3] flex items-center justify-between gap-2">
+            <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+              <div className="px-4 py-3 border-b border-studio-border flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Inbox className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-                  <h2 className="text-sm font-bold text-[#1B2340]">
+                  <Inbox className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+                  <h2 className="text-sm font-bold text-studio-ink">
                     Enquiries from Reports ({enquiries.length})
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigateView('workspace')}
-                  className="text-xs font-semibold text-[#2F3B69] hover:underline"
+                  className="text-xs font-semibold text-studio-accent-ink hover:underline"
                 >
                   Open Live Gmail Inbox
                 </button>
               </div>
-              <div className="divide-y divide-[#E5E8F3]">
+              <div className="divide-y divide-studio-border">
                 {enquiries.map((e) => (
                   <div key={e.id} className="px-4 py-3 text-xs flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-0.5 max-w-2xl">
-                      <div className="font-semibold text-[#1B2340]">
+                      <div className="font-semibold text-studio-ink">
                         {e.contactName} — {e.topic}
                       </div>
-                      <div className="text-[#434E72]">{e.summary}</div>
+                      <div className="text-studio-ink-secondary">{e.summary}</div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span
                         className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                           e.priority === 'High'
-                            ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                            : 'bg-[#EEF0F7] text-[#434E72]'
+                            ? 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400'
+                            : 'bg-studio-muted text-studio-ink-secondary'
                         }`}
                       >
                         {e.priority}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#ECEDF7] text-[#2F3B69] text-[11px] font-medium">
+                      <span className="px-2 py-0.5 rounded bg-studio-accent-tint text-studio-accent-ink text-[11px] font-medium">
                         {e.status}
                       </span>
                     </div>
@@ -2518,19 +2518,19 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
           (tasks.length === 0 ? (
             renderEmptyReportPrompt('operational tasks')
           ) : (
-            <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#E5E8F3] flex items-center justify-between gap-2">
+            <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+              <div className="px-4 py-3 border-b border-studio-border flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <ClipboardList className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-                  <h2 className="text-sm font-bold text-[#1B2340]">
+                  <ClipboardList className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+                  <h2 className="text-sm font-bold text-studio-ink">
                     Operational Tasks ({tasks.filter((t) => t.resolutionStatus !== 'Done').length} open / {tasks.length} total)
                   </h2>
                 </div>
-                <span className="text-[11px] text-[#5E698E]">
+                <span className="text-[11px] text-studio-ink-muted">
                   Date received, Done / Investigated status &amp; notes
                 </span>
               </div>
-              <div className="divide-y divide-[#E5E8F3]">
+              <div className="divide-y divide-studio-border">
                 {tasks.map((t) => {
                   const status = t.resolutionStatus ?? 'Open';
                   const isEditing = editingTaskId === t.id;
@@ -2540,20 +2540,20 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                     <div
                       key={t.id}
                       className={`px-4 py-3 text-xs space-y-2 ${
-                        status === 'Done' ? 'bg-[#F8FAFC] opacity-85' : ''
+                        status === 'Done' ? 'bg-studio-muted/60 opacity-85' : ''
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="space-y-0.5 min-w-0 flex-1">
                           <div
                             className={`font-semibold ${
-                              status === 'Done' ? 'line-through text-[#5E698E]' : 'text-[#1B2340]'
+                              status === 'Done' ? 'line-through text-studio-ink-muted' : 'text-studio-ink'
                             }`}
                           >
                             {t.title}
                           </div>
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#5E698E]">
-                            <span className="inline-flex items-center gap-1 font-medium text-[#2F3B69]">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-studio-ink-muted">
+                            <span className="inline-flex items-center gap-1 font-medium text-studio-accent-ink">
                               <Calendar className="w-3 h-3" aria-hidden="true" />
                               <span>
                                 Received: {t.receivedDate || operationalContext?.briefingDate || '—'}
@@ -2574,10 +2574,10 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                           <span
                             className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                               t.urgency === 'High'
-                                ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                                ? 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400'
                                 : t.urgency === 'Medium'
-                                ? 'bg-[#FFFBEB] text-[#B45309]'
-                                : 'bg-[#EEF0F7] text-[#434E72]'
+                                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400'
+                                : 'bg-studio-muted text-studio-ink-secondary'
                             }`}
                           >
                             {t.urgency}
@@ -2593,11 +2593,11 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                       </div>
 
                       {t.notes && !isEditing && (
-                        <div className="text-[11px] text-[#1B2340] bg-[#F8F9FC] border border-[#E5E8F3] rounded px-2.5 py-1.5">
-                          <span className="font-semibold text-[#2F3B69]">Notes: </span>
+                        <div className="text-[11px] text-studio-ink bg-studio-muted/60 border border-studio-border rounded px-2.5 py-1.5">
+                          <span className="font-semibold text-studio-accent-ink">Notes: </span>
                           {t.notes}
                           {t.updatedBy && (
-                            <span className="text-[#5E698E] ml-1.5">
+                            <span className="text-studio-ink-muted ml-1.5">
                               — {t.updatedBy}
                               {t.updatedAt ? ` (${formatShortTimestamp(t.updatedAt)})` : ''}
                             </span>
@@ -2612,7 +2612,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                               type="button"
                               disabled={isSaving}
                               onClick={() => void handleQuickTaskStatus(t, 'Investigated')}
-                              className="h-7 px-2.5 rounded border border-[#BFDBFE] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                              className="h-7 px-2.5 rounded border border-blue-200 dark:border-blue-800/70 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-950/60 text-blue-700 dark:text-blue-400 text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                             >
                               <SearchCheck className="w-3 h-3" aria-hidden="true" />
                               <span>Mark Investigated</span>
@@ -2623,7 +2623,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                               type="button"
                               disabled={isSaving}
                               onClick={() => void handleQuickTaskStatus(t, 'Done')}
-                              className="h-7 px-2.5 rounded border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                              className="h-7 px-2.5 rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                             >
                               <Check className="w-3 h-3" aria-hidden="true" />
                               <span>Mark Done</span>
@@ -2633,7 +2633,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                               type="button"
                               disabled={isSaving}
                               onClick={() => void handleQuickTaskStatus(t, 'Open')}
-                              className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#434E72] text-[11px] font-semibold disabled:opacity-50"
+                              className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary text-[11px] font-semibold disabled:opacity-50"
                             >
                               Reopen
                             </button>
@@ -2646,16 +2646,16 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                               setTaskStatusDraft(status);
                               setTaskNoteDraft(t.notes ?? '');
                             }}
-                            className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#2F3B69] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                            className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-accent-ink text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                           >
                             <MessageSquarePlus className="w-3 h-3" aria-hidden="true" />
                             <span>{t.notes ? 'Edit Notes' : 'Add Notes'}</span>
                           </button>
                         </div>
                       ) : (
-                        <div className="p-2.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] space-y-2">
+                        <div className="p-2.5 rounded border border-studio-border-strong bg-studio-muted/60 space-y-2">
                           <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                            <span className="font-semibold text-[#1B2340]">Status:</span>
+                            <span className="font-semibold text-studio-ink">Status:</span>
                             {(['Open', 'Investigated', 'Done'] as OperationalResolutionStatus[]).map(
                               (opt) => (
                                 <button
@@ -2664,8 +2664,8 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                                   onClick={() => setTaskStatusDraft(opt)}
                                   className={`px-2 py-0.5 rounded font-semibold border ${
                                     taskStatusDraft === opt
-                                      ? 'bg-[#2F3B69] text-white border-[#2F3B69]'
-                                      : 'bg-white text-[#434E72] border-[#D9DDEC]'
+                                      ? 'bg-studio-accent text-white border-studio-accent'
+                                      : 'bg-studio-surface text-studio-ink-secondary border-studio-border'
                                   }`}
                                 >
                                   {opt}
@@ -2678,13 +2678,13 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                             value={taskNoteDraft}
                             onChange={(e) => setTaskNoteDraft(e.target.value)}
                             placeholder="Add work completed, investigation notes, or follow-up details..."
-                            className="w-full p-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                            className="w-full p-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                           />
                           <div className="flex items-center justify-end gap-2">
                             <button
                               type="button"
                               onClick={() => setEditingTaskId(null)}
-                              className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white text-[11px] font-medium text-[#434E72]"
+                              className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface text-[11px] font-medium text-studio-ink-secondary"
                             >
                               Cancel
                             </button>
@@ -2692,7 +2692,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                               type="button"
                               disabled={isSaving}
                               onClick={() => void handleSaveTaskNote(t.id)}
-                              className="h-7 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-[11px] font-semibold disabled:opacity-50"
+                              className="h-7 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-[11px] font-semibold disabled:opacity-50"
                             >
                               {isSaving ? 'Saving…' : 'Save Update'}
                             </button>
@@ -2710,11 +2710,11 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
         {view === 'automations' &&
           (automations.length === 0 ? (
             <div className="space-y-3">
-              <div className="bg-white border border-[#D9DDEC] rounded-md p-6 text-center space-y-3">
-                <div className="text-sm font-bold text-[#1B2340]">
+              <div className="bg-studio-surface border border-studio-border rounded-md p-6 text-center space-y-3">
+                <div className="text-sm font-bold text-studio-ink">
                   No automations added yet for {activeProperty.name}
                 </div>
-                <p className="text-xs text-[#5E698E] max-w-lg mx-auto leading-relaxed">
+                <p className="text-xs text-studio-ink-muted max-w-lg mx-auto leading-relaxed">
                   Add your own operational automation manually using the button below, or sync your
                   daily reports so HBA AI can propose report-supported workflow automations.
                 </p>
@@ -2722,7 +2722,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowAddAutomation(true)}
-                    className="h-9 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="h-9 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
                     <span>Add Automation Manually</span>
@@ -2730,44 +2730,44 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateView('reports')}
-                    className="h-9 px-3.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="h-9 px-3.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5"
                   >
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                     <span>Open Reports Directory</span>
                   </button>
                 </div>
               </div>
             </div>
           ) : (
-            <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#E5E8F3] flex items-center justify-between gap-2">
+            <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+              <div className="px-4 py-3 border-b border-studio-border flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Workflow className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-                  <h2 className="text-sm font-bold text-[#1B2340]">
+                  <Workflow className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+                  <h2 className="text-sm font-bold text-studio-ink">
                     Automations ({automations.length})
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowAddAutomation(true)}
-                  className="text-xs font-semibold text-[#2F3B69] hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-semibold text-studio-accent-ink hover:underline inline-flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Add Automation</span>
                 </button>
               </div>
-              <div className="divide-y divide-[#E5E8F3]">
+              <div className="divide-y divide-studio-border">
                 {automations.map((a) => (
                   <div key={a.id} className="p-4 text-xs space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-[#1B2340]">{a.title}</span>
+                        <span className="font-bold text-studio-ink">{a.title}</span>
                         {a.isManual ? (
-                          <span className="px-2 py-0.5 rounded bg-[#ECEDF7] text-[#2F3B69] text-[10px] font-semibold">
+                          <span className="px-2 py-0.5 rounded bg-studio-accent-tint text-studio-accent-ink text-[10px] font-semibold">
                             Manual
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded bg-[#F8F9FC] border border-[#D9DDEC] text-[#434E72] text-[10px] font-semibold">
+                          <span className="px-2 py-0.5 rounded bg-studio-muted/60 border border-studio-border text-studio-ink-secondary text-[10px] font-semibold">
                             Report-Derived
                           </span>
                         )}
@@ -2775,10 +2775,10 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
                               a.status === 'Active'
-                                ? 'bg-[#ECFDF5] text-[#15803D]'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400'
                                 : a.status === 'Paused'
-                                ? 'bg-[#FFFBEB] text-[#B45309]'
-                                : 'bg-[#EEF0F7] text-[#434E72]'
+                                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400'
+                                : 'bg-studio-muted text-studio-ink-secondary'
                             }`}
                           >
                             {a.status}
@@ -2788,7 +2788,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
 
                       <div className="flex items-center gap-2">
                         {!a.isManual && (
-                          <span className="text-[11px] font-mono text-[#5E698E]">
+                          <span className="text-[11px] font-mono text-studio-ink-muted">
                             {a.supportingRecords} supporting record{a.supportingRecords === 1 ? '' : 's'}
                           </span>
                         )}
@@ -2797,7 +2797,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                             type="button"
                             disabled={deletingAutomationId === a.id}
                             onClick={() => void handleDeleteManualAutomation(a.id)}
-                            className="h-7 px-2 rounded border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                            className="h-7 px-2 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/60 text-red-700 dark:text-red-400 text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                           >
                             <Trash2 className="w-3 h-3" aria-hidden="true" />
                             <span>{deletingAutomationId === a.id ? 'Removing…' : 'Remove'}</span>
@@ -2805,15 +2805,15 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                         )}
                       </div>
                     </div>
-                    <div className="text-[#434E72]">
-                      <span className="font-semibold text-[#1B2340]">Current: </span>
+                    <div className="text-studio-ink-secondary">
+                      <span className="font-semibold text-studio-ink">Current: </span>
                       {a.currentBehaviour}
                     </div>
-                    <div className="text-[#434E72]">
-                      <span className="font-semibold text-[#1B2340]">Proposed: </span>
+                    <div className="text-studio-ink-secondary">
+                      <span className="font-semibold text-studio-ink">Proposed: </span>
                       {a.proposedBehaviour}
                     </div>
-                    <div className="text-[11px] text-[#5E698E]">
+                    <div className="text-[11px] text-studio-ink-muted">
                       Evidence / Notes: {a.evidenceNote}
                       {a.createdBy ? ` · Added by ${a.createdBy}` : ''}
                     </div>
@@ -2827,18 +2827,18 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
       {/* Add Manual Automation Modal */}
       {showAddAutomation && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B2340]/40"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60"
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-automation-title"
         >
-          <div className="bg-white border border-[#D9DDEC] rounded-md w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E8F3] pb-3">
+          <div className="bg-studio-surface border border-studio-border rounded-md w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-studio-border pb-3">
               <div>
-                <h2 id="add-automation-title" className="text-base font-bold text-[#1B2340]">
+                <h2 id="add-automation-title" className="text-base font-bold text-studio-ink">
                   Add New Automation
                 </h2>
-                <p className="text-xs text-[#5E698E]">
+                <p className="text-xs text-studio-ink-muted">
                   Manually register a workflow automation for {activeProperty.name}. Manual entries are preserved across daily briefing rebuilds.
                 </p>
               </div>
@@ -2846,7 +2846,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                 type="button"
                 onClick={() => setShowAddAutomation(false)}
                 aria-label="Close add automation modal"
-                className="w-8 h-8 inline-flex items-center justify-center rounded border border-[#D9DDEC] text-[#434E72] hover:bg-[#F8F9FC]"
+                className="w-8 h-8 inline-flex items-center justify-center rounded border border-studio-border text-studio-ink-secondary hover:bg-studio-surface-hover"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -2854,7 +2854,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
 
             <form onSubmit={handleCreateAutomation} className="space-y-3 text-xs">
               <div>
-                <label htmlFor="auto-title" className="block font-semibold text-[#1B2340] mb-1">
+                <label htmlFor="auto-title" className="block font-semibold text-studio-ink mb-1">
                   Automation Title *
                 </label>
                 <input
@@ -2863,20 +2863,20 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   value={autoTitle}
                   onChange={(e) => setAutoTitle(e.target.value)}
                   placeholder="e.g. Pre-arrival SMS gate code & balance reminder"
-                  className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                  className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="auto-module" className="block font-semibold text-[#1B2340] mb-1">
+                  <label htmlFor="auto-module" className="block font-semibold text-studio-ink mb-1">
                     Operational Area
                   </label>
                   <select
                     id="auto-module"
                     value={autoModule}
                     onChange={(e) => setAutoModule(e.target.value as HbaCapability)}
-                    className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                    className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                   >
                     <option value="today.view">Today&apos;s Operations</option>
                     <option value="guests.view">Guests &amp; Stays</option>
@@ -2888,7 +2888,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="auto-status" className="block font-semibold text-[#1B2340] mb-1">
+                  <label htmlFor="auto-status" className="block font-semibold text-studio-ink mb-1">
                     Status
                   </label>
                   <select
@@ -2897,7 +2897,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                     onChange={(e) =>
                       setAutoStatus(e.target.value as 'Proposed' | 'Active' | 'Paused')
                     }
-                    className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                    className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                   >
                     <option value="Proposed">Proposed</option>
                     <option value="Active">Active</option>
@@ -2907,7 +2907,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
               </div>
 
               <div>
-                <label htmlFor="auto-current" className="block font-semibold text-[#1B2340] mb-1">
+                <label htmlFor="auto-current" className="block font-semibold text-studio-ink mb-1">
                   Current Manual Behaviour *
                 </label>
                 <textarea
@@ -2917,12 +2917,12 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   value={autoCurrent}
                   onChange={(e) => setAutoCurrent(e.target.value)}
                   placeholder="Describe how staff currently handle this process..."
-                  className="w-full p-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                  className="w-full p-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                 />
               </div>
 
               <div>
-                <label htmlFor="auto-proposed" className="block font-semibold text-[#1B2340] mb-1">
+                <label htmlFor="auto-proposed" className="block font-semibold text-studio-ink mb-1">
                   Proposed Automated Behaviour *
                 </label>
                 <textarea
@@ -2932,12 +2932,12 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   value={autoProposed}
                   onChange={(e) => setAutoProposed(e.target.value)}
                   placeholder="Describe the trigger, action, and expected outcome..."
-                  className="w-full p-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                  className="w-full p-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                 />
               </div>
 
               <div>
-                <label htmlFor="auto-evidence" className="block font-semibold text-[#1B2340] mb-1">
+                <label htmlFor="auto-evidence" className="block font-semibold text-studio-ink mb-1">
                   Trigger / Evidence Notes (optional)
                 </label>
                 <input
@@ -2945,22 +2945,22 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   value={autoEvidence}
                   onChange={(e) => setAutoEvidence(e.target.value)}
                   placeholder="e.g. Trigger automatically after 07:00, 12:00 & 16:00 NewBook report runs"
-                  className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                  className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E8F3]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-studio-border">
                 <button
                   type="button"
                   onClick={() => setShowAddAutomation(false)}
-                  className="h-9 px-3.5 rounded border border-[#D9DDEC] bg-white text-[#434E72] hover:bg-[#F8F9FC] font-medium"
+                  className="h-9 px-3.5 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary hover:bg-studio-surface-hover font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingAutomation || !autoTitle.trim() || !autoCurrent.trim() || !autoProposed.trim()}
-                  className="h-9 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="h-9 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover text-white font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {savingAutomation ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

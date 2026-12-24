@@ -139,14 +139,14 @@ export const AppUpdateBanner: React.FC = () => {
     <div
       role="region"
       aria-label="Software update notification"
-      className="bg-[#2F3B69] text-[#FAFAFF] px-4 py-2.5 flex items-center justify-between gap-3 shrink-0 z-50 text-xs"
+      className="bg-studio-accent text-white px-4 py-2.5 flex items-center justify-between gap-3 shrink-0 z-50 text-xs"
     >
       <div className="flex items-center gap-2.5 min-w-0">
-        <ArrowUpCircle className="w-4 h-4 text-[#C2C8DF] shrink-0" aria-hidden="true" />
+        <ArrowUpCircle className="w-4 h-4 text-blue-100 shrink-0" aria-hidden="true" />
         <div className="truncate">
           <span className="font-bold">Update available ({serverVersion}):</span> A newer build of
-          HBA Admin Hub is ready. Your Knowledge documents, workspace settings, and conversations
-          are saved and preserved across updates.
+          HBA Hub is ready. Your Knowledge documents, workspace settings, and conversations are
+          saved and preserved across updates.
         </div>
       </div>
 
@@ -155,7 +155,7 @@ export const AppUpdateBanner: React.FC = () => {
           type="button"
           disabled={updating}
           onClick={() => void handleUpdateNow()}
-          className="h-7 px-3 rounded bg-white text-[#2F3B69] font-semibold hover:bg-[#EEF0F7] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+          className="h-7 px-3 rounded-md bg-white text-blue-700 font-semibold hover:bg-blue-50 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
         >
           <RefreshCw
             className={`w-3.5 h-3.5 ${updating ? 'animate-spin' : ''}`}
@@ -167,7 +167,7 @@ export const AppUpdateBanner: React.FC = () => {
           type="button"
           onClick={() => setUpdateAvailable(false)}
           aria-label="Dismiss update notification"
-          className="p-1 rounded text-[#C2C8DF] hover:text-white transition-colors shrink-0"
+          className="p-1 rounded text-blue-100 hover:text-white transition-colors shrink-0"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>

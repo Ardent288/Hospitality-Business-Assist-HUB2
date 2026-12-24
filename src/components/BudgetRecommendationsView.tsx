@@ -438,34 +438,34 @@ export const BudgetRecommendationsView: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#F4F5FA] overflow-y-auto">
+    <div className="flex-1 flex flex-col h-full bg-studio-canvas overflow-y-auto">
       {/* Top Banner / Header */}
-      <div className="bg-white border-b border-[#D9DDEC] px-4 sm:px-6 py-4 shrink-0">
+      <div className="bg-studio-surface border-b border-studio-border px-4 sm:px-6 py-4 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-4 max-w-7xl mx-auto">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded bg-[#ECEDF7] text-[#2F3B69] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded bg-studio-accent-tint text-studio-accent-ink flex items-center justify-center shrink-0">
                 <ReceiptText className="w-4 h-4" aria-hidden="true" />
               </div>
-              <h1 className="text-lg font-bold text-[#1B2340]">Budget Recommendations</h1>
+              <h1 className="text-lg font-bold text-studio-ink">Budget Recommendations</h1>
             </div>
-            <p className="text-xs text-[#5E698E]">
+            <p className="text-xs text-studio-ink-muted">
               Research, develop, and track budget recommendations for upcoming financial years and record management/Council decisions.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Financial Year Selector */}
-            <div className="flex items-center gap-1.5 bg-[#F8F9FC] border border-[#D9DDEC] rounded px-3 py-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#5E698E]" aria-hidden="true" />
-              <label htmlFor="fy-selector" className="text-xs font-semibold text-[#1B2340]">
+            <div className="flex items-center gap-1.5 bg-studio-muted/60 border border-studio-border rounded px-3 py-1.5">
+              <Calendar className="w-3.5 h-3.5 text-studio-ink-muted" aria-hidden="true" />
+              <label htmlFor="fy-selector" className="text-xs font-semibold text-studio-ink">
                 Financial Year:
               </label>
               <select
                 id="fy-selector"
                 value={selectedFinancialYear}
                 onChange={(e) => setSelectedFinancialYear(e.target.value)}
-                className="bg-transparent text-xs font-bold text-[#2F3B69] focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-bold text-studio-accent-ink focus:outline-none cursor-pointer"
               >
                 {FINANCIAL_YEARS.map((fy) => (
                   <option key={fy} value={fy}>
@@ -478,7 +478,7 @@ export const BudgetRecommendationsView: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-xs"
+              className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Add Recommendation</span>
@@ -494,10 +494,10 @@ export const BudgetRecommendationsView: React.FC = () => {
             role="status"
             className={`px-4 py-2.5 rounded-md border text-xs flex items-center justify-between gap-3 shadow-xs ${
               notice.tone === 'error'
-                ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
                 : notice.tone === 'info'
-                ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]'
-                : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
+                ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-400'
+                : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -516,63 +516,63 @@ export const BudgetRecommendationsView: React.FC = () => {
 
         {/* Financial Summary Cards for Selected FY */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white border border-[#D9DDEC] rounded-md p-4 shadow-xs space-y-1">
-            <div className="text-[11px] font-bold text-[#5E698E] uppercase tracking-wider">
+          <div className="bg-studio-surface border border-studio-border rounded-md p-4 shadow-xs space-y-1">
+            <div className="text-[11px] font-bold text-studio-ink-muted uppercase tracking-wider">
               Total Recommended (FY {selectedFinancialYear})
             </div>
-            <div className="text-xl font-bold text-[#1B2340] font-mono">
+            <div className="text-xl font-bold text-studio-ink font-mono">
               {budgetRecommendationsService.formatAud(summary.totalRecommended)}
             </div>
-            <div className="text-[11px] text-[#7B84A6]">
+            <div className="text-[11px] text-studio-ink-muted">
               {summary.countAll} item{summary.countAll === 1 ? '' : 's'} registered
             </div>
           </div>
 
-          <div className="bg-white border border-[#A7F3D0] rounded-md p-4 shadow-xs space-y-1 bg-gradient-to-br from-white to-[#F0FDF4]">
-            <div className="text-[11px] font-bold text-[#15803D] uppercase tracking-wider flex items-center gap-1">
+          <div className="bg-studio-surface border border-emerald-200 dark:border-emerald-800/70 rounded-md p-4 shadow-xs space-y-1 bg-gradient-to-br from-white to-emerald-50/40 dark:to-emerald-950/20">
+            <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
               <Check className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Total Accepted</span>
             </div>
-            <div className="text-xl font-bold text-[#15803D] font-mono">
+            <div className="text-xl font-bold text-emerald-700 dark:text-emerald-400 font-mono">
               {budgetRecommendationsService.formatAud(summary.totalAccepted)}
             </div>
-            <div className="text-[11px] text-[#4B5563]">
+            <div className="text-[11px] text-studio-ink-secondary">
               {summary.countAccepted} accepted recommendation{summary.countAccepted === 1 ? '' : 's'}
             </div>
           </div>
 
-          <div className="bg-white border border-[#FECACA] rounded-md p-4 shadow-xs space-y-1 bg-gradient-to-br from-white to-[#FEF2F2]">
-            <div className="text-[11px] font-bold text-[#B91C1C] uppercase tracking-wider flex items-center gap-1">
+          <div className="bg-studio-surface border border-red-200 dark:border-red-800/70 rounded-md p-4 shadow-xs space-y-1 bg-gradient-to-br from-white to-red-50/40 dark:to-red-950/20">
+            <div className="text-[11px] font-bold text-red-700 dark:text-red-400 uppercase tracking-wider flex items-center gap-1">
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Total Rejected</span>
             </div>
-            <div className="text-xl font-bold text-[#B91C1C] font-mono">
+            <div className="text-xl font-bold text-red-700 dark:text-red-400 font-mono">
               {budgetRecommendationsService.formatAud(summary.totalRejected)}
             </div>
-            <div className="text-[11px] text-[#4B5563]">
+            <div className="text-[11px] text-studio-ink-secondary">
               {summary.countRejected} rejected recommendation{summary.countRejected === 1 ? '' : 's'}
             </div>
           </div>
 
-          <div className="bg-white border border-[#FDE68A] rounded-md p-4 shadow-xs space-y-1 bg-gradient-to-br from-white to-[#FFFBEB]">
-            <div className="text-[11px] font-bold text-[#B45309] uppercase tracking-wider flex items-center gap-1">
+          <div className="bg-studio-surface border border-amber-200 dark:border-amber-800/70 rounded-md p-4 shadow-xs space-y-1 bg-gradient-to-br from-white to-amber-50/40 dark:to-amber-950/20">
+            <div className="text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1">
               <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Total Pending</span>
             </div>
-            <div className="text-xl font-bold text-[#B45309] font-mono">
+            <div className="text-xl font-bold text-amber-700 dark:text-amber-400 font-mono">
               {budgetRecommendationsService.formatAud(summary.totalPending)}
             </div>
-            <div className="text-[11px] text-[#4B5563]">
+            <div className="text-[11px] text-studio-ink-secondary">
               {summary.countPending} pending review
             </div>
           </div>
         </div>
 
         {/* Toolbar & Filter Bar */}
-        <div className="bg-white border border-[#D9DDEC] rounded-md p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div className="bg-studio-surface border border-studio-border rounded-md p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
           <div className="flex flex-wrap items-center gap-2">
             {/* Status Filter Tabs */}
-            <div className="inline-flex items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC]">
+            <div className="inline-flex items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border">
               {(['All', 'Pending', 'Accepted', 'Rejected'] as const).map((tab) => {
                 const isSelected = statusFilter === tab;
                 const count =
@@ -590,12 +590,12 @@ export const BudgetRecommendationsView: React.FC = () => {
                     onClick={() => setStatusFilter(tab)}
                     className={`h-7 px-3 rounded text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${
                       isSelected
-                        ? 'bg-white text-[#1B2340] shadow-xs'
-                        : 'text-[#434E72] hover:text-[#1B2340]'
+                        ? 'bg-studio-surface text-studio-ink shadow-xs'
+                        : 'text-studio-ink-secondary hover:text-studio-ink'
                     }`}
                   >
                     <span>{tab}</span>
-                    <span className="font-mono text-[10px] text-[#5E698E]">({count})</span>
+                    <span className="font-mono text-[10px] text-studio-ink-muted">({count})</span>
                   </button>
                 );
               })}
@@ -603,13 +603,13 @@ export const BudgetRecommendationsView: React.FC = () => {
 
             {/* Search Input */}
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#5E698E] absolute left-2.5 top-2.5" aria-hidden="true" />
+              <Search className="w-3.5 h-3.5 text-studio-ink-muted absolute left-2.5 top-2.5" aria-hidden="true" />
               <input
                 type="text"
                 placeholder="Search budget items..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 w-56 sm:w-64 pl-8 pr-3 text-xs bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340] placeholder:text-[#7B84A6] focus:outline-none focus:border-[#2F3B69]"
+                className="h-8 w-56 sm:w-64 pl-8 pr-3 text-xs bg-studio-muted/60 border border-studio-border rounded text-studio-ink placeholder:text-studio-ink-muted focus:outline-none focus:border-studio-accent"
               />
             </div>
           </div>
@@ -619,25 +619,25 @@ export const BudgetRecommendationsView: React.FC = () => {
             <button
               type="button"
               onClick={handleExportExcel}
-              className="h-8 px-3 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
               title="Export complete register for selected FY to Excel (CSV)"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
               <span>Export to Excel</span>
             </button>
             <button
               type="button"
               onClick={handleExportPdfRegister}
-              className="h-8 px-3 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
               title="Print / export professional PDF register"
             >
-              <FileText className="w-3.5 h-3.5 text-[#0284C7]" aria-hidden="true" />
+              <FileText className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
               <span>Export PDF Register</span>
             </button>
             <button
               type="button"
               onClick={handleGenerateCouncilReport}
-              className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-xs"
+              className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-xs"
               title="Generate professional management report for Council"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#FDE68A]" aria-hidden="true" />
@@ -647,53 +647,53 @@ export const BudgetRecommendationsView: React.FC = () => {
         </div>
 
         {/* Recommendations Table / List */}
-        <div className="bg-white border border-[#D9DDEC] rounded-md shadow-xs overflow-hidden">
-          <div className="px-4 py-3 bg-[#F8F9FC] border-b border-[#D9DDEC] flex items-center justify-between">
-            <h2 className="text-xs font-bold text-[#1B2340] uppercase tracking-wider">
+        <div className="bg-studio-surface border border-studio-border rounded-md shadow-xs overflow-hidden">
+          <div className="px-4 py-3 bg-studio-muted/60 border-b border-studio-border flex items-center justify-between">
+            <h2 className="text-xs font-bold text-studio-ink uppercase tracking-wider">
               Budget Recommendations Register — FY {selectedFinancialYear} ({filteredRecommendations.length} items shown)
             </h2>
           </div>
 
           {filteredRecommendations.length === 0 ? (
             <div className="p-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-[#ECEDF7] text-[#2F3B69] mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-studio-accent-tint text-studio-accent-ink mx-auto flex items-center justify-center">
                 <ReceiptText className="w-6 h-6" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#1B2340]">No recommendations found</h3>
-                <p className="text-xs text-[#5E698E] max-w-md mx-auto">
+                <h3 className="text-sm font-bold text-studio-ink">No recommendations found</h3>
+                <p className="text-xs text-studio-ink-muted max-w-md mx-auto">
                   No budget recommendations match your current filter for FY {selectedFinancialYear}. Click <strong>Add Recommendation</strong> to create a new item.
                 </p>
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-[#E5E8F3]">
+            <div className="divide-y divide-studio-border">
               {filteredRecommendations.map((item) => {
                 const isExpanded = Boolean(expandedIds[item.id]);
                 return (
-                  <div key={item.id} className="p-4 hover:bg-[#FAFAFC] transition-colors space-y-3">
+                  <div key={item.id} className="p-4 hover:bg-studio-surface-hover transition-colors space-y-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-bold text-[#1B2340]">{item.title}</h3>
+                          <h3 className="text-sm font-bold text-studio-ink">{item.title}</h3>
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${
                               item.status === 'Accepted'
-                                ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70'
                                 : item.status === 'Rejected'
-                                ? 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'
-                                : 'bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]'
+                                ? 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800/70'
+                                : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/70'
                             }`}
                           >
                             {item.status}
                           </span>
-                          <span className="font-mono text-xs font-bold text-[#2F3B69] bg-[#ECEDF7] px-2 py-0.5 rounded">
+                          <span className="font-mono text-xs font-bold text-studio-accent-ink bg-studio-accent-tint px-2 py-0.5 rounded">
                             {budgetRecommendationsService.formatAud(item.recommendedAmount)}
                           </span>
                         </div>
                         {item.supplierName && (
-                          <div className="text-xs text-[#5E698E] flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-[#7B84A6] shrink-0" aria-hidden="true" />
+                          <div className="text-xs text-studio-ink-muted flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-studio-ink-muted shrink-0" aria-hidden="true" />
                             <span>
                               <strong>Supplier:</strong> {item.supplierName}
                               {item.supplierDetails ? ` (${item.supplierDetails})` : ''}
@@ -704,12 +704,12 @@ export const BudgetRecommendationsView: React.FC = () => {
 
                       {/* Quick Status / Edit Actions */}
                       <div className="flex items-center gap-2 shrink-0">
-                        <div className="inline-flex items-center rounded border border-[#D9DDEC] bg-white p-0.5 text-xs">
+                        <div className="inline-flex items-center rounded border border-studio-border bg-studio-surface p-0.5 text-xs">
                           <button
                             type="button"
                             onClick={() => handleQuickStatusChange(item.id, 'Pending')}
                             className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
-                              item.status === 'Pending' ? 'bg-[#FEF3C7] text-[#B45309]' : 'text-[#5E698E] hover:text-[#1B2340]'
+                              item.status === 'Pending' ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400' : 'text-studio-ink-muted hover:text-studio-ink'
                             }`}
                           >
                             Pending
@@ -718,7 +718,7 @@ export const BudgetRecommendationsView: React.FC = () => {
                             type="button"
                             onClick={() => handleQuickStatusChange(item.id, 'Accepted')}
                             className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
-                              item.status === 'Accepted' ? 'bg-[#ECFDF5] text-[#15803D]' : 'text-[#5E698E] hover:text-[#1B2340]'
+                              item.status === 'Accepted' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400' : 'text-studio-ink-muted hover:text-studio-ink'
                             }`}
                           >
                             Accept
@@ -727,7 +727,7 @@ export const BudgetRecommendationsView: React.FC = () => {
                             type="button"
                             onClick={() => handleQuickStatusChange(item.id, 'Rejected')}
                             className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
-                              item.status === 'Rejected' ? 'bg-[#FEF2F2] text-[#B91C1C]' : 'text-[#5E698E] hover:text-[#1B2340]'
+                              item.status === 'Rejected' ? 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400' : 'text-studio-ink-muted hover:text-studio-ink'
                             }`}
                           >
                             Reject
@@ -737,14 +737,14 @@ export const BudgetRecommendationsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenEditModal(item)}
-                          className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340]"
+                          className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteConfirmId(item.id)}
-                          className="h-7 w-7 rounded border border-[#D9DDEC] bg-white hover:bg-[#FEF2F2] text-[#5E698E] hover:text-[#B91C1C] inline-flex items-center justify-center"
+                          className="h-7 w-7 rounded border border-studio-border bg-studio-surface hover:bg-red-50 dark:hover:bg-red-950/50 text-studio-ink-muted hover:text-red-700 dark:hover:text-red-400 inline-flex items-center justify-center"
                           title="Delete recommendation"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -753,20 +753,20 @@ export const BudgetRecommendationsView: React.FC = () => {
                     </div>
 
                     {/* Description excerpt / full view */}
-                    <div className="text-xs text-[#303B5E] leading-relaxed">
+                    <div className="text-xs text-studio-ink-secondary leading-relaxed">
                       {isExpanded ? (
                         <div className="space-y-2">
                           <p className="whitespace-pre-wrap">{item.description}</p>
                           {item.status !== 'Pending' && (
-                            <div className="p-3 bg-[#F8F9FC] border border-[#D9DDEC] rounded text-xs space-y-1">
-                              <div className="font-bold text-[#1B2340] flex items-center gap-1.5">
-                                <UserCheck className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                            <div className="p-3 bg-studio-muted/60 border border-studio-border rounded text-xs space-y-1">
+                              <div className="font-bold text-studio-ink flex items-center gap-1.5">
+                                <UserCheck className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                                 <span>
                                   Decision recorded by {item.decisionBy || 'Management'} on{' '}
                                   {budgetRecommendationsService.formatAustralianDate(item.decisionDate)}
                                 </span>
                               </div>
-                              <p className="text-[#434E72] whitespace-pre-wrap">
+                              <p className="text-studio-ink-secondary whitespace-pre-wrap">
                                 <strong>Reason / Comments:</strong> {item.decisionReason || '—'}
                               </p>
                             </div>
@@ -777,13 +777,13 @@ export const BudgetRecommendationsView: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-[#5E698E] pt-1">
+                    <div className="flex items-center justify-between text-[11px] text-studio-ink-muted pt-1">
                       <button
                         type="button"
                         onClick={() =>
                           setExpandedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
                         }
-                        className="font-semibold text-[#2F3B69] hover:underline inline-flex items-center gap-1"
+                        className="font-semibold text-studio-accent-ink hover:underline inline-flex items-center gap-1"
                       >
                         {isExpanded ? (
                           <>
@@ -811,16 +811,16 @@ export const BudgetRecommendationsView: React.FC = () => {
 
       {/* Add / Edit Recommendation Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B2340]/40 backdrop-blur-xs">
-          <div className="bg-white border border-[#D9DDEC] rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="px-5 py-3.5 bg-[#F8F9FC] border-b border-[#D9DDEC] flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#1B2340]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-studio-surface border border-studio-border rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-3.5 bg-studio-muted/60 border-b border-studio-border flex items-center justify-between">
+              <h2 className="text-sm font-bold text-studio-ink">
                 {editingId ? 'Edit Budget Recommendation' : 'Add New Budget Recommendation'}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-7 h-7 rounded border border-[#D9DDEC] bg-white text-[#5E698E] hover:text-[#1B2340] inline-flex items-center justify-center"
+                className="w-7 h-7 rounded border border-studio-border bg-studio-surface text-studio-ink-muted hover:text-studio-ink inline-flex items-center justify-center"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -829,13 +829,13 @@ export const BudgetRecommendationsView: React.FC = () => {
             <form onSubmit={handleSaveRecommendation} className="p-5 overflow-y-auto space-y-4 flex-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-[#1B2340]">
-                    Financial Year <span className="text-[#B91C1C]">*</span>
+                  <label className="block text-xs font-bold text-studio-ink">
+                    Financial Year <span className="text-red-700 dark:text-red-400">*</span>
                   </label>
                   <select
                     value={fyDraft}
                     onChange={(e) => setFyDraft(e.target.value)}
-                    className="w-full h-9 px-3 text-xs font-semibold text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded"
+                    className="w-full h-9 px-3 text-xs font-semibold text-studio-ink bg-studio-muted/60 border border-studio-border rounded"
                   >
                     {FINANCIAL_YEARS.map((fy) => (
                       <option key={fy} value={fy}>
@@ -846,8 +846,8 @@ export const BudgetRecommendationsView: React.FC = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-[#1B2340]">
-                    Recommended Amount ($AUD) <span className="text-[#B91C1C]">*</span>
+                  <label className="block text-xs font-bold text-studio-ink">
+                    Recommended Amount ($AUD) <span className="text-red-700 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="number"
@@ -857,14 +857,14 @@ export const BudgetRecommendationsView: React.FC = () => {
                     value={amountDraft}
                     onChange={(e) => setAmountDraft(e.target.value)}
                     placeholder="e.g. 25000"
-                    className="w-full h-9 px-3 text-xs font-mono font-bold text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded focus:outline-none focus:border-[#2F3B69]"
+                    className="w-full h-9 px-3 text-xs font-mono font-bold text-studio-ink bg-studio-muted/60 border border-studio-border rounded focus:outline-none focus:border-studio-accent"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#1B2340]">
-                  Item Title <span className="text-[#B91C1C]">*</span>
+                <label className="block text-xs font-bold text-studio-ink">
+                  Item Title <span className="text-red-700 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -873,12 +873,12 @@ export const BudgetRecommendationsView: React.FC = () => {
                   value={titleDraft}
                   onChange={(e) => setTitleDraft(e.target.value)}
                   placeholder="e.g. Solar Array & Inverter Expansion"
-                  className="w-full h-9 px-3 text-xs font-semibold text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded focus:outline-none focus:border-[#2F3B69]"
+                  className="w-full h-9 px-3 text-xs font-semibold text-studio-ink bg-studio-muted/60 border border-studio-border rounded focus:outline-none focus:border-studio-accent"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#1B2340]">
+                <label className="block text-xs font-bold text-studio-ink">
                   Description / Research Notes
                 </label>
                 <textarea
@@ -886,13 +886,13 @@ export const BudgetRecommendationsView: React.FC = () => {
                   value={descDraft}
                   onChange={(e) => setDescDraft(e.target.value)}
                   placeholder="Enter proposal details, reasons for recommendation, quotes, pricing, alternatives considered, and supporting research..."
-                  className="w-full p-3 text-xs text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded focus:outline-none focus:border-[#2F3B69] leading-relaxed resize-y"
+                  className="w-full p-3 text-xs text-studio-ink bg-studio-muted/60 border border-studio-border rounded focus:outline-none focus:border-studio-accent leading-relaxed resize-y"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-[#1B2340]">
+                  <label className="block text-xs font-bold text-studio-ink">
                     Supplier Name (Optional)
                   </label>
                   <input
@@ -901,12 +901,12 @@ export const BudgetRecommendationsView: React.FC = () => {
                     value={supplierNameDraft}
                     onChange={(e) => setSupplierNameDraft(e.target.value)}
                     placeholder="e.g. CleanEnergy Tasmania Pty Ltd"
-                    className="w-full h-9 px-3 text-xs text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded focus:outline-none focus:border-[#2F3B69]"
+                    className="w-full h-9 px-3 text-xs text-studio-ink bg-studio-muted/60 border border-studio-border rounded focus:outline-none focus:border-studio-accent"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-[#1B2340]">
+                  <label className="block text-xs font-bold text-studio-ink">
                     Supplier Contact / Details (Optional)
                   </label>
                   <input
@@ -915,15 +915,15 @@ export const BudgetRecommendationsView: React.FC = () => {
                     value={supplierDetailsDraft}
                     onChange={(e) => setSupplierDetailsDraft(e.target.value)}
                     placeholder="e.g. Phone / Email / Contact person"
-                    className="w-full h-9 px-3 text-xs text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded focus:outline-none focus:border-[#2F3B69]"
+                    className="w-full h-9 px-3 text-xs text-studio-ink bg-studio-muted/60 border border-studio-border rounded focus:outline-none focus:border-studio-accent"
                   />
                 </div>
               </div>
 
               {/* Status & Decision Details */}
-              <div className="border-t border-[#D9DDEC] pt-4 space-y-4">
+              <div className="border-t border-studio-border pt-4 space-y-4">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-[#1B2340]">Decision Status</label>
+                  <label className="block text-xs font-bold text-studio-ink">Decision Status</label>
                   <div className="grid grid-cols-3 gap-2">
                     {(['Pending', 'Accepted', 'Rejected'] as const).map((s) => (
                       <button
@@ -933,11 +933,11 @@ export const BudgetRecommendationsView: React.FC = () => {
                         className={`h-9 px-3 rounded text-xs font-semibold border transition-colors ${
                           statusDraft === s
                             ? s === 'Accepted'
-                              ? 'bg-[#15803D] border-[#15803D] text-white'
+                              ? 'bg-[#15803D] border-emerald-600 dark:border-emerald-500 text-white'
                               : s === 'Rejected'
-                              ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
-                              : 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                            : 'bg-white border-[#D9DDEC] text-[#434E72] hover:bg-[#F8F9FC]'
+                              ? 'bg-[#B91C1C] border-red-600 dark:border-red-500 text-white'
+                              : 'bg-studio-accent border-studio-accent text-white'
+                            : 'bg-studio-surface border-studio-border text-studio-ink-secondary hover:bg-studio-surface-hover'
                         }`}
                       >
                         {s}
@@ -947,13 +947,13 @@ export const BudgetRecommendationsView: React.FC = () => {
                 </div>
 
                 {statusDraft !== 'Pending' && (
-                  <div className="space-y-3 p-3.5 bg-[#F8F9FC] border border-[#D9DDEC] rounded-md">
-                    <div className="text-xs font-bold text-[#1B2340]">
+                  <div className="space-y-3 p-3.5 bg-studio-muted/60 border border-studio-border rounded-md">
+                    <div className="text-xs font-bold text-studio-ink">
                       Decision Details ({statusDraft})
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-[#5E698E]">
+                        <label className="block text-[11px] font-semibold text-studio-ink-muted">
                           Decision By (Name / Committee)
                         </label>
                         <input
@@ -961,23 +961,23 @@ export const BudgetRecommendationsView: React.FC = () => {
                           value={decisionByDraft}
                           onChange={(e) => setDecisionByDraft(e.target.value)}
                           placeholder="e.g. Management Committee"
-                          className="w-full h-8 px-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                          className="w-full h-8 px-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-[#5E698E]">
+                        <label className="block text-[11px] font-semibold text-studio-ink-muted">
                           Decision Date
                         </label>
                         <input
                           type="date"
                           value={decisionDateDraft}
                           onChange={(e) => setDecisionDateDraft(e.target.value)}
-                          className="w-full h-8 px-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                          className="w-full h-8 px-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink"
                         />
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-[11px] font-semibold text-[#5E698E]">
+                      <label className="block text-[11px] font-semibold text-studio-ink-muted">
                         Decision Reason / Comments
                       </label>
                       <textarea
@@ -985,24 +985,24 @@ export const BudgetRecommendationsView: React.FC = () => {
                         value={decisionReasonDraft}
                         onChange={(e) => setDecisionReasonDraft(e.target.value)}
                         placeholder="Enter reasons for acceptance or rejection..."
-                        className="w-full p-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340] leading-snug"
+                        className="w-full p-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink leading-snug"
                       />
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="pt-4 border-t border-[#D9DDEC] flex items-center justify-end gap-2">
+              <div className="pt-4 border-t border-studio-border flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="h-9 px-4 rounded border border-[#D9DDEC] bg-white text-[#434E72] text-xs font-semibold hover:bg-[#F8F9FC]"
+                  className="h-9 px-4 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary text-xs font-semibold hover:bg-studio-surface-hover"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-9 px-5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold shadow-xs"
+                  className="h-9 px-5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold shadow-xs"
                 >
                   {editingId ? 'Save Changes' : 'Save Recommendation'}
                 </button>
@@ -1014,14 +1014,14 @@ export const BudgetRecommendationsView: React.FC = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B2340]/40 backdrop-blur-xs">
-          <div className="bg-white border border-[#D9DDEC] rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="w-12 h-12 rounded-full bg-[#FEF2F2] text-[#B91C1C] mx-auto flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-studio-surface border border-studio-border rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 mx-auto flex items-center justify-center">
               <Trash2 className="w-6 h-6" aria-hidden="true" />
             </div>
             <div className="text-center space-y-1">
-              <h2 className="text-base font-bold text-[#1B2340]">Confirm Permanent Deletion</h2>
-              <p className="text-xs text-[#5E698E] leading-relaxed">
+              <h2 className="text-base font-bold text-studio-ink">Confirm Permanent Deletion</h2>
+              <p className="text-xs text-studio-ink-muted leading-relaxed">
                 Are you sure you want to delete this budget recommendation? This action cannot be undone.
               </p>
             </div>
@@ -1029,7 +1029,7 @@ export const BudgetRecommendationsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmId(null)}
-                className="h-9 px-4 rounded border border-[#D9DDEC] bg-white text-[#434E72] text-xs font-semibold hover:bg-[#F8F9FC]"
+                className="h-9 px-4 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary text-xs font-semibold hover:bg-studio-surface-hover"
               >
                 Cancel
               </button>

@@ -49,14 +49,14 @@ function triggerDownload(fileName: string, content: string, mimeType: string): v
 function verificationBadgeClasses(status: GcpVerificationStatus): string {
   switch (status) {
     case 'Verified':
-      return 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]';
+      return 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400';
     case 'Measured':
-      return 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]';
+      return 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-400';
     case 'Retired':
-      return 'bg-[#F1F5F9] border-[#CBD5E1] text-[#475569]';
+      return 'bg-studio-muted border-studio-border-strong text-studio-ink-secondary';
     case 'Proposed':
     default:
-      return 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]';
+      return 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-700 dark:text-amber-400';
   }
 }
 
@@ -384,28 +384,28 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F4F5FA] overflow-y-auto">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-studio-canvas overflow-y-auto">
       {/* Subtab Section Action Bar */}
-      <div className="bg-white border-b border-[#D9DDEC] px-3 sm:px-5 py-3 shrink-0">
+      <div className="bg-studio-surface border-b border-studio-border px-3 sm:px-5 py-3 shrink-0">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
             <div className="flex items-center gap-2">
               {isGcpMode ? (
-                <div className="w-7 h-7 rounded bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400 flex items-center justify-center shrink-0">
                   <Target className="w-4 h-4" aria-hidden="true" />
                 </div>
               ) : (
-                <div className="w-7 h-7 rounded bg-[#ECEDF7] border border-[#D9DDEC] text-[#2F3B69] flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded bg-studio-accent-tint border border-studio-border text-studio-accent-ink flex items-center justify-center shrink-0">
                   <Compass className="w-4 h-4" aria-hidden="true" />
                 </div>
               )}
-              <h2 className="text-sm sm:text-base font-bold text-[#1B2340] tracking-tight">
+              <h2 className="text-sm sm:text-base font-bold text-studio-ink tracking-tight">
                 {isGcpMode
                   ? 'Ground Control Points (Survey Control Register)'
                   : 'Georeferenced Points of Interest'}
               </h2>
             </div>
-            <p className="text-xs text-[#5E698E]">
+            <p className="text-xs text-studio-ink-muted">
               {isGcpMode
                 ? 'Specialised survey control workspace filtered to Ground Control Points from the shared POI register. Independent of drone flight waypoints.'
                 : 'Record and map 360° photo locations, Street View points, drone/site photos, infrastructure, inspections, and Ground Control Points — independent of flight missions.'}
@@ -424,10 +424,10 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
             <button
               type="button"
               onClick={() => importFileInputRef.current?.click()}
-              className="h-8 px-3 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5"
+              className="h-8 px-3 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5"
               title="Import CSV, GeoJSON, or JSON backup"
             >
-              <Upload className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+              <Upload className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
               <span>Import CSV / GeoJSON</span>
             </button>
 
@@ -436,43 +436,43 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setShowExportMenu((v) => !v)}
-                className="h-8 px-3 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5"
+                className="h-8 px-3 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5"
               >
-                <Download className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 <span>Export ({exportTargetPoints.length})</span>
               </button>
               {showExportMenu && (
-                <div className="absolute right-0 mt-1 w-48 bg-white border border-[#D9DDEC] rounded-md shadow-lg z-30 py-1 text-xs">
+                <div className="absolute right-0 mt-1 w-48 bg-studio-surface border border-studio-border rounded-md shadow-lg z-30 py-1 text-xs">
                   <button
                     type="button"
                     onClick={() => handleExport('csv')}
-                    className="w-full px-3 py-2 text-left hover:bg-[#F8F9FC] text-[#1B2340] font-medium flex items-center gap-2"
+                    className="w-full px-3 py-2 text-left hover:bg-studio-surface-hover text-studio-ink font-medium flex items-center gap-2"
                   >
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                     <span>Export CSV Spreadsheet</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('geojson')}
-                    className="w-full px-3 py-2 text-left hover:bg-[#F8F9FC] text-[#1B2340] font-medium flex items-center gap-2"
+                    className="w-full px-3 py-2 text-left hover:bg-studio-surface-hover text-studio-ink font-medium flex items-center gap-2"
                   >
-                    <Globe className="w-3.5 h-3.5 text-[#0284C7]" aria-hidden="true" />
+                    <Globe className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                     <span>Export GeoJSON (GIS)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('kml')}
-                    className="w-full px-3 py-2 text-left hover:bg-[#F8F9FC] text-[#1B2340] font-medium flex items-center gap-2"
+                    className="w-full px-3 py-2 text-left hover:bg-studio-surface-hover text-studio-ink font-medium flex items-center gap-2"
                   >
-                    <MapPin className="w-3.5 h-3.5 text-[#7C3AED]" aria-hidden="true" />
+                    <MapPin className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" aria-hidden="true" />
                     <span>Export KML (Google Earth)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExport('json')}
-                    className="w-full px-3 py-2 text-left hover:bg-[#F8F9FC] text-[#1B2340] font-medium flex items-center gap-2 border-t border-[#EEF0F7]"
+                    className="w-full px-3 py-2 text-left hover:bg-studio-surface-hover text-studio-ink font-medium flex items-center gap-2 border-t border-studio-border"
                   >
-                    <FileJson className="w-3.5 h-3.5 text-[#D97706]" aria-hidden="true" />
+                    <FileJson className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                     <span>Export Full JSON Backup</span>
                   </button>
                 </div>
@@ -482,7 +482,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
             <button
               type="button"
               onClick={handleStartPickOnMapNew}
-              className="h-8 px-3 rounded border border-[#EA580C] bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#C2410C] text-xs font-semibold inline-flex items-center gap-1.5"
+              className="h-8 px-3 rounded border border-[#EA580C] bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-950/60 text-orange-700 dark:text-orange-400 text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <MapPinPlus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Pick on Map</span>
@@ -494,7 +494,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
               className={`h-8 px-3.5 rounded text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs ${
                 isGcpMode
                   ? 'bg-[#B91C1C] hover:bg-[#991B1B]'
-                  : 'bg-[#2F3B69] hover:bg-[#232D54]'
+                  : 'bg-studio-accent hover:bg-studio-accent-hover'
               }`}
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -511,10 +511,10 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
             role="status"
             className={`px-4 py-2.5 rounded-md border text-xs flex items-center justify-between gap-3 ${
               notice.tone === 'error'
-                ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
                 : notice.tone === 'info'
-                ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]'
-                : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
+                ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-400'
+                : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -543,8 +543,8 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
               onClick={() => setStatusFilter('All')}
               className={`p-3 rounded-md border text-left transition-colors ${
                 statusFilter === 'All'
-                  ? 'bg-[#1B2340] border-[#1B2340] text-white'
-                  : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#F8F9FC]'
+                  ? 'bg-slate-900 dark:bg-slate-800 border-studio-border-strong text-white'
+                  : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-surface-hover'
               }`}
             >
               <div className="text-[10px] font-bold uppercase tracking-wider opacity-75">
@@ -557,8 +557,8 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
               onClick={() => setStatusFilter('Verified')}
               className={`p-3 rounded-md border text-left transition-colors ${
                 statusFilter === 'Verified'
-                  ? 'bg-[#15803D] border-[#15803D] text-white'
-                  : 'bg-white border-[#D9DDEC] text-[#15803D] hover:bg-[#F0FDF4]'
+                  ? 'bg-[#15803D] border-emerald-600 dark:border-emerald-500 text-white'
+                  : 'bg-studio-surface border-studio-border text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
               }`}
             >
               <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">Verified</div>
@@ -572,7 +572,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
               className={`p-3 rounded-md border text-left transition-colors ${
                 statusFilter === 'Measured'
                   ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
-                  : 'bg-white border-[#D9DDEC] text-[#1D4ED8] hover:bg-[#EFF6FF]'
+                  : 'bg-studio-surface border-studio-border text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50'
               }`}
             >
               <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">Measured</div>
@@ -586,7 +586,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
               className={`p-3 rounded-md border text-left transition-colors ${
                 statusFilter === 'Proposed'
                   ? 'bg-[#B45309] border-[#B45309] text-white'
-                  : 'bg-white border-[#D9DDEC] text-[#B45309] hover:bg-[#FFFBEB]'
+                  : 'bg-studio-surface border-studio-border text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50'
               }`}
             >
               <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">Proposed</div>
@@ -600,7 +600,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
               className={`p-3 rounded-md border text-left transition-colors col-span-2 sm:col-span-1 ${
                 statusFilter === 'Retired'
                   ? 'bg-[#475569] border-[#475569] text-white'
-                  : 'bg-white border-[#D9DDEC] text-[#475569] hover:bg-[#F8FAFC]'
+                  : 'bg-studio-surface border-studio-border text-studio-ink-secondary hover:bg-studio-surface-hover'
               }`}
             >
               <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">Retired</div>
@@ -633,12 +633,12 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
           </div>
 
           {/* Searchable Synchronised Register Column */}
-          <div className="xl:col-span-5 bg-white border border-[#D9DDEC] rounded-md shadow-xs flex flex-col overflow-hidden">
+          <div className="xl:col-span-5 bg-studio-surface border border-studio-border rounded-md shadow-xs flex flex-col overflow-hidden">
             {/* Search & Filter Controls */}
-            <div className="p-3 bg-[#F8F9FC] border-b border-[#D9DDEC] space-y-2">
+            <div className="p-3 bg-studio-muted/60 border-b border-studio-border space-y-2">
               <div className="relative">
                 <Search
-                  className="w-3.5 h-3.5 text-[#5E698E] absolute left-2.5 top-2.5"
+                  className="w-3.5 h-3.5 text-studio-ink-muted absolute left-2.5 top-2.5"
                   aria-hidden="true"
                 />
                 <input
@@ -650,7 +650,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                       ? 'Search by GCP ID, name, CRS, EPSG, or operator…'
                       : 'Search POIs by name, ref, category, project, or notes…'
                   }
-                  className="w-full h-8 pl-8 pr-3 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340] placeholder:text-[#7B84A6] focus:outline-none focus:border-[#2F3B69]"
+                  className="w-full h-8 pl-8 pr-3 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink placeholder:text-studio-ink-muted focus:outline-none focus:border-studio-accent"
                 />
               </div>
 
@@ -661,7 +661,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                       aria-label="Filter POI Category"
                       value={selectedCategoryFilter}
                       onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-                      className="h-7 px-2 rounded bg-white border border-[#D9DDEC] text-xs font-medium text-[#1B2340]"
+                      className="h-7 px-2 rounded bg-studio-surface border border-studio-border text-xs font-medium text-studio-ink"
                     >
                       <option value="All">All Categories ({scopedPoints.length})</option>
                       {availableCategories.map((cat) => (
@@ -677,7 +677,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                       aria-label="Filter Verification Status"
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value)}
-                      className="h-7 px-2 rounded bg-white border border-[#D9DDEC] text-xs font-medium text-[#1B2340]"
+                      className="h-7 px-2 rounded bg-studio-surface border border-studio-border text-xs font-medium text-studio-ink"
                     >
                       <option value="All">All Verification Statuses</option>
                       <option value="Proposed">Proposed</option>
@@ -688,8 +688,8 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                   )}
                 </div>
 
-                <span className="text-[11px] text-[#5E698E] font-medium">
-                  Showing <strong className="text-[#1B2340]">{filteredPoints.length}</strong> of{' '}
+                <span className="text-[11px] text-studio-ink-muted font-medium">
+                  Showing <strong className="text-studio-ink">{filteredPoints.length}</strong> of{' '}
                   {scopedPoints.length}
                 </span>
               </div>
@@ -698,18 +698,18 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
             {/* Records List */}
             {filteredPoints.length === 0 ? (
               <div className="p-8 text-center space-y-3">
-                <div className="w-11 h-11 rounded-full bg-[#ECEDF7] text-[#2F3B69] mx-auto flex items-center justify-center">
+                <div className="w-11 h-11 rounded-full bg-studio-accent-tint text-studio-accent-ink mx-auto flex items-center justify-center">
                   {isGcpMode ? (
-                    <Target className="w-5 h-5 text-[#B91C1C]" aria-hidden="true" />
+                    <Target className="w-5 h-5 text-red-700 dark:text-red-400" aria-hidden="true" />
                   ) : (
                     <MapPin className="w-5 h-5" aria-hidden="true" />
                   )}
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-sm font-bold text-[#1B2340]">
+                  <h3 className="text-sm font-bold text-studio-ink">
                     {isGcpMode ? 'No Ground Control Points found' : 'No Points of Interest found'}
                   </h3>
-                  <p className="text-xs text-[#5E698E] max-w-xs mx-auto">
+                  <p className="text-xs text-studio-ink-muted max-w-xs mx-auto">
                     {scopedPoints.length === 0
                       ? isGcpMode
                         ? 'Click "Add Ground Control Point" or "Pick on Map" to record your first survey control point.'
@@ -719,7 +719,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="divide-y divide-[#E5E8F3] max-h-[540px] overflow-y-auto">
+              <div className="divide-y divide-studio-border max-h-[540px] overflow-y-auto">
                 {filteredPoints.map((item) => {
                   const style = getPoiCategoryStyle(item.category);
                   const isSelected = item.id === selectedPointId;
@@ -732,8 +732,8 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                       onClick={() => handleSelectAndCenter(item)}
                       className={`p-3.5 cursor-pointer transition-colors space-y-2 ${
                         isSelected
-                          ? 'bg-[#EFF6FF] border-l-4 border-l-[#2F3B69]'
-                          : 'hover:bg-[#FAFAFC]'
+                          ? 'bg-blue-50 dark:bg-blue-950/40 border-l-4 border-l-[#2F3B69]'
+                          : 'hover:bg-studio-surface-hover'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -743,7 +743,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                               className="w-2.5 h-2.5 rounded-full shrink-0"
                               style={{ backgroundColor: style.color }}
                             />
-                            <h3 className="text-xs font-bold text-[#1B2340] leading-snug">
+                            <h3 className="text-xs font-bold text-studio-ink leading-snug">
                               {item.name}
                             </h3>
                           </div>
@@ -761,7 +761,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                             </span>
 
                             {(sc?.gcpId || item.referenceNumber) && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#F8F9FC] border border-[#D9DDEC] font-mono text-[10px] font-semibold text-[#1B2340]">
+                              <span className="px-1.5 py-0.5 rounded bg-studio-muted/60 border border-studio-border font-mono text-[10px] font-semibold text-studio-ink">
                                 {sc?.gcpId || item.referenceNumber}
                               </span>
                             )}
@@ -785,7 +785,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => handleSelectAndCenter(item)}
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#2F3B69] inline-flex items-center gap-1"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-accent-ink inline-flex items-center gap-1"
                             title="Centre map on point"
                           >
                             <Navigation className="w-3 h-3" aria-hidden="true" />
@@ -794,7 +794,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(item)}
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                             title="Edit record"
                           >
                             <Pencil className="w-3 h-3" aria-hidden="true" />
@@ -803,7 +803,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => setDeleteConfirmPoint(item)}
-                            className="h-7 w-7 rounded border border-[#D9DDEC] bg-white hover:bg-[#FEF2F2] text-[#5E698E] hover:text-[#B91C1C] inline-flex items-center justify-center"
+                            className="h-7 w-7 rounded border border-studio-border bg-studio-surface hover:bg-red-50 dark:hover:bg-red-950/50 text-studio-ink-muted hover:text-red-700 dark:hover:text-red-400 inline-flex items-center justify-center"
                             title="Delete record"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -812,20 +812,20 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                       </div>
 
                       {/* Coordinates & Metadata */}
-                      <div className="text-[11px] font-mono tabular-nums text-[#434E72] flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                      <div className="text-[11px] font-mono tabular-nums text-studio-ink-secondary flex flex-wrap items-center gap-x-3 gap-y-0.5">
                         <span>
                           {item.rawLatitude ?? item.lat.toFixed(6)},{' '}
                           {item.rawLongitude ?? item.lng.toFixed(6)}
                         </span>
-                        <span className="text-[#5E698E]">{formatLatLngDms(item.lat, item.lng)}</span>
+                        <span className="text-studio-ink-muted">{formatLatLngDms(item.lat, item.lng)}</span>
                         {(item.rawElevation || item.elevation !== undefined) && (
                           <span>Elev {item.rawElevation ?? item.elevation}m</span>
                         )}
                       </div>
 
-                      <div className="text-[11px] text-[#5E698E] flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                      <div className="text-[11px] text-studio-ink-muted flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                         <span>
-                          Source: <strong className="text-[#1B2340]">{item.coordinateSource}</strong>
+                          Source: <strong className="text-studio-ink">{item.coordinateSource}</strong>
                           {item.coordinateAccuracy !== undefined
                             ? ` (±${item.coordinateAccuracy}m)`
                             : ''}
@@ -836,35 +836,35 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                       </div>
 
                       {item.description && (
-                        <p className="text-xs text-[#303B5E] leading-relaxed">{item.description}</p>
+                        <p className="text-xs text-studio-ink-secondary leading-relaxed">{item.description}</p>
                       )}
 
                       {/* GCP Survey Control Summary Block */}
                       {isGcp && sc && (
-                        <div className="p-2.5 rounded bg-[#FEF2F2]/60 border border-[#FECACA] text-[11px] space-y-1">
-                          <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-[#1B2340]">
+                        <div className="p-2.5 rounded bg-red-50/70 dark:bg-red-950/35 border border-red-200 dark:border-red-800/70 text-[11px] space-y-1">
+                          <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-studio-ink">
                             <div>
-                              <span className="text-[#5E698E]">Easting:</span>{' '}
+                              <span className="text-studio-ink-muted">Easting:</span>{' '}
                               <strong>{sc.easting || '—'}</strong>
                             </div>
                             <div>
-                              <span className="text-[#5E698E]">Northing:</span>{' '}
+                              <span className="text-studio-ink-muted">Northing:</span>{' '}
                               <strong>{sc.northing || '—'}</strong>
                             </div>
                             <div>
-                              <span className="text-[#5E698E]">CRS:</span>{' '}
+                              <span className="text-studio-ink-muted">CRS:</span>{' '}
                               <span>
                                 {sc.horizontalCrs || 'Unspecified'}{' '}
                                 {sc.epsgCode ? `(${sc.epsgCode})` : ''}
                               </span>
                             </div>
                             <div>
-                              <span className="text-[#5E698E]">Vert Datum:</span>{' '}
+                              <span className="text-studio-ink-muted">Vert Datum:</span>{' '}
                               <span>{sc.verticalDatum || 'Unspecified'}</span>
                             </div>
                           </div>
                           {(sc.surveyMethod || sc.equipment || sc.horizontalAccuracy || sc.verticalAccuracy) && (
-                            <div className="text-[#434E72] flex flex-wrap gap-x-3 gap-y-0.5 pt-0.5 border-t border-[#FECACA]/70">
+                            <div className="text-studio-ink-secondary flex flex-wrap gap-x-3 gap-y-0.5 pt-0.5 border-t border-red-200/80 dark:border-red-800/60">
                               {sc.surveyMethod && <span>Method: {sc.surveyMethod}</span>}
                               {sc.equipment && <span>Equip: {sc.equipment}</span>}
                               {(sc.horizontalAccuracy || sc.verticalAccuracy) && (
@@ -876,14 +876,14 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                             </div>
                           )}
                           {(sc.surveyOperator || sc.surveyDate || sc.verificationDate) && (
-                            <div className="text-[#5E698E] flex flex-wrap gap-x-3 gap-y-0.5">
+                            <div className="text-studio-ink-muted flex flex-wrap gap-x-3 gap-y-0.5">
                               {sc.surveyOperator && <span>Surveyor: {sc.surveyOperator}</span>}
                               {sc.surveyDate && <span>Surveyed: {sc.surveyDate}</span>}
                               {sc.verificationDate && <span>Verified: {sc.verificationDate}</span>}
                             </div>
                           )}
                           {sc.verificationNotes && (
-                            <div className="text-[#303B5E] italic">{sc.verificationNotes}</div>
+                            <div className="text-studio-ink-secondary italic">{sc.verificationNotes}</div>
                           )}
                         </div>
                       )}
@@ -899,11 +899,11 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                           onClick={(e) => e.stopPropagation()}
                         >
                           {(item.photoUrl || sc?.controlPhotoUrl) && (
-                            <div className="inline-flex items-center gap-1.5 text-[11px] text-[#434E72]">
+                            <div className="inline-flex items-center gap-1.5 text-[11px] text-studio-ink-secondary">
                               <img
                                 src={item.photoUrl || sc?.controlPhotoUrl}
                                 alt={item.name}
-                                className="w-10 h-8 object-cover rounded border border-[#D9DDEC]"
+                                className="w-10 h-8 object-cover rounded border border-studio-border"
                               />
                               <span className="inline-flex items-center gap-1">
                                 <Camera className="w-3 h-3" aria-hidden="true" />
@@ -917,7 +917,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                               href={item.pano360Url || item.webUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="h-6 px-2 rounded bg-[#F5F3FF] border border-[#C4B5FD] text-[#6D28D9] hover:bg-[#EDE9FE] text-[11px] font-semibold inline-flex items-center gap-1"
+                              className="h-6 px-2 rounded bg-violet-50 dark:bg-violet-950/40 border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-400 hover:bg-violet-100 dark:hover:bg-violet-950/60 text-[11px] font-semibold inline-flex items-center gap-1"
                             >
                               <ExternalLink className="w-3 h-3" aria-hidden="true" />
                               <span>Open 360° Viewer</span>
@@ -928,7 +928,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
                               href={item.streetViewUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="h-6 px-2 rounded bg-[#F0F9FF] border border-[#7DD3FC] text-[#0369A1] hover:bg-[#E0F2FE] text-[11px] font-semibold inline-flex items-center gap-1"
+                              className="h-6 px-2 rounded bg-sky-50 dark:bg-sky-950/40 border border-sky-300 dark:border-sky-700 text-sky-700 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-950/60 text-[11px] font-semibold inline-flex items-center gap-1"
                             >
                               <ExternalLink className="w-3 h-3" aria-hidden="true" />
                               <span>Street View</span>
@@ -964,16 +964,16 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmPoint && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B2340]/45 backdrop-blur-xs">
-          <div className="bg-white border border-[#D9DDEC] rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="w-11 h-11 rounded-full bg-[#FEF2F2] text-[#B91C1C] mx-auto flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs">
+          <div className="bg-studio-surface border border-studio-border rounded-lg shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="w-11 h-11 rounded-full bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 mx-auto flex items-center justify-center">
               <Trash2 className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="text-center space-y-1">
-              <h3 className="text-sm font-bold text-[#1B2340]">Delete Record?</h3>
-              <p className="text-xs text-[#5E698E] leading-relaxed">
+              <h3 className="text-sm font-bold text-studio-ink">Delete Record?</h3>
+              <p className="text-xs text-studio-ink-muted leading-relaxed">
                 Are you sure you want to permanently delete{' '}
-                <strong className="text-[#1B2340]">{deleteConfirmPoint.name}</strong> from the
+                <strong className="text-studio-ink">{deleteConfirmPoint.name}</strong> from the
                 shared POI/GCP register? This does not affect flight waypoints.
               </p>
             </div>
@@ -981,7 +981,7 @@ export const PointsOfInterestPanel: React.FC<PointsOfInterestPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setDeleteConfirmPoint(null)}
-                className="h-8 px-4 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#434E72] text-xs font-semibold"
+                className="h-8 px-4 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary text-xs font-semibold"
               >
                 Cancel
               </button>

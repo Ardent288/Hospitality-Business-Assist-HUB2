@@ -1274,13 +1274,13 @@ export const NotesWorkspaceView: React.FC = () => {
     memoriesDraft.highlights.length > 0;
 
   const notesListSidebar = (
-    <div className="flex flex-col h-full bg-white border-r border-[#D9DDEC] w-full lg:w-[295px] shrink-0 overflow-hidden">
-      <div className="p-3 border-b border-[#D9DDEC] space-y-2">
+    <div className="flex flex-col h-full bg-studio-surface border-r border-studio-border w-full lg:w-[295px] shrink-0 overflow-hidden">
+      <div className="p-3 border-b border-studio-border space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <NotebookPen className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
-            <h2 className="text-sm font-bold text-[#1B2340] truncate">Field Notes</h2>
-            <span className="text-[11px] font-mono tabular-nums text-[#5E698E]">
+            <NotebookPen className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
+            <h2 className="text-sm font-bold text-studio-ink truncate">Field Notes</h2>
+            <span className="text-[11px] font-mono tabular-nums text-studio-ink-muted">
               ({notes.length})
             </span>
           </div>
@@ -1288,7 +1288,7 @@ export const NotesWorkspaceView: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleCreateNote()}
-              className="h-7 px-2.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap"
+              className="h-7 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>New</span>
@@ -1298,7 +1298,7 @@ export const NotesWorkspaceView: React.FC = () => {
                 type="button"
                 onClick={() => setMobileListOpen(false)}
                 aria-label="Close notes list"
-                className="lg:hidden h-7 w-7 rounded border border-[#D9DDEC] text-[#434E72] inline-flex items-center justify-center"
+                className="lg:hidden h-7 w-7 rounded border border-studio-border text-studio-ink-secondary inline-flex items-center justify-center"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -1308,7 +1308,7 @@ export const NotesWorkspaceView: React.FC = () => {
 
         <div className="relative">
           <Search
-            className="w-3.5 h-3.5 text-[#7B84A6] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-3.5 h-3.5 text-studio-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -1316,7 +1316,7 @@ export const NotesWorkspaceView: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search notes, people, sites…"
-            className="w-full h-8 pl-8 pr-2.5 rounded border border-[#D9DDEC] bg-[#F8F9FC] text-xs text-[#1B2340] placeholder:text-[#7B84A6] focus:outline-none focus:bg-white focus:border-[#2F3B69]"
+            className="w-full h-8 pl-8 pr-2.5 rounded border border-studio-border bg-studio-muted/60 text-xs text-studio-ink placeholder:text-studio-ink-muted focus:outline-none focus:bg-white focus:border-studio-accent"
           />
         </div>
 
@@ -1324,7 +1324,7 @@ export const NotesWorkspaceView: React.FC = () => {
           aria-label="Filter notes by category"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340]"
+          className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink"
         >
           <option value="All">All Categories ({notes.length})</option>
           {FIELD_NOTE_CATEGORIES.map((cat) => (
@@ -1335,10 +1335,10 @@ export const NotesWorkspaceView: React.FC = () => {
         </select>
       </div>
 
-      <div className="flex-1 overflow-y-auto divide-y divide-[#E5E8F3]">
+      <div className="flex-1 overflow-y-auto divide-y divide-studio-border">
         {filteredNotes.length === 0 ? (
-          <div className="p-5 text-center space-y-2 text-xs text-[#5E698E]">
-            <p className="font-medium text-[#1B2340]">
+          <div className="p-5 text-center space-y-2 text-xs text-studio-ink-muted">
+            <p className="font-medium text-studio-ink">
               {notes.length === 0 ? 'No notes saved yet' : 'No matching notes'}
             </p>
             <p>
@@ -1348,7 +1348,7 @@ export const NotesWorkspaceView: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleCreateNote()}
-              className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Create First Note</span>
@@ -1377,19 +1377,19 @@ export const NotesWorkspaceView: React.FC = () => {
                 type="button"
                 onClick={() => void handleSelectNote(note.id, true)}
                 className={`w-full px-3.5 py-2.5 text-left transition-colors space-y-1 ${
-                  isSelected ? 'bg-[#ECEDF7]' : 'hover:bg-[#F8F9FC]'
+                  isSelected ? 'bg-studio-accent-tint' : 'hover:bg-studio-surface-hover'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-bold text-[#1B2340] line-clamp-1">
+                  <span className="text-xs font-bold text-studio-ink line-clamp-1">
                     {note.title}
                   </span>
                   {note.pinned && (
-                    <Pin className="w-3 h-3 text-[#D97706] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Pin className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
                   )}
                 </div>
-                <div className="text-[10px] text-[#5E698E] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 tabular-nums">
-                  <span className="font-semibold text-[#2F3B69]">{note.category}</span>
+                <div className="text-[10px] text-studio-ink-muted flex flex-wrap items-center gap-x-1.5 gap-y-0.5 tabular-nums">
+                  <span className="font-semibold text-studio-accent-ink">{note.category}</span>
                   {note.siteRef && (
                     <>
                       <span aria-hidden="true">·</span>
@@ -1400,10 +1400,10 @@ export const NotesWorkspaceView: React.FC = () => {
                   <span>{formatShortDate(note.updatedAt)}</span>
                 </div>
                 {preview && (
-                  <p className="text-[11px] text-[#434E72] line-clamp-2 leading-snug">{preview}</p>
+                  <p className="text-[11px] text-studio-ink-secondary line-clamp-2 leading-snug">{preview}</p>
                 )}
                 {metaFlags.length > 0 && (
-                  <p className="text-[10px] text-[#5E698E] font-medium tabular-nums pt-0.5">
+                  <p className="text-[10px] text-studio-ink-muted font-medium tabular-nums pt-0.5">
                     {metaFlags.join(' · ')}
                   </p>
                 )}
@@ -1416,7 +1416,7 @@ export const NotesWorkspaceView: React.FC = () => {
   );
 
   return (
-    <div className="flex-1 flex min-w-0 min-h-0 bg-[#F4F5FA] overflow-hidden relative">
+    <div className="flex-1 flex min-w-0 min-h-0 bg-studio-canvas overflow-hidden relative">
       {/* Desktop Notes List Rail */}
       <div className="hidden lg:flex h-full shrink-0">{notesListSidebar}</div>
 
@@ -1424,7 +1424,7 @@ export const NotesWorkspaceView: React.FC = () => {
       {mobileListOpen && (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#1B2340]/35"
+            className="fixed inset-0 bg-slate-950/55"
             onClick={() => setMobileListOpen(false)}
             aria-hidden="true"
           />
@@ -1435,22 +1435,22 @@ export const NotesWorkspaceView: React.FC = () => {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
         {/* Top Workspace Header & Navigation */}
-        <div className="bg-white border-b border-[#D9DDEC] px-3 sm:px-5 py-2.5 shrink-0 space-y-2.5">
+        <div className="bg-studio-surface border-b border-studio-border px-3 sm:px-5 py-2.5 shrink-0 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileListOpen(true)}
-                className="lg:hidden h-8 px-2.5 rounded border border-[#D9DDEC] bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+                className="lg:hidden h-8 px-2.5 rounded border border-studio-border bg-studio-muted/60 text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
               >
                 <PanelLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Notes ({notes.length})</span>
               </button>
               <div className="min-w-0">
-                <h1 className="text-sm sm:text-base font-bold text-[#1B2340] truncate">
+                <h1 className="text-sm sm:text-base font-bold text-studio-ink truncate">
                   Notes, Memory &amp; Voice Studio
                 </h1>
-                <p className="text-[11px] text-[#5E698E] truncate">
+                <p className="text-[11px] text-studio-ink-muted truncate">
                   {activeProperty?.name ?? activePropertyId} · Capture conversations, digital pen
                   sketches, memories &amp; follow-up reminders
                 </p>
@@ -1461,7 +1461,7 @@ export const NotesWorkspaceView: React.FC = () => {
             <div
               role="tablist"
               aria-label="Notes workspace views"
-              className="inline-flex flex-wrap items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC]"
+              className="inline-flex flex-wrap items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border"
             >
               <button
                 type="button"
@@ -1470,8 +1470,8 @@ export const NotesWorkspaceView: React.FC = () => {
                 onClick={() => setWorkspaceSection('studio')}
                 className={`h-7 px-2.5 rounded text-xs font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
                   workspaceSection === 'studio'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <NotebookPen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1484,8 +1484,8 @@ export const NotesWorkspaceView: React.FC = () => {
                 onClick={() => setWorkspaceSection('reminders')}
                 className={`h-7 px-2.5 rounded text-xs font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 tabular-nums ${
                   workspaceSection === 'reminders'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <Bell className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1494,7 +1494,7 @@ export const NotesWorkspaceView: React.FC = () => {
                   {reminderCounts.open > 0 ? ` (${reminderCounts.open})` : ''}
                 </span>
                 {reminderCounts.overdue > 0 && (
-                  <span className="text-[10px] font-bold text-[#B91C1C]">
+                  <span className="text-[10px] font-bold text-red-700 dark:text-red-400">
                     · {reminderCounts.overdue} due
                   </span>
                 )}
@@ -1506,8 +1506,8 @@ export const NotesWorkspaceView: React.FC = () => {
                 onClick={() => setWorkspaceSection('memories')}
                 className={`h-7 px-2.5 rounded text-xs font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
                   workspaceSection === 'memories'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1520,8 +1520,8 @@ export const NotesWorkspaceView: React.FC = () => {
                 onClick={() => setWorkspaceSection('ask')}
                 className={`h-7 px-2.5 rounded text-xs font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
                   workspaceSection === 'ask'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1531,7 +1531,7 @@ export const NotesWorkspaceView: React.FC = () => {
           </div>
 
           {/* Fieldy-Style One-Tap Quick Capture Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E8F3]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-studio-border">
             <div className="flex flex-wrap items-center gap-2">
               {!isRecording ? (
                 <>
@@ -1551,9 +1551,9 @@ export const NotesWorkspaceView: React.FC = () => {
                       type="button"
                       disabled={transcribing || analyzing}
                       onClick={() => void handleStartRecording(true)}
-                      className="h-8 px-2.5 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] disabled:opacity-45 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                      className="h-8 px-2.5 rounded border border-studio-border bg-studio-muted/60 hover:bg-studio-muted disabled:opacity-45 text-studio-ink text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[#B91C1C]" aria-hidden="true" />
+                      <Plus className="w-3.5 h-3.5 text-red-700 dark:text-red-400" aria-hidden="true" />
                       <span>New Voice Note</span>
                     </button>
                   )}
@@ -1563,16 +1563,16 @@ export const NotesWorkspaceView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handlePauseResumeRecording}
-                    className="h-8 px-3 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="h-8 px-3 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     {isRecordingPaused ? (
                       <>
-                        <Play className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                        <Play className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                         <span>Resume</span>
                       </>
                     ) : (
                       <>
-                        <Pause className="w-3.5 h-3.5 text-[#D97706]" aria-hidden="true" />
+                        <Pause className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                         <span>Pause</span>
                       </>
                     )}
@@ -1580,16 +1580,16 @@ export const NotesWorkspaceView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleStopRecording}
-                    className="h-8 px-3.5 rounded bg-[#1B2340] hover:bg-[#2F3B69] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="h-8 px-3.5 rounded bg-slate-900 dark:bg-slate-800 hover:bg-studio-accent text-white text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <Square className="w-3 h-3 fill-current" aria-hidden="true" />
                     <span>{autoProcessOnStop ? 'Stop & Auto-Process' : 'Stop Recording'}</span>
                   </button>
-                  <span className="font-mono text-xs font-bold tabular-nums text-[#B91C1C]">
+                  <span className="font-mono text-xs font-bold tabular-nums text-red-700 dark:text-red-400">
                     {isRecordingPaused ? 'PAUSED' : 'REC'} {formatElapsed(recordingSeconds)}
                   </span>
                   <div
-                    className="w-24 h-2 rounded bg-[#E5E8F3] overflow-hidden"
+                    className="w-24 h-2 rounded bg-studio-muted overflow-hidden"
                     aria-label="Live microphone input level"
                   >
                     <div
@@ -1601,17 +1601,17 @@ export const NotesWorkspaceView: React.FC = () => {
               )}
 
               {pipelineStage && (
-                <span className="text-xs font-semibold text-[#2F3B69]">{pipelineStage}</span>
+                <span className="text-xs font-semibold text-studio-accent-ink">{pipelineStage}</span>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#434E72]">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-studio-ink-secondary">
               <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={autoProcessOnStop}
                   onChange={(e) => setAutoProcessOnStop(e.target.checked)}
-                  className="rounded border-[#C2C8DF] text-[#2F3B69] focus:ring-[#2F3B69]"
+                  className="rounded border-studio-border-strong text-studio-accent-ink focus:ring-studio-accent"
                 />
                 <span>Auto-transcribe, summarize &amp; extract reminders on stop</span>
               </label>
@@ -1624,9 +1624,9 @@ export const NotesWorkspaceView: React.FC = () => {
                   type="checkbox"
                   checked={discardAudioAfterTranscribe}
                   onChange={(e) => setDiscardAudioAfterTranscribe(e.target.checked)}
-                  className="rounded border-[#C2C8DF] text-[#2F3B69] focus:ring-[#2F3B69]"
+                  className="rounded border-studio-border-strong text-studio-accent-ink focus:ring-studio-accent"
                 />
-                <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
+                <ShieldCheck className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                 <span>Discard raw audio after transcribe</span>
               </label>
             </div>
@@ -1639,10 +1639,10 @@ export const NotesWorkspaceView: React.FC = () => {
             role="status"
             className={`px-4 py-2 border-b text-xs flex items-center justify-between gap-3 shrink-0 ${
               notice?.tone === 'error' || syncError
-                ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
                 : notice?.tone === 'info'
-                ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]'
-                : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
+                ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-400'
+                : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
             }`}
           >
             <div className="flex items-center gap-2 min-w-0">
@@ -1709,15 +1709,15 @@ export const NotesWorkspaceView: React.FC = () => {
           </div>
         ) : !activeNote ? (
           <div className="flex-1 overflow-y-auto p-6 flex items-center justify-center">
-            <div className="max-w-lg w-full bg-white border border-[#D9DDEC] rounded-md p-6 text-center space-y-4">
-              <div className="w-12 h-12 rounded-md bg-[#ECEDF7] text-[#2F3B69] mx-auto flex items-center justify-center">
+            <div className="max-w-lg w-full bg-studio-surface border border-studio-border rounded-md p-6 text-center space-y-4">
+              <div className="w-12 h-12 rounded-md bg-studio-accent-tint text-studio-accent-ink mx-auto flex items-center justify-center">
                 <NotebookPen className="w-6 h-6" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h2 className="text-base font-bold text-[#1B2340]">
+                <h2 className="text-base font-bold text-studio-ink">
                   Record, Remember &amp; Stay Ahead
                 </h2>
-                <p className="text-xs text-[#5E698E] leading-relaxed">
+                <p className="text-xs text-studio-ink-muted leading-relaxed">
                   Hit <strong>Quick Record</strong> to automatically transcribe speakers, generate
                   structured summaries, capture memories, and queue follow-up reminders—or start a
                   typed note or digital pen sketch.
@@ -1735,7 +1735,7 @@ export const NotesWorkspaceView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleCreateNote('General')}
-                  className="h-9 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-9 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>New Typed Note</span>
@@ -1746,9 +1746,9 @@ export const NotesWorkspaceView: React.FC = () => {
                     setEditorTab('draw');
                     void handleCreateNote('Park Works');
                   }}
-                  className="h-9 px-3.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-9 px-3.5 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5"
                 >
-                  <PenTool className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
+                  <PenTool className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                   <span>Digital Pen Pad</span>
                 </button>
               </div>
@@ -1758,7 +1758,7 @@ export const NotesWorkspaceView: React.FC = () => {
           <div className="flex-1 overflow-y-auto p-3 sm:p-5">
             <div className="max-w-6xl mx-auto space-y-4">
               {/* Note Metadata & Primary Actions Bar */}
-              <div className="bg-white border border-[#D9DDEC] rounded-md p-3.5 space-y-3">
+              <div className="bg-studio-surface border border-studio-border rounded-md p-3.5 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="text"
@@ -1770,10 +1770,10 @@ export const NotesWorkspaceView: React.FC = () => {
                       setDirty(true);
                     }}
                     placeholder="Note title…"
-                    className="flex-1 min-w-[200px] text-base font-bold text-[#1B2340] bg-transparent border-b border-transparent focus:border-[#2F3B69] focus:outline-none py-0.5"
+                    className="flex-1 min-w-[200px] text-base font-bold text-studio-ink bg-transparent border-b border-transparent focus:border-studio-accent focus:outline-none py-0.5"
                   />
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <span className="text-[11px] text-[#5E698E] tabular-nums mr-1">
+                    <span className="text-[11px] text-studio-ink-muted tabular-nums mr-1">
                       {saving ? 'Saving…' : dirty ? 'Unsaved changes' : lastSavedLabel}
                     </span>
                     <button
@@ -1781,7 +1781,7 @@ export const NotesWorkspaceView: React.FC = () => {
                       disabled={analyzing || transcribing}
                       onClick={() => void runFullFieldyAnalysis()}
                       title="Auto-title, summarize using selected template, extract Memory Cards & queue Reminders"
-                      className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                      className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center gap-1.5"
                     >
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{analyzing ? 'Analyzing…' : 'Analyze & Extract'}</span>
@@ -1795,8 +1795,8 @@ export const NotesWorkspaceView: React.FC = () => {
                       title={pinnedDraft ? 'Unpin note' : 'Pin note to top'}
                       className={`h-8 px-2.5 rounded border text-xs font-semibold inline-flex items-center gap-1 ${
                         pinnedDraft
-                          ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
-                          : 'bg-white border-[#D9DDEC] text-[#434E72] hover:bg-[#F8F9FC]'
+                          ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-700 dark:text-amber-400'
+                          : 'bg-studio-surface border-studio-border text-studio-ink-secondary hover:bg-studio-surface-hover'
                       }`}
                     >
                       {pinnedDraft ? (
@@ -1810,7 +1810,7 @@ export const NotesWorkspaceView: React.FC = () => {
                       type="button"
                       disabled={saving || !dirty}
                       onClick={() => void persistCurrentNote(false)}
-                      className="h-8 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] disabled:opacity-45 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1"
+                      className="h-8 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-45 text-studio-ink text-xs font-semibold inline-flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" aria-hidden="true" />
                       <span className="hidden sm:inline">Save</span>
@@ -1819,7 +1819,7 @@ export const NotesWorkspaceView: React.FC = () => {
                       type="button"
                       onClick={handleExportMarkdown}
                       title="Download note as Markdown (.md)"
-                      className="h-8 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1"
+                      className="h-8 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1"
                     >
                       <Download className="w-3.5 h-3.5" aria-hidden="true" />
                       <span className="hidden sm:inline">Export</span>
@@ -1836,7 +1836,7 @@ export const NotesWorkspaceView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteNote(false)}
-                          className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#434E72] text-xs font-semibold"
+                          className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary text-xs font-semibold"
                         >
                           Cancel
                         </button>
@@ -1847,7 +1847,7 @@ export const NotesWorkspaceView: React.FC = () => {
                         onClick={() => setConfirmDeleteNote(true)}
                         title="Delete note"
                         aria-label="Delete note"
-                        className="h-8 w-8 rounded border border-[#D9DDEC] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#5E698E] hover:text-[#B91C1C] inline-flex items-center justify-center"
+                        className="h-8 w-8 rounded border border-studio-border bg-studio-surface hover:bg-red-50 dark:hover:bg-red-950/50 hover:border-red-300 dark:hover:border-red-700 text-studio-ink-muted hover:text-red-700 dark:hover:text-red-400 inline-flex items-center justify-center"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -1864,7 +1864,7 @@ export const NotesWorkspaceView: React.FC = () => {
                         setCategoryDraft(e.target.value as FieldNoteCategory);
                         setDirty(true);
                       }}
-                      className="h-7 px-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] text-[#1B2340] font-medium"
+                      className="h-7 px-2 rounded border border-studio-border bg-studio-muted/60 text-studio-ink font-medium"
                     >
                       {FIELD_NOTE_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -1883,10 +1883,10 @@ export const NotesWorkspaceView: React.FC = () => {
                         setDirty(true);
                       }}
                       placeholder="Site / Cabin / Area (e.g. Site 24, Cabin 2)"
-                      className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-[#F8F9FC] focus:bg-white focus:border-[#2F3B69] focus:outline-none text-[#1B2340] w-56 max-w-full"
+                      className="h-7 px-2.5 rounded border border-studio-border bg-studio-muted/60 focus:bg-white focus:border-studio-accent focus:outline-none text-studio-ink w-56 max-w-full"
                     />
 
-                    <span className="text-[11px] text-[#5E698E] tabular-nums">
+                    <span className="text-[11px] text-studio-ink-muted tabular-nums">
                       Author: {activeNote.createdByName} · {wordCount} words
                     </span>
                   </div>
@@ -1895,7 +1895,7 @@ export const NotesWorkspaceView: React.FC = () => {
                   <div
                     role="tablist"
                     aria-label="Studio panel filter"
-                    className="inline-flex items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC]"
+                    className="inline-flex items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border"
                   >
                     {(
                       [
@@ -1913,8 +1913,8 @@ export const NotesWorkspaceView: React.FC = () => {
                         onClick={() => setEditorTab(tab.id)}
                         className={`h-6 px-2 rounded text-[11px] font-semibold transition-colors whitespace-nowrap ${
                           editorTab === tab.id
-                            ? 'bg-white text-[#1B2340] shadow-xs'
-                            : 'text-[#434E72] hover:text-[#1B2340]'
+                            ? 'bg-studio-surface text-studio-ink shadow-xs'
+                            : 'text-studio-ink-secondary hover:text-studio-ink'
                         }`}
                       >
                         {tab.label}
@@ -1926,11 +1926,11 @@ export const NotesWorkspaceView: React.FC = () => {
 
               {/* Voice, Speaker Transcript, Summary Templates & Extracted Memories/Reminders */}
               {(editorTab === 'all' || editorTab === 'voice') && (
-                <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-                  <div className="px-4 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC] flex flex-wrap items-center justify-between gap-2">
+                <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+                  <div className="px-4 py-2.5 bg-studio-muted/60 border-b border-studio-border flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Mic className="w-4 h-4 text-[#0284C7]" aria-hidden="true" />
-                      <h3 className="text-xs font-bold text-[#1B2340]">
+                      <Mic className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+                      <h3 className="text-xs font-bold text-studio-ink">
                         Voice Capture, Speakers &amp; AI Summaries
                       </h3>
                     </div>
@@ -1947,7 +1947,7 @@ export const NotesWorkspaceView: React.FC = () => {
                         type="button"
                         onClick={() => audioFileInputRef.current?.click()}
                         title="Upload audio files up to 250 MB (large files are automatically split for transcription)"
-                        className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1"
+                        className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-studio-ink text-xs font-semibold inline-flex items-center gap-1"
                       >
                         <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Upload Audio</span>
@@ -1961,7 +1961,7 @@ export const NotesWorkspaceView: React.FC = () => {
                             onClick={() =>
                               void transcribeClipBlob(recordedBlob, recordedMime, false, activeNote.id)
                             }
-                            className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-45 text-[#1B2340] text-xs font-semibold"
+                            className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-45 text-studio-ink text-xs font-semibold"
                           >
                             {transcribing ? 'Transcribing…' : 'Transcribe Only'}
                           </button>
@@ -1971,7 +1971,7 @@ export const NotesWorkspaceView: React.FC = () => {
                             onClick={() =>
                               void transcribeClipBlob(recordedBlob, recordedMime, true, activeNote.id)
                             }
-                            className="h-7 px-2.5 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center gap-1"
+                            className="h-7 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center gap-1"
                           >
                             <Sparkles className="w-3 h-3" aria-hidden="true" />
                             <span>Transcribe &amp; Analyze</span>
@@ -1984,10 +1984,10 @@ export const NotesWorkspaceView: React.FC = () => {
                   <div className="p-4 space-y-4">
                     {/* Optional Local Audio Replay Bar (when kept or uploaded) */}
                     {recordedAudioUrl && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded border border-[#E5E8F3] bg-[#F8F9FC]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded border border-studio-border bg-studio-muted/60">
                         <div className="flex items-center gap-2 min-w-0">
-                          <FileAudio className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
-                          <span className="text-xs font-semibold text-[#1B2340] truncate">
+                          <FileAudio className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+                          <span className="text-xs font-semibold text-studio-ink truncate">
                             {recordedFileLabel || 'Audio Clip'}
                           </span>
                         </div>
@@ -2003,7 +2003,7 @@ export const NotesWorkspaceView: React.FC = () => {
                             }}
                             title="Discard local audio clip"
                             aria-label="Discard local audio clip"
-                            className="h-7 w-7 rounded border border-[#D9DDEC] bg-white hover:bg-[#FEF2F2] text-[#5E698E] hover:text-[#B91C1C] inline-flex items-center justify-center shrink-0"
+                            className="h-7 w-7 rounded border border-studio-border bg-studio-surface hover:bg-red-50 dark:hover:bg-red-950/50 text-studio-ink-muted hover:text-red-700 dark:hover:text-red-400 inline-flex items-center justify-center shrink-0"
                           >
                             <MicOff className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -2014,7 +2014,7 @@ export const NotesWorkspaceView: React.FC = () => {
                     {/* Context-Aware Summary Templates */}
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#1B2340]">
+                        <span className="text-xs font-bold text-studio-ink">
                           Summary Templates &amp; AI Tools
                         </span>
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -2022,9 +2022,9 @@ export const NotesWorkspaceView: React.FC = () => {
                             type="button"
                             disabled={aiBusyMode !== null || analyzing}
                             onClick={() => void runAiProcessing('actions')}
-                            className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] disabled:opacity-45 text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                            className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-45 text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                           >
-                            <ListChecks className="w-3 h-3 text-[#0F766E]" aria-hidden="true" />
+                            <ListChecks className="w-3 h-3 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                             <span>
                               {aiBusyMode === 'actions' ? 'Extracting…' : 'Action Checklist'}
                             </span>
@@ -2033,9 +2033,9 @@ export const NotesWorkspaceView: React.FC = () => {
                             type="button"
                             disabled={aiBusyMode !== null || analyzing}
                             onClick={() => void runAiProcessing('cleanup')}
-                            className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] disabled:opacity-45 text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                            className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-45 text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                           >
-                            <Wand2 className="w-3 h-3 text-[#6D28D9]" aria-hidden="true" />
+                            <Wand2 className="w-3 h-3 text-violet-700 dark:text-violet-400" aria-hidden="true" />
                             <span>{aiBusyMode === 'cleanup' ? 'Polishing…' : 'Clean Up'}</span>
                           </button>
                         </div>
@@ -2054,8 +2054,8 @@ export const NotesWorkspaceView: React.FC = () => {
                               onClick={() => void runAiProcessing(tpl.id)}
                               className={`h-8 px-3 rounded border text-xs font-semibold transition-colors disabled:opacity-45 ${
                                 isSelected
-                                  ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                                  : 'bg-[#F8F9FC] border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                                  ? 'bg-studio-accent border-studio-accent text-white'
+                                  : 'bg-studio-muted/60 border-studio-border text-studio-ink hover:bg-studio-muted'
                               }`}
                             >
                               {isBusy ? 'Generating…' : tpl.shortLabel}
@@ -2078,9 +2078,9 @@ export const NotesWorkspaceView: React.FC = () => {
 
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-[#1B2340]">
+                          <span className="text-xs font-bold text-studio-ink">
                             Summary Output{' '}
-                            <span className="font-normal text-[#5E698E]">
+                            <span className="font-normal text-studio-ink-muted">
                               ·{' '}
                               {
                                 NOTE_SUMMARY_TEMPLATES.find((t) => t.id === summaryTemplateDraft)
@@ -2104,17 +2104,17 @@ export const NotesWorkspaceView: React.FC = () => {
                                     text: 'Appended summary into typed note.',
                                   });
                                 }}
-                                className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[11px] font-semibold text-[#2F3B69]"
+                                className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-[11px] font-semibold text-studio-accent-ink"
                               >
                                 Append to Note
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleCopyText('summary', summaryDraft)}
-                                className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                                className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                               >
                                 {copiedKey === 'summary' ? (
-                                  <Check className="w-3 h-3 text-[#15803D]" aria-hidden="true" />
+                                  <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                                 ) : (
                                   <ClipboardCopy className="w-3 h-3" aria-hidden="true" />
                                 )}
@@ -2132,59 +2132,59 @@ export const NotesWorkspaceView: React.FC = () => {
                           }}
                           rows={9}
                           placeholder="Pick any summary template above or click Analyze & Extract to generate a structured recap, contractor brief, meeting minutes, inspection report, or follow-up message."
-                          className="w-full p-3 rounded border border-[#D9DDEC] bg-[#FCFDFF] text-xs text-[#1B2340] leading-relaxed focus:outline-none focus:border-[#2F3B69] resize-y"
+                          className="w-full p-3 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink leading-relaxed focus:outline-none focus:border-studio-accent resize-y"
                         />
                       </div>
                     </div>
 
                     {/* Inline Extracted Memories & Reminders for this Note */}
                     {(hasActiveMemories || remindersDraft.length > 0) && (
-                      <div className="border-t border-[#E5E8F3] pt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="border-t border-studio-border pt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
                         {/* Memories Card */}
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-[#1B2340]">
+                            <span className="text-xs font-bold text-studio-ink">
                               Extracted Memories
                             </span>
                             <button
                               type="button"
                               onClick={() => setWorkspaceSection('memories')}
-                              className="text-[11px] font-semibold text-[#2F3B69] hover:underline"
+                              className="text-[11px] font-semibold text-studio-accent-ink hover:underline"
                             >
                               Open Digest &amp; Feed
                             </button>
                           </div>
                           {hasActiveMemories ? (
-                            <div className="space-y-2 text-xs text-[#303B5E]">
+                            <div className="space-y-2 text-xs text-studio-ink-secondary">
                               {memoriesDraft.keyDecisions.length > 0 && (
                                 <div>
-                                  <span className="font-semibold text-[#1B2340]">Decisions: </span>
+                                  <span className="font-semibold text-studio-ink">Decisions: </span>
                                   <span>{memoriesDraft.keyDecisions.join(' · ')}</span>
                                 </div>
                               )}
                               {memoriesDraft.highlights.length > 0 && (
                                 <div>
-                                  <span className="font-semibold text-[#1B2340]">Key Facts: </span>
+                                  <span className="font-semibold text-studio-ink">Key Facts: </span>
                                   <span>{memoriesDraft.highlights.join(' · ')}</span>
                                 </div>
                               )}
                               {memoriesDraft.peopleMentioned.length > 0 && (
                                 <div>
-                                  <span className="font-semibold text-[#1B2340]">People: </span>
+                                  <span className="font-semibold text-studio-ink">People: </span>
                                   <span>{memoriesDraft.peopleMentioned.join(' · ')}</span>
                                 </div>
                               )}
                               {memoriesDraft.sitesMentioned.length > 0 && (
                                 <div>
-                                  <span className="font-semibold text-[#1B2340]">Sites: </span>
-                                  <span className="font-mono text-[#0F766E]">
+                                  <span className="font-semibold text-studio-ink">Sites: </span>
+                                  <span className="font-mono text-teal-700 dark:text-teal-400">
                                     {memoriesDraft.sitesMentioned.join(' · ')}
                                   </span>
                                 </div>
                               )}
                             </div>
                           ) : (
-                            <p className="text-xs text-[#7B84A6]">
+                            <p className="text-xs text-studio-ink-muted">
                               Click <strong>Analyze &amp; Extract</strong> to pull out key
                               decisions, people, and site references.
                             </p>
@@ -2194,20 +2194,20 @@ export const NotesWorkspaceView: React.FC = () => {
                         {/* Note Reminders Quick Strip */}
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-[#1B2340] tabular-nums">
+                            <span className="text-xs font-bold text-studio-ink tabular-nums">
                               Follow-Up Reminders ({remindersDraft.filter((r) => !r.completed).length}{' '}
                               open)
                             </span>
                             <button
                               type="button"
                               onClick={() => setWorkspaceSection('reminders')}
-                              className="text-[11px] font-semibold text-[#2F3B69] hover:underline"
+                              className="text-[11px] font-semibold text-studio-accent-ink hover:underline"
                             >
                               Manage All Reminders
                             </button>
                           </div>
                           {remindersDraft.length > 0 ? (
-                            <div className="divide-y divide-[#E5E8F3] border border-[#E5E8F3] rounded">
+                            <div className="divide-y divide-studio-border border border-studio-border rounded">
                               {remindersDraft.slice(0, 5).map((rem) => (
                                 <div
                                   key={rem.id}
@@ -2220,18 +2220,18 @@ export const NotesWorkspaceView: React.FC = () => {
                                       onChange={() =>
                                         void handleToggleReminder(activeNote.id, rem.id)
                                       }
-                                      className="mt-0.5 rounded border-[#9AA4C4] text-[#15803D]"
+                                      className="mt-0.5 rounded border-studio-border-strong text-emerald-700 dark:text-emerald-400"
                                     />
                                     <span
                                       className={`leading-snug ${
                                         rem.completed
-                                          ? 'line-through text-[#7B84A6]'
-                                          : 'text-[#1B2340]'
+                                          ? 'line-through text-studio-ink-muted'
+                                          : 'text-studio-ink'
                                       }`}
                                     >
                                       {rem.text}
                                       {(rem.dueDate || rem.siteRef) && (
-                                        <span className="block text-[10px] font-mono text-[#5E698E] mt-0.5">
+                                        <span className="block text-[10px] font-mono text-studio-ink-muted mt-0.5">
                                           {[
                                             rem.dueDate ? `Due ${rem.dueDate}` : '',
                                             rem.siteRef,
@@ -2248,7 +2248,7 @@ export const NotesWorkspaceView: React.FC = () => {
                                       type="button"
                                       onClick={() => downloadReminderIcs(rem, titleDraft)}
                                       title="Download .ics calendar reminder"
-                                      className="h-6 w-6 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#0284C7] inline-flex items-center justify-center"
+                                      className="h-6 w-6 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-sky-600 dark:text-sky-400 inline-flex items-center justify-center"
                                     >
                                       <CalendarPlus className="w-3 h-3" aria-hidden="true" />
                                     </button>
@@ -2264,7 +2264,7 @@ export const NotesWorkspaceView: React.FC = () => {
                                           )
                                         }
                                         title="Send to Park Planning Map"
-                                        className="h-6 w-6 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] inline-flex items-center justify-center"
+                                        className="h-6 w-6 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-studio-accent-ink inline-flex items-center justify-center"
                                       >
                                         <MapPin className="w-3 h-3" aria-hidden="true" />
                                       </button>
@@ -2274,7 +2274,7 @@ export const NotesWorkspaceView: React.FC = () => {
                               ))}
                             </div>
                           ) : (
-                            <p className="text-xs text-[#7B84A6]">
+                            <p className="text-xs text-studio-ink-muted">
                               No reminders on this note yet.
                             </p>
                           )}
@@ -2287,11 +2287,11 @@ export const NotesWorkspaceView: React.FC = () => {
 
               {/* Typed Notes & Interactive Checklists */}
               {(editorTab === 'all' || editorTab === 'type') && (
-                <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-                  <div className="px-4 py-2 bg-[#F8F9FC] border-b border-[#D9DDEC] flex flex-wrap items-center justify-between gap-2">
+                <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+                  <div className="px-4 py-2 bg-studio-muted/60 border-b border-studio-border flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-                      <h3 className="text-xs font-bold text-[#1B2340]">
+                      <FileText className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+                      <h3 className="text-xs font-bold text-studio-ink">
                         Typed Notes &amp; Checklists
                       </h3>
                     </div>
@@ -2300,7 +2300,7 @@ export const NotesWorkspaceView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleInsertSnippet('\n- [ ] ')}
-                        className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                        className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                       >
                         <ListChecks className="w-3 h-3" aria-hidden="true" />
                         <span>Checklist</span>
@@ -2308,7 +2308,7 @@ export const NotesWorkspaceView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleInsertSnippet('\n## ')}
-                        className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                        className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                       >
                         <Heading2 className="w-3 h-3" aria-hidden="true" />
                         <span>Heading</span>
@@ -2323,7 +2323,7 @@ export const NotesWorkspaceView: React.FC = () => {
                             })}] `
                           )
                         }
-                        className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340]"
+                        className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink"
                       >
                         Timestamp
                       </button>
@@ -2332,8 +2332,8 @@ export const NotesWorkspaceView: React.FC = () => {
                         onClick={() => setShowChecklistPreview((v) => !v)}
                         className={`h-7 px-2.5 rounded border text-[11px] font-semibold ${
                           showChecklistPreview
-                            ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                            : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                            ? 'bg-studio-accent border-studio-accent text-white'
+                            : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                         }`}
                       >
                         {showChecklistPreview ? 'Edit Text' : 'Tick Checkboxes'}
@@ -2344,8 +2344,8 @@ export const NotesWorkspaceView: React.FC = () => {
                         title="Automatically grow the typed note pad downward as you write more"
                         className={`h-7 px-2 rounded border text-[11px] font-semibold ${
                           typedAutoGrow
-                            ? 'bg-[#EEF1FA] border-[#B8C2E0] text-[#2F3B69]'
-                            : 'bg-white border-[#D9DDEC] text-[#5B6485] hover:bg-[#ECEDF7]'
+                            ? 'bg-studio-accent-tint border-studio-border-strong text-studio-accent-ink'
+                            : 'bg-studio-surface border-studio-border text-studio-ink-muted hover:bg-studio-muted'
                         }`}
                       >
                         {typedAutoGrow ? 'Auto-Grow: ON' : 'Auto-Grow: OFF'}
@@ -2355,7 +2355,7 @@ export const NotesWorkspaceView: React.FC = () => {
                         onClick={handleExtendTypedPad}
                         disabled={typedPadExtraHeight >= 2400}
                         title="Add more vertical writing space to the typed note pad"
-                        className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] disabled:opacity-40 text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                        className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted disabled:opacity-40 text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                       >
                         <ArrowDownToLine className="w-3 h-3" aria-hidden="true" />
                         <span>Extend Pad</span>
@@ -2364,7 +2364,7 @@ export const NotesWorkspaceView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setTypedPadExtraHeight(0)}
-                          className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#5B6485]"
+                          className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink-muted"
                         >
                           Reset Size
                         </button>
@@ -2379,7 +2379,7 @@ export const NotesWorkspaceView: React.FC = () => {
                             ? 'Return to full all-in-one note view'
                             : 'Expand typed note pad to full focus view'
                         }
-                        className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                        className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                       >
                         {editorTab === 'type' ? (
                           <>
@@ -2398,7 +2398,7 @@ export const NotesWorkspaceView: React.FC = () => {
 
                   {showChecklistPreview ? (
                     <div
-                      className={`p-4 space-y-2 text-sm text-[#1B2340] ${
+                      className={`p-4 space-y-2 text-sm text-studio-ink ${
                         editorTab === 'type' ? 'min-h-[420px]' : 'min-h-[220px]'
                       }`}
                     >
@@ -2419,11 +2419,11 @@ export const NotesWorkspaceView: React.FC = () => {
                                     type="checkbox"
                                     checked={isChecked}
                                     onChange={() => toggleChecklistLine(idx)}
-                                    className="mt-1 rounded border-[#9AA4C4] text-[#2F3B69]"
+                                    className="mt-1 rounded border-studio-border-strong text-studio-accent-ink"
                                   />
                                   <span
                                     className={
-                                      isChecked ? 'line-through text-[#7B84A6]' : 'text-[#1B2340]'
+                                      isChecked ? 'line-through text-studio-ink-muted' : 'text-studio-ink'
                                     }
                                   >
                                     {label || 'Untitled item'}
@@ -2435,7 +2435,7 @@ export const NotesWorkspaceView: React.FC = () => {
                               return (
                                 <h4
                                   key={idx}
-                                  className="text-sm font-bold text-[#1B2340] pt-2 first:pt-0"
+                                  className="text-sm font-bold text-studio-ink pt-2 first:pt-0"
                                 >
                                   {line.replace(/^##\s+/, '')}
                                 </h4>
@@ -2448,7 +2448,7 @@ export const NotesWorkspaceView: React.FC = () => {
                             );
                           })
                         ) : (
-                          <p className="text-xs text-[#7B84A6]">
+                          <p className="text-xs text-studio-ink-muted">
                             Nothing typed yet. Add a checklist item below or switch to Edit Text.
                           </p>
                         )}
@@ -2456,19 +2456,19 @@ export const NotesWorkspaceView: React.FC = () => {
 
                       <form
                         onSubmit={handleAddChecklistItem}
-                        className="pt-3 border-t border-[#ECEEF6] flex items-center gap-2"
+                        className="pt-3 border-t border-studio-border flex items-center gap-2"
                       >
                         <input
                           type="text"
                           value={newChecklistItemDraft}
                           onChange={(e) => setNewChecklistItemDraft(e.target.value)}
                           placeholder="Add another checklist item…"
-                          className="flex-1 h-8 px-2.5 rounded border border-[#D9DDEC] bg-[#F8F9FC] text-xs text-[#1B2340] focus:outline-none focus:border-[#2F3B69] focus:bg-white"
+                          className="flex-1 h-8 px-2.5 rounded border border-studio-border bg-studio-muted/60 text-xs text-studio-ink focus:outline-none focus:border-studio-accent focus:bg-white"
                         />
                         <button
                           type="submit"
                           disabled={!newChecklistItemDraft.trim()}
-                          className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1"
+                          className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1"
                         >
                           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Add Item</span>
@@ -2487,18 +2487,18 @@ export const NotesWorkspaceView: React.FC = () => {
                       }}
                       rows={editorTab === 'type' ? 16 : 8}
                       placeholder="Type operational notes, contractor quotes, maintenance checklists (- [ ] item), or site handover details…"
-                      className={`w-full p-4 text-sm text-[#1B2340] leading-relaxed focus:outline-none bg-white block ${
+                      className={`w-full p-4 text-sm text-studio-ink leading-relaxed focus:outline-none bg-studio-surface block ${
                         typedAutoGrow ? 'overflow-hidden resize-none' : 'overflow-y-auto resize-y'
                       }`}
                     />
                   )}
 
-                  <div className="px-4 py-2 bg-[#F8F9FC] border-t border-[#D9DDEC] flex flex-wrap items-center justify-between gap-2">
+                  <div className="px-4 py-2 bg-studio-muted/60 border-t border-studio-border flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`text-[11px] tabular-nums ${
                         typedNoteStats.chars > MAX_TEXT_CONTENT_LENGTH * 0.9
-                          ? 'text-[#9A5B13] font-semibold'
-                          : 'text-[#5B6485]'
+                          ? 'text-amber-800 dark:text-amber-300 font-semibold'
+                          : 'text-studio-ink-muted'
                       }`}
                     >
                       {typedNoteStats.words.toLocaleString()} words ·{' '}
@@ -2512,7 +2512,7 @@ export const NotesWorkspaceView: React.FC = () => {
                         type="button"
                         onClick={handleExtendTypedPad}
                         disabled={typedPadExtraHeight >= 2400}
-                        className="h-7 px-3 rounded border border-[#2F3B69]/30 bg-white hover:bg-[#EEF1FA] disabled:opacity-40 text-[11px] font-semibold text-[#2F3B69] inline-flex items-center gap-1.5"
+                        className="h-7 px-3 rounded border border-studio-accent/30 bg-studio-surface hover:bg-studio-muted disabled:opacity-40 text-[11px] font-semibold text-studio-accent-ink inline-flex items-center gap-1.5"
                       >
                         <ArrowDownToLine className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Add More Writing Space</span>

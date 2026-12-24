@@ -64,8 +64,8 @@ function formatBadgeLabel(format: string): string {
 
 function formatBadgeClasses(layerKind: 'vector' | 'image'): string {
   return layerKind === 'image'
-    ? 'bg-[#ECFEFF] border-[#A5F3FC] text-[#0E7490]'
-    : 'bg-[#EEF2FF] border-[#C7D2FE] text-[#3730A3]';
+    ? 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200 dark:border-cyan-800/70 text-cyan-700 dark:text-cyan-400'
+    : 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800/70 text-indigo-800 dark:text-indigo-300';
 }
 
 /* ============================================================================
@@ -100,15 +100,15 @@ export const ParkMapLayerUploadModal: React.FC<ParkMapLayerUploadModalProps> = (
       role="dialog"
       aria-modal="true"
       aria-label="Upload Custom Map Layers"
-      className="fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-[1px] flex items-center justify-center p-3"
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-[1px] flex items-center justify-center p-3"
     >
-      <div className="bg-white border border-[#C2C8DF] rounded-lg shadow-xl w-full max-w-lg overflow-hidden">
-        <div className="px-4 py-3 bg-[#1B2340] text-white flex items-center justify-between gap-2">
+      <div className="bg-studio-surface border border-studio-border-strong rounded-lg shadow-xl w-full max-w-lg overflow-hidden">
+        <div className="px-4 py-3 bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Upload className="w-4 h-4 text-[#93C5FD]" aria-hidden="true" />
             <div>
               <h2 className="text-sm font-bold">Upload Map Layer File</h2>
-              <p className="text-[11px] text-[#C2C8DF]">
+              <p className="text-[11px] text-studio-ink-muted">
                 Import KML / KMZ, GeoJSON, GPX, or PNG / JPEG / WebP / SVG image overlays
               </p>
             </div>
@@ -118,7 +118,7 @@ export const ParkMapLayerUploadModal: React.FC<ParkMapLayerUploadModalProps> = (
             onClick={onClose}
             disabled={uploading}
             aria-label="Close upload dialog"
-            className="p-1.5 rounded text-[#C2C8DF] hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded text-studio-ink-muted hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -141,8 +141,8 @@ export const ParkMapLayerUploadModal: React.FC<ParkMapLayerUploadModalProps> = (
             }}
             className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
               draggingOver
-                ? 'border-[#2563EB] bg-[#EFF6FF]'
-                : 'border-[#C2C8DF] bg-[#F8F9FC] hover:border-[#2F3B69] hover:bg-[#F1F4FB]'
+                ? 'border-[#2563EB] bg-blue-50 dark:bg-blue-950/40'
+                : 'border-studio-border-strong bg-studio-muted/60 hover:border-studio-accent hover:bg-studio-surface-hover'
             }`}
           >
             <input
@@ -159,24 +159,24 @@ export const ParkMapLayerUploadModal: React.FC<ParkMapLayerUploadModalProps> = (
 
             {uploading ? (
               <div className="flex flex-col items-center gap-2 py-2">
-                <Loader2 className="w-7 h-7 animate-spin text-[#2F3B69]" aria-hidden="true" />
-                <p className="text-xs font-bold text-[#1B2340]">
+                <Loader2 className="w-7 h-7 animate-spin text-studio-accent-ink" aria-hidden="true" />
+                <p className="text-xs font-bold text-studio-ink">
                   Processing &amp; saving map layer to cloud…
                 </p>
-                <p className="text-[11px] text-[#5E698E]">
+                <p className="text-[11px] text-studio-ink-muted">
                   Parsing coordinates, styles, and optimizing imagery
                 </p>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-2">
-                <div className="w-10 h-10 rounded-full bg-[#EEF2FF] text-[#2F3B69] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-studio-accent-ink flex items-center justify-center">
                   <Upload className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div className="space-y-0.5">
-                  <p className="text-xs font-bold text-[#1B2340]">
+                  <p className="text-xs font-bold text-studio-ink">
                     Drop map files here, or click to browse
                   </p>
-                  <p className="text-[11px] text-[#5E698E]">
+                  <p className="text-[11px] text-studio-ink-muted">
                     You can select one or multiple files at once
                   </p>
                 </div>
@@ -185,36 +185,36 @@ export const ParkMapLayerUploadModal: React.FC<ParkMapLayerUploadModalProps> = (
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-[11px]">
-            <div className="p-2.5 rounded border border-[#D9DDEC] bg-[#FAFBFD] space-y-1">
-              <div className="font-bold text-[#1B2340] flex items-center gap-1.5">
-                <FileCode2 className="w-3.5 h-3.5 text-[#3730A3]" aria-hidden="true" />
+            <div className="p-2.5 rounded border border-studio-border bg-studio-muted/40 space-y-1">
+              <div className="font-bold text-studio-ink flex items-center gap-1.5">
+                <FileCode2 className="w-3.5 h-3.5 text-indigo-800 dark:text-indigo-300" aria-hidden="true" />
                 <span>Geospatial Vector Files</span>
               </div>
-              <p className="text-[#5E698E] leading-relaxed">
+              <p className="text-studio-ink-muted leading-relaxed">
                 <strong>.KML, .KMZ</strong> (Google Earth, council GIS, including embedded ground overlays), plus <strong>.GeoJSON</strong> &amp; <strong>.GPX</strong>. Automatically placed at exact GPS coordinates.
               </p>
             </div>
-            <div className="p-2.5 rounded border border-[#D9DDEC] bg-[#FAFBFD] space-y-1">
-              <div className="font-bold text-[#1B2340] flex items-center gap-1.5">
-                <ImageIcon className="w-3.5 h-3.5 text-[#0E7490]" aria-hidden="true" />
+            <div className="p-2.5 rounded border border-studio-border bg-studio-muted/40 space-y-1">
+              <div className="font-bold text-studio-ink flex items-center gap-1.5">
+                <ImageIcon className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
                 <span>Image Overlays</span>
               </div>
-              <p className="text-[#5E698E] leading-relaxed">
+              <p className="text-studio-ink-muted leading-relaxed">
                 <strong>.PNG, .JPG / .JPEG, .WebP, .GIF, .SVG</strong> site plans, drone photos, or service diagrams. Drag, scale, rotate, and adjust opacity directly over the satellite map.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="px-4 py-2.5 bg-[#F8F9FC] border-t border-[#D9DDEC] flex items-center justify-between">
-          <span className="text-[11px] text-[#5E698E]">
+        <div className="px-4 py-2.5 bg-studio-muted/60 border-t border-studio-border flex items-center justify-between">
+          <span className="text-[11px] text-studio-ink-muted">
             Saved layers sync across devices for this property.
           </span>
           <button
             type="button"
             disabled={uploading}
             onClick={onClose}
-            className="h-7 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-xs font-semibold text-[#1B2340]"
+            className="h-7 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-xs font-semibold text-studio-ink"
           >
             Close
           </button>
@@ -263,10 +263,10 @@ export const ParkMapLayersSubBar: React.FC<ParkMapLayersSubBarProps> = ({
   const visibleCount = layers.filter((l) => l.visible).length;
 
   return (
-    <div className="w-full max-w-full min-w-0 box-border overflow-hidden bg-[#EEF2FF] border-b border-[#C7D2FE] px-3 sm:px-4 py-2 flex flex-col gap-1.5 text-[11px] shrink-0 z-10">
+    <div className="w-full max-w-full min-w-0 box-border overflow-hidden bg-indigo-50 dark:bg-indigo-950/40 border-b border-indigo-200 dark:border-indigo-800/70 px-3 sm:px-4 py-2 flex flex-col gap-1.5 text-[11px] shrink-0 z-10">
       {/* Row 1: Custom Layers title + primary actions — dynamically wraps to fit exact map width */}
       <div className="w-full max-w-full min-w-0 flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center gap-1 font-bold text-[#3730A3] pr-1 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 font-bold text-indigo-800 dark:text-indigo-300 pr-1 whitespace-nowrap">
           <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>
             Custom Layers ({visibleCount}/{layers.length})
@@ -289,7 +289,7 @@ export const ParkMapLayersSubBar: React.FC<ParkMapLayersSubBarProps> = ({
           <button
             type="button"
             onClick={onCreateBlankKmlLayer}
-            className="h-6 px-2 rounded border border-[#A5B4FC] bg-white hover:bg-[#E0E7FF] text-[#312E81] font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+            className="h-6 px-2 rounded border border-indigo-300 dark:border-indigo-700 bg-studio-surface hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-indigo-900 dark:text-indigo-300 font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors"
             title="Create a new editable KML layer from scratch"
           >
             <FilePlus2 className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -302,8 +302,8 @@ export const ParkMapLayersSubBar: React.FC<ParkMapLayersSubBarProps> = ({
           onClick={onToggleLayersOnly}
           className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
             layersOnlyActive
-              ? 'bg-[#1B2340] border-[#1B2340] text-white'
-              : 'bg-white border-[#A5B4FC] text-[#312E81] hover:bg-[#E0E7FF]'
+              ? 'bg-slate-900 dark:bg-slate-800 border-studio-border-strong text-white'
+              : 'bg-studio-surface border-indigo-300 dark:border-indigo-700 text-indigo-900 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/60'
           }`}
           title="Hide all park sites and works pins so only active map layers are displayed"
         >
@@ -321,7 +321,7 @@ export const ParkMapLayersSubBar: React.FC<ParkMapLayersSubBarProps> = ({
           className={`h-6 px-2.5 rounded border font-semibold whitespace-nowrap ml-auto transition-colors ${
             managerOpen
               ? 'bg-[#3730A3] border-[#3730A3] text-white'
-              : 'bg-white border-[#A5B4FC] text-[#312E81] hover:bg-[#E0E7FF]'
+              : 'bg-studio-surface border-indigo-300 dark:border-indigo-700 text-indigo-900 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/60'
           }`}
         >
           {managerOpen ? 'Close Manager' : 'Manage Layers'}
@@ -330,7 +330,7 @@ export const ParkMapLayersSubBar: React.FC<ParkMapLayersSubBarProps> = ({
 
       {/* Row 2+: KML & Image Layer Headings — strictly constrained to map width, adding extra lines as needed */}
       {layers.length > 0 && (
-        <div className="w-full max-w-full min-w-0 flex flex-wrap items-start gap-1.5 pt-1.5 border-t border-[#C7D2FE]/70">
+        <div className="w-full max-w-full min-w-0 flex flex-wrap items-start gap-1.5 pt-1.5 border-t border-indigo-200/80 dark:border-indigo-800/60">
           {layers.map((layer) => {
             const isAligning = aligningLayerId === layer.id;
             const isEditingVector = editingVectorLayerId === layer.id;
@@ -339,16 +339,16 @@ export const ParkMapLayersSubBar: React.FC<ParkMapLayersSubBarProps> = ({
                 key={layer.id}
                 className={`flex items-stretch rounded border overflow-hidden max-w-full min-w-0 ${
                   isAligning || isEditingVector
-                    ? 'border-[#0284C7] bg-[#E0F2FE] text-[#0369A1]'
+                    ? 'border-[#0284C7] bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400'
                     : layer.visible
-                    ? 'border-[#818CF8] bg-white text-[#1B2340]'
-                    : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#64748B]'
+                    ? 'border-indigo-400 dark:border-indigo-600 bg-studio-surface text-studio-ink'
+                    : 'border-studio-border-strong bg-studio-muted/60 text-studio-ink-muted'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => onToggleLayerVisibility(layer)}
-                  className="min-h-6 px-2 py-0.5 flex items-center gap-1.5 font-semibold hover:bg-[#EEF2FF]/60 transition-colors min-w-0 flex-1 text-left"
+                  className="min-h-6 px-2 py-0.5 flex items-center gap-1.5 font-semibold hover:bg-indigo-50/70 dark:hover:bg-indigo-950/45 transition-colors min-w-0 flex-1 text-left"
                   title={layer.visible ? `Hide "${layer.name}"` : `Show "${layer.name}"`}
                 >
                   <span
@@ -367,7 +367,7 @@ export const ParkMapLayersSubBar: React.FC<ParkMapLayersSubBarProps> = ({
                 <button
                   type="button"
                   onClick={() => onZoomToLayer(layer)}
-                  className="min-h-6 px-1.5 border-l border-[#E2E8F0] hover:bg-[#EEF2FF] text-[#434E72] inline-flex items-center justify-center shrink-0"
+                  className="min-h-6 px-1.5 border-l border-studio-border hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-studio-ink-secondary inline-flex items-center justify-center shrink-0"
                   title={`Zoom map to "${layer.name}"`}
                 >
                   <Crosshair className="w-3 h-3" aria-hidden="true" />
@@ -376,10 +376,10 @@ export const ParkMapLayersSubBar: React.FC<ParkMapLayersSubBarProps> = ({
                   <button
                     type="button"
                     onClick={() => onEditVectorLayer(layer)}
-                    className={`min-h-6 px-1.5 border-l border-[#E2E8F0] inline-flex items-center justify-center shrink-0 transition-colors ${
+                    className={`min-h-6 px-1.5 border-l border-studio-border inline-flex items-center justify-center shrink-0 transition-colors ${
                       isEditingVector
                         ? 'bg-[#3730A3] text-white'
-                        : 'hover:bg-[#EEF2FF] text-[#3730A3]'
+                        : 'hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300'
                     }`}
                     title={`Edit or add features to "${layer.name}"`}
                   >
@@ -390,10 +390,10 @@ export const ParkMapLayersSubBar: React.FC<ParkMapLayersSubBarProps> = ({
                   <button
                     type="button"
                     onClick={() => onStartAlignLayer(layer)}
-                    className={`min-h-6 px-1.5 border-l border-[#E2E8F0] inline-flex items-center justify-center shrink-0 transition-colors ${
+                    className={`min-h-6 px-1.5 border-l border-studio-border inline-flex items-center justify-center shrink-0 transition-colors ${
                       isAligning
                         ? 'bg-[#0284C7] text-white'
-                        : 'hover:bg-[#E0F2FE] text-[#0369A1]'
+                        : 'hover:bg-sky-100 dark:hover:bg-sky-950/60 text-sky-700 dark:text-sky-400'
                     }`}
                     title={`Position, scale & rotate "${layer.name}" on map`}
                   >
@@ -519,11 +519,11 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
   };
 
   return (
-    <div className="bg-white border border-[#C7D2FE] rounded-md shadow-xs overflow-hidden">
-      <div className="px-3 py-2 bg-[#EEF2FF] border-b border-[#C7D2FE] flex flex-wrap items-center justify-between gap-1.5">
+    <div className="bg-studio-surface border border-indigo-200 dark:border-indigo-800/70 rounded-md shadow-xs overflow-hidden">
+      <div className="px-3 py-2 bg-indigo-50 dark:bg-indigo-950/40 border-b border-indigo-200 dark:border-indigo-800/70 flex flex-wrap items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Layers className="w-3.5 h-3.5 text-[#3730A3] shrink-0" aria-hidden="true" />
-          <span className="text-xs font-bold text-[#1B2340]">
+          <Layers className="w-3.5 h-3.5 text-indigo-800 dark:text-indigo-300 shrink-0" aria-hidden="true" />
+          <span className="text-xs font-bold text-studio-ink">
             Map Layers ({layers.length})
           </span>
         </div>
@@ -541,7 +541,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                     setCreatingBlank(false);
                   }
                 }}
-                className="h-6 px-2 rounded border border-[#A5B4FC] bg-white hover:bg-[#E0E7FF] text-[#312E81] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                className="h-6 px-2 rounded border border-indigo-300 dark:border-indigo-700 bg-studio-surface hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-indigo-900 dark:text-indigo-300 text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                 title="Create a blank editable KML layer"
               >
                 <FilePlus2 className="w-3 h-3" aria-hidden="true" />
@@ -561,7 +561,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
             type="button"
             onClick={onClose}
             aria-label="Close custom layers manager"
-            className="p-1 rounded text-[#434E72] hover:bg-white/70"
+            className="p-1 rounded text-studio-ink-secondary hover:bg-white/70"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -570,9 +570,9 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
 
       {/* Active Image Alignment Panel */}
       {aligningLayer && activePlacement && (
-        <div className="p-3 bg-[#F0F9FF] border-b border-[#BAE6FD] space-y-2.5 text-[11px]">
+        <div className="p-3 bg-sky-50 dark:bg-sky-950/40 border-b border-sky-200 dark:border-sky-800/70 space-y-2.5 text-[11px]">
           <div className="flex items-center justify-between gap-2">
-            <div className="font-bold text-[#0369A1] truncate">
+            <div className="font-bold text-sky-700 dark:text-sky-400 truncate">
               Aligning: {aligningLayer.name}
             </div>
             <button
@@ -583,14 +583,14 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
               Done
             </button>
           </div>
-          <p className="text-[#0C4A6E] leading-snug">
+          <p className="text-sky-900 dark:text-sky-300 leading-snug">
             Drag the blue <strong>Move</strong> handle or teal <strong>Scale / Rotate</strong>{' '}
             corner directly on the map, or fine-tune below.
           </p>
 
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-0.5">
-              <span className="text-[10px] font-semibold text-[#0C4A6E]">Width (meters)</span>
+              <span className="text-[10px] font-semibold text-sky-900 dark:text-sky-300">Width (meters)</span>
               <input
                 type="number"
                 min={5}
@@ -603,11 +603,11 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                     void onCommitImagePlacementChange(aligningLayer.id, activePlacement);
                   }
                 }}
-                className="w-full h-7 px-2 rounded border border-[#7DD3FC] bg-white font-mono text-xs text-[#1B2340]"
+                className="w-full h-7 px-2 rounded border border-sky-300 dark:border-sky-700 bg-studio-surface font-mono text-xs text-studio-ink"
               />
             </label>
             <label className="space-y-0.5">
-              <span className="text-[10px] font-semibold text-[#0C4A6E]">Height (meters)</span>
+              <span className="text-[10px] font-semibold text-sky-900 dark:text-sky-300">Height (meters)</span>
               <input
                 type="number"
                 min={5}
@@ -620,14 +620,14 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                     void onCommitImagePlacementChange(aligningLayer.id, activePlacement);
                   }
                 }}
-                className="w-full h-7 px-2 rounded border border-[#7DD3FC] bg-white font-mono text-xs text-[#1B2340]"
+                className="w-full h-7 px-2 rounded border border-sky-300 dark:border-sky-700 bg-studio-surface font-mono text-xs text-studio-ink"
               />
             </label>
           </div>
 
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-[#0C4A6E]">
+              <span className="text-[10px] font-semibold text-sky-900 dark:text-sky-300">
                 Rotation: <span className="font-mono">{activePlacement.rotationDeg.toFixed(1)}°</span>
               </span>
               <button
@@ -640,7 +640,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                   onLiveImagePlacementChange(next);
                   void onCommitImagePlacementChange(aligningLayer.id, next);
                 }}
-                className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#0369A1] hover:underline"
+                className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 dark:text-sky-400 hover:underline"
               >
                 {activePlacement.lockAspect ? (
                   <Lock className="w-3 h-3" aria-hidden="true" />
@@ -680,7 +680,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                 onLiveImagePlacementChange(next);
                 void onCommitImagePlacementChange(aligningLayer.id, next);
               }}
-              className="h-6 px-2 rounded border border-[#7DD3FC] bg-white hover:bg-[#E0F2FE] text-[#0369A1] font-semibold"
+              className="h-6 px-2 rounded border border-sky-300 dark:border-sky-700 bg-studio-surface hover:bg-sky-100 dark:hover:bg-sky-950/60 text-sky-700 dark:text-sky-400 font-semibold"
             >
               Center on Park
             </button>
@@ -694,7 +694,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                 onLiveImagePlacementChange(next);
                 void onCommitImagePlacementChange(aligningLayer.id, next);
               }}
-              className="h-6 px-2 rounded border border-[#7DD3FC] bg-white hover:bg-[#E0F2FE] text-[#0369A1] font-semibold inline-flex items-center gap-1"
+              className="h-6 px-2 rounded border border-sky-300 dark:border-sky-700 bg-studio-surface hover:bg-sky-100 dark:hover:bg-sky-950/60 text-sky-700 dark:text-sky-400 font-semibold inline-flex items-center gap-1"
             >
               <RotateCcw className="w-3 h-3" aria-hidden="true" />
               <span>0° North</span>
@@ -712,11 +712,11 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
       )}
 
       {/* Layer List */}
-      <div className="divide-y divide-[#EEF0F7] max-h-[380px] overflow-y-auto">
+      <div className="divide-y divide-studio-border max-h-[380px] overflow-y-auto">
         {layers.length === 0 ? (
           <div className="p-4 text-center space-y-2">
-            <p className="text-xs font-semibold text-[#1B2340]">No custom layers uploaded yet</p>
-            <p className="text-[11px] text-[#5E698E]">
+            <p className="text-xs font-semibold text-studio-ink">No custom layers uploaded yet</p>
+            <p className="text-[11px] text-studio-ink-muted">
               Upload KML / KMZ boundary or utility files, or PNG / JPEG site plans to overlay them
               directly on the map.
             </p>
@@ -741,7 +741,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                       setCreatingBlank(false);
                     }
                   }}
-                  className="h-7 px-3 rounded border border-[#A5B4FC] bg-white hover:bg-[#EEF2FF] text-[#312E81] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-7 px-3 rounded border border-indigo-300 dark:border-indigo-700 bg-studio-surface hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-indigo-900 dark:text-indigo-300 text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>New KML Layer</span>
@@ -766,8 +766,8 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                         onClick={() => void onUpdateLayer(layer.id, { visible: !layer.visible })}
                         className={`p-0.5 rounded transition-colors shrink-0 mt-0.5 ${
                           layer.visible
-                            ? 'text-[#3730A3] hover:bg-[#EEF2FF]'
-                            : 'text-[#94A3B8] hover:bg-[#F1F5F9]'
+                            ? 'text-indigo-800 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
+                            : 'text-[#94A3B8] hover:bg-studio-surface-hover'
                         }`}
                         title={layer.visible ? 'Hide layer' : 'Show layer'}
                       >
@@ -777,7 +777,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                           <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
                         )}
                       </button>
-                      <span className="font-bold text-[#1B2340] break-words leading-snug">
+                      <span className="font-bold text-studio-ink break-words leading-snug">
                         {layer.name}
                       </span>
                       <span
@@ -788,7 +788,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                         {formatBadgeLabel(layer.sourceFormat)}
                       </span>
                     </div>
-                    <div className="text-[10px] text-[#5E698E] pl-5 break-words leading-snug">
+                    <div className="text-[10px] text-studio-ink-muted pl-5 break-words leading-snug">
                       {layer.layerKind === 'image'
                         ? `${Math.round(layer.imagePlacement.widthMeters)}m × ${Math.round(
                             layer.imagePlacement.heightMeters
@@ -805,7 +805,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                     <button
                       type="button"
                       onClick={() => onZoomToLayer(layer)}
-                      className="p-1 rounded border border-[#D9DDEC] bg-white hover:bg-[#EEF2FF] text-[#2F3B69]"
+                      className="p-1 rounded border border-studio-border bg-studio-surface hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-studio-accent-ink"
                       title="Zoom map to layer"
                     >
                       <Crosshair className="w-3 h-3" aria-hidden="true" />
@@ -814,7 +814,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                       <button
                         type="button"
                         onClick={() => onDownloadKml(layer)}
-                        className="p-1 rounded border border-[#D9DDEC] bg-white hover:bg-[#EEF2FF] text-[#3730A3]"
+                        className="p-1 rounded border border-studio-border bg-studio-surface hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300"
                         title="Download this layer as a .KML file"
                       >
                         <Download className="w-3 h-3" aria-hidden="true" />
@@ -829,7 +829,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                         className={`h-6 px-1.5 rounded border text-[10px] font-semibold inline-flex items-center gap-1 ${
                           isAligning
                             ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                            : 'bg-white border-[#7DD3FC] text-[#0369A1] hover:bg-[#E0F2FE]'
+                            : 'bg-studio-surface border-sky-300 dark:border-sky-700 text-sky-700 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-950/60'
                         }`}
                         title="Drag, scale, and rotate this image overlay on the map"
                       >
@@ -849,7 +849,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                             setNotesDraft(layer.notes);
                           }
                         }}
-                        className="p-1 rounded border border-[#D9DDEC] bg-white hover:bg-[#F4F5FA] text-[#434E72]"
+                        className="p-1 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-studio-ink-secondary"
                         title="Rename or edit layer notes"
                       >
                         <Edit3 className="w-3 h-3" aria-hidden="true" />
@@ -859,7 +859,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(layer.id)}
-                        className="p-1 rounded border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C]"
+                        className="p-1 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/60 text-red-700 dark:text-red-400"
                         title="Delete layer"
                       >
                         <Trash2 className="w-3 h-3" aria-hidden="true" />
@@ -870,7 +870,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
 
                 {/* Opacity Slider & Optional Vector Color Picker */}
                 <div className="flex items-center gap-2 pl-5">
-                  <span className="text-[10px] text-[#5E698E] w-12 shrink-0">
+                  <span className="text-[10px] text-studio-ink-muted w-12 shrink-0">
                     Opacity {Math.round(layer.opacity * 100)}%
                   </span>
                   <input
@@ -891,7 +891,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                       aria-label={`Accent color for ${layer.name}`}
                       value={layer.color}
                       onChange={(e) => void onUpdateLayer(layer.id, { color: e.target.value })}
-                      className="w-5 h-5 rounded border border-[#C2C8DF] cursor-pointer p-0 bg-transparent"
+                      className="w-5 h-5 rounded border border-studio-border-strong cursor-pointer p-0 bg-transparent"
                       title="Default layer accent color"
                     />
                   )}
@@ -902,7 +902,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                   <div className="pl-5 space-y-1.5 pt-0.5">
                     {canEdit && (
                       <div className="flex flex-wrap items-center gap-1">
-                        <span className="text-[10px] font-semibold text-[#5E698E] mr-0.5">
+                        <span className="text-[10px] font-semibold text-studio-ink-muted mr-0.5">
                           Add:
                         </span>
                         <button
@@ -914,7 +914,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                             activeVectorDraft.mode === 'create' &&
                             activeVectorDraft.kind === 'point'
                               ? 'bg-[#3730A3] border-[#3730A3] text-white'
-                              : 'bg-white border-[#C7D2FE] text-[#3730A3] hover:bg-[#EEF2FF]'
+                              : 'bg-studio-surface border-indigo-200 dark:border-indigo-800/70 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
                           }`}
                           title="Add a new placemark point to this KML layer"
                         >
@@ -930,7 +930,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                             activeVectorDraft.mode === 'create' &&
                             activeVectorDraft.kind === 'line'
                               ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                              : 'bg-white border-[#BAE6FD] text-[#0369A1] hover:bg-[#F0F9FF]'
+                              : 'bg-studio-surface border-sky-200 dark:border-sky-800/70 text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/50'
                           }`}
                           title="Draw a new line/path on this KML layer"
                         >
@@ -946,7 +946,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                             activeVectorDraft.mode === 'create' &&
                             activeVectorDraft.kind === 'polygon'
                               ? 'bg-[#0F766E] border-[#0F766E] text-white'
-                              : 'bg-white border-[#99F6E4] text-[#0F766E] hover:bg-[#F0FDFA]'
+                              : 'bg-studio-surface border-teal-200 dark:border-teal-800/70 text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/50'
                           }`}
                           title="Draw a new polygon/zone on this KML layer"
                         >
@@ -960,7 +960,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                               prev === layer.id ? null : layer.id
                             )
                           }
-                          className="h-5 px-1.5 rounded border border-[#D9DDEC] bg-[#FAFBFD] hover:bg-[#EEF2FF] text-[#434E72] text-[10px] font-semibold inline-flex items-center gap-0.5 ml-auto"
+                          className="h-5 px-1.5 rounded border border-studio-border bg-studio-muted/40 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-studio-ink-secondary text-[10px] font-semibold inline-flex items-center gap-0.5 ml-auto"
                         >
                           {expandedFeaturesLayerId === layer.id ? (
                             <ChevronDown className="w-3 h-3" aria-hidden="true" />
@@ -980,7 +980,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                             prev === layer.id ? null : layer.id
                           )
                         }
-                        className="h-5 px-1.5 rounded border border-[#D9DDEC] bg-[#FAFBFD] hover:bg-[#EEF2FF] text-[#434E72] text-[10px] font-semibold inline-flex items-center gap-0.5"
+                        className="h-5 px-1.5 rounded border border-studio-border bg-studio-muted/40 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-studio-ink-secondary text-[10px] font-semibold inline-flex items-center gap-0.5"
                       >
                         {expandedFeaturesLayerId === layer.id ? (
                           <ChevronDown className="w-3 h-3" aria-hidden="true" />
@@ -992,9 +992,9 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                     )}
 
                     {expandedFeaturesLayerId === layer.id && (
-                      <div className="rounded border border-[#E2E8F0] bg-[#FAFBFD] divide-y divide-[#EEF0F7] max-h-44 overflow-y-auto">
+                      <div className="rounded border border-studio-border bg-studio-muted/40 divide-y divide-studio-border max-h-44 overflow-y-auto">
                         {layer.vectorItems.length === 0 ? (
-                          <div className="p-2 text-[10px] text-[#5E698E] italic">
+                          <div className="p-2 text-[10px] text-studio-ink-muted italic">
                             No features yet. Use + Point, + Line, or + Polygon above to add to this
                             layer.
                           </div>
@@ -1011,7 +1011,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                               <div
                                 key={item.id}
                                 className={`px-2 py-1 flex items-center justify-between gap-1.5 ${
-                                  isActiveItem ? 'bg-[#EEF2FF]' : ''
+                                  isActiveItem ? 'bg-indigo-50 dark:bg-indigo-950/40' : ''
                                 }`}
                               >
                                 <button
@@ -1024,16 +1024,16 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                                       item,
                                     })
                                   }
-                                  className="min-w-0 flex-1 flex items-center gap-1.5 text-left hover:text-[#3730A3]"
+                                  className="min-w-0 flex-1 flex items-center gap-1.5 text-left hover:text-indigo-800 dark:hover:text-indigo-300"
                                 >
                                   <span
                                     className="w-2 h-2 rounded-full shrink-0 border border-black/15"
                                     style={{ backgroundColor: item.color }}
                                   />
-                                  <span className="text-[9px] font-mono font-bold text-[#64748B] shrink-0">
+                                  <span className="text-[9px] font-mono font-bold text-studio-ink-muted shrink-0">
                                     {kindTag}
                                   </span>
-                                  <span className="truncate font-medium text-[#1B2340]">
+                                  <span className="truncate font-medium text-studio-ink">
                                     {item.name}
                                   </span>
                                 </button>
@@ -1042,7 +1042,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                                     <button
                                       type="button"
                                       onClick={() => onStartEditVectorFeature(layer, item)}
-                                      className="p-0.5 rounded text-[#3730A3] hover:bg-[#E0E7FF]"
+                                      className="p-0.5 rounded text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/60"
                                       title={`Edit "${item.name}"`}
                                     >
                                       <Edit3 className="w-3 h-3" aria-hidden="true" />
@@ -1050,7 +1050,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteItemKey(itemKey)}
-                                      className="p-0.5 rounded text-[#B91C1C] hover:bg-[#FEE2E2]"
+                                      className="p-0.5 rounded text-red-700 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950/60"
                                       title={`Delete "${item.name}"`}
                                     >
                                       <Trash2 className="w-3 h-3" aria-hidden="true" />
@@ -1062,7 +1062,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteItemKey(null)}
-                                      className="px-1.5 py-0.5 rounded border border-[#D9DDEC] bg-white text-[9px] font-semibold text-[#434E72]"
+                                      className="px-1.5 py-0.5 rounded border border-studio-border bg-studio-surface text-[9px] font-semibold text-studio-ink-secondary"
                                     >
                                       No
                                     </button>
@@ -1102,7 +1102,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                       onChange={(e) => setNameDraft(e.target.value)}
                       maxLength={140}
                       placeholder="Layer name"
-                      className="w-full h-7 px-2 rounded border border-[#C2C8DF] text-xs text-[#1B2340]"
+                      className="w-full h-7 px-2 rounded border border-studio-border-strong text-xs text-studio-ink"
                     />
                     <textarea
                       rows={2}
@@ -1110,13 +1110,13 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                       onChange={(e) => setNotesDraft(e.target.value)}
                       maxLength={2000}
                       placeholder="Layer notes (source, date, reference…)"
-                      className="w-full px-2 py-1 rounded border border-[#C2C8DF] text-[11px] text-[#1B2340]"
+                      className="w-full px-2 py-1 rounded border border-studio-border-strong text-[11px] text-studio-ink"
                     />
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         type="button"
                         onClick={() => setEditingMetaId(null)}
-                        className="h-6 px-2 rounded border border-[#D9DDEC] text-[#434E72] font-semibold"
+                        className="h-6 px-2 rounded border border-studio-border text-studio-ink-secondary font-semibold"
                       >
                         Cancel
                       </button>
@@ -1135,7 +1135,7 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
                             setBusyId(null);
                           }
                         }}
-                        className="h-6 px-2.5 rounded bg-[#2F3B69] text-white font-semibold"
+                        className="h-6 px-2.5 rounded bg-studio-accent text-white font-semibold"
                       >
                         Save
                       </button>
@@ -1145,15 +1145,15 @@ export const ParkMapLayersManagerCard: React.FC<ParkMapLayersManagerCardProps> =
 
                 {/* Confirm Delete Row */}
                 {isConfirmingDel && (
-                  <div className="pl-5 pt-1 flex items-center justify-between gap-2 bg-[#FEF2F2] border border-[#FECACA] rounded px-2 py-1.5">
-                    <span className="text-[11px] font-semibold text-[#B91C1C]">
+                  <div className="pl-5 pt-1 flex items-center justify-between gap-2 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 rounded px-2 py-1.5">
+                    <span className="text-[11px] font-semibold text-red-700 dark:text-red-400">
                       Remove this layer permanently?
                     </span>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="h-6 px-2 rounded border border-[#D9DDEC] bg-white text-[#434E72] font-semibold"
+                        className="h-6 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary font-semibold"
                       >
                         Cancel
                       </button>
@@ -1209,57 +1209,57 @@ export const ParkMapVectorFeatureInspectorCard: React.FC<{
   }, [item.id, selection.layerId]);
 
   return (
-    <div className="bg-white border border-[#C7D2FE] rounded-md shadow-xs overflow-hidden text-xs">
-      <div className="px-3 py-2 bg-[#EEF2FF] border-b border-[#C7D2FE] flex items-center justify-between gap-2">
+    <div className="bg-studio-surface border border-indigo-200 dark:border-indigo-800/70 rounded-md shadow-xs overflow-hidden text-xs">
+      <div className="px-3 py-2 bg-indigo-50 dark:bg-indigo-950/40 border-b border-indigo-200 dark:border-indigo-800/70 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <span
             className="w-2.5 h-2.5 rounded-full shrink-0"
             style={{ backgroundColor: item.color }}
           />
-          <span className="font-bold text-[#1B2340] truncate">{item.name}</span>
+          <span className="font-bold text-studio-ink truncate">{item.name}</span>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close layer feature inspector"
-          className="p-1 rounded text-[#434E72] hover:bg-white/70"
+          className="p-1 rounded text-studio-ink-secondary hover:bg-white/70"
         >
           <X className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
       <div className="p-3 space-y-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="px-1.5 py-0.5 rounded bg-[#EEF2FF] text-[#3730A3] font-semibold">
+          <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 font-semibold">
             {layerName} ({sourceFormat.toUpperCase()})
           </span>
-          <span className="px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#475569] font-semibold capitalize">
+          <span className="px-1.5 py-0.5 rounded bg-studio-muted text-studio-ink-secondary font-semibold capitalize">
             {item.kind}
           </span>
           {lengthMeters !== null && (
-            <span className="font-mono text-[#1B2340] font-semibold">~{lengthMeters} m</span>
+            <span className="font-mono text-studio-ink font-semibold">~{lengthMeters} m</span>
           )}
           {areaSqM !== null && (
-            <span className="font-mono text-[#1B2340] font-semibold">~{areaSqM} m²</span>
+            <span className="font-mono text-studio-ink font-semibold">~{areaSqM} m²</span>
           )}
         </div>
 
         {firstPt && (
-          <div className="font-mono text-[10px] text-[#5E698E]">
+          <div className="font-mono text-[10px] text-studio-ink-muted">
             GPS: {firstPt.lat.toFixed(6)}, {firstPt.lng.toFixed(6)}
             {item.points.length > 1 ? ` (${item.points.length} vertices)` : ''}
           </div>
         )}
 
         {item.description ? (
-          <div className="p-2 rounded bg-[#F8F9FC] border border-[#E5E8F3] text-[#1B2340] whitespace-pre-wrap leading-relaxed max-h-40 overflow-y-auto">
+          <div className="p-2 rounded bg-studio-muted/60 border border-studio-border text-studio-ink whitespace-pre-wrap leading-relaxed max-h-40 overflow-y-auto">
             {item.description}
           </div>
         ) : (
-          <p className="text-[#5E698E] italic">No additional attributes or description in file.</p>
+          <p className="text-studio-ink-muted italic">No additional attributes or description in file.</p>
         )}
 
         {canEdit && (onEdit || onDelete) && (
-          <div className="pt-1.5 border-t border-[#EEF0F7] flex flex-wrap items-center gap-1.5">
+          <div className="pt-1.5 border-t border-studio-border flex flex-wrap items-center gap-1.5">
             {onEdit && (
               <button
                 type="button"
@@ -1276,22 +1276,22 @@ export const ParkMapVectorFeatureInspectorCard: React.FC<{
                 type="button"
                 disabled={saving}
                 onClick={() => setConfirmDelete(true)}
-                className="h-7 px-2.5 rounded border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-semibold inline-flex items-center gap-1 ml-auto disabled:opacity-50"
+                className="h-7 px-2.5 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/60 text-red-700 dark:text-red-400 text-[11px] font-semibold inline-flex items-center gap-1 ml-auto disabled:opacity-50"
               >
                 <Trash2 className="w-3 h-3" aria-hidden="true" />
                 <span>Delete</span>
               </button>
             )}
             {onDelete && confirmDelete && (
-              <div className="w-full flex items-center justify-between gap-2 bg-[#FEF2F2] border border-[#FECACA] rounded px-2 py-1.5 mt-1">
-                <span className="text-[11px] font-semibold text-[#B91C1C]">
+              <div className="w-full flex items-center justify-between gap-2 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 rounded px-2 py-1.5 mt-1">
+                <span className="text-[11px] font-semibold text-red-700 dark:text-red-400">
                   Remove from layer?
                 </span>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="h-6 px-2 rounded border border-[#D9DDEC] bg-white text-[#434E72] font-semibold"
+                    className="h-6 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary font-semibold"
                   >
                     Cancel
                   </button>
@@ -1364,7 +1364,7 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
           void onSave();
         }
       }}
-      className="bg-white border border-[#818CF8] rounded-md shadow-xs overflow-hidden text-xs"
+      className="bg-studio-surface border border-indigo-400 dark:border-indigo-600 rounded-md shadow-xs overflow-hidden text-xs"
     >
       <div className="px-3 py-2 bg-[#3730A3] text-white flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
@@ -1396,7 +1396,7 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
       <div className="p-3 space-y-2.5 text-[11px]">
         {/* Name */}
         <label className="block space-y-1">
-          <span className="font-semibold text-[#1B2340]">Feature Name</span>
+          <span className="font-semibold text-studio-ink">Feature Name</span>
           <input
             type="text"
             required
@@ -1410,26 +1410,26 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
                 ? 'Power Trench, Boundary Fence'
                 : 'Works Zone, Car Park Area'
             }`}
-            className="w-full h-7 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+            className="w-full h-7 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
           />
         </label>
 
         {/* Description / Notes */}
         <label className="block space-y-1">
-          <span className="font-semibold text-[#1B2340]">Description / Notes</span>
+          <span className="font-semibold text-studio-ink">Description / Notes</span>
           <textarea
             rows={2}
             maxLength={800}
             value={draft.description}
             onChange={(e) => onChange((prev) => ({ ...prev, description: e.target.value }))}
             placeholder="Optional details saved inside the KML feature…"
-            className="w-full px-2 py-1 rounded border border-[#C2C8DF] bg-white text-[11px] text-[#1B2340]"
+            className="w-full px-2 py-1 rounded border border-studio-border-strong bg-studio-surface text-[11px] text-studio-ink"
           />
         </label>
 
         {/* Style: Color + Width / Opacity */}
         <div className="space-y-1.5">
-          <span className="font-semibold text-[#1B2340] block">Color &amp; Style</span>
+          <span className="font-semibold text-studio-ink block">Color &amp; Style</span>
           <div className="flex flex-wrap items-center gap-1.5">
             {VECTOR_COLOR_SWATCHES.map((swatch) => (
               <button
@@ -1439,7 +1439,7 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
                 aria-label={`Set color ${swatch}`}
                 className={`w-5 h-5 rounded-full border-2 transition-transform ${
                   draft.color.toLowerCase() === swatch.toLowerCase()
-                    ? 'border-[#1B2340] scale-110'
+                    ? 'border-studio-border-strong scale-110'
                     : 'border-white shadow-xs'
                 }`}
                 style={{ backgroundColor: swatch }}
@@ -1450,7 +1450,7 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
               aria-label="Custom feature color"
               value={draft.color}
               onChange={(e) => onChange((prev) => ({ ...prev, color: e.target.value }))}
-              className="w-6 h-5 rounded border border-[#C2C8DF] cursor-pointer p-0 bg-transparent ml-auto"
+              className="w-6 h-5 rounded border border-studio-border-strong cursor-pointer p-0 bg-transparent ml-auto"
               title="Custom color"
             />
           </div>
@@ -1458,9 +1458,9 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
           {draft.kind !== 'point' && (
             <div className="grid grid-cols-2 gap-2 pt-1">
               <label className="space-y-0.5">
-                <span className="text-[10px] text-[#5E698E] flex justify-between">
+                <span className="text-[10px] text-studio-ink-muted flex justify-between">
                   <span>Line Width</span>
-                  <span className="font-mono font-semibold text-[#1B2340]">
+                  <span className="font-mono font-semibold text-studio-ink">
                     {draft.strokeWidth}px
                   </span>
                 </span>
@@ -1479,9 +1479,9 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
 
               {draft.kind === 'polygon' && (
                 <label className="space-y-0.5">
-                  <span className="text-[10px] text-[#5E698E] flex justify-between">
+                  <span className="text-[10px] text-studio-ink-muted flex justify-between">
                     <span>Fill Opacity</span>
-                    <span className="font-mono font-semibold text-[#1B2340]">
+                    <span className="font-mono font-semibold text-studio-ink">
                       {Math.round(draft.fillOpacity * 100)}%
                     </span>
                   </span>
@@ -1506,18 +1506,18 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
         </div>
 
         {/* Geometry Controls */}
-        <div className="p-2 rounded bg-[#F8F9FC] border border-[#D9DDEC] space-y-2">
+        <div className="p-2 rounded bg-studio-muted/60 border border-studio-border space-y-2">
           {draft.kind === 'point' ? (
             <>
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-[#1B2340]">Pin Location</span>
+                <span className="font-semibold text-studio-ink">Pin Location</span>
                 <button
                   type="button"
                   onClick={onPickPointOnMap}
                   className={`h-6 px-2 rounded border text-[10px] font-semibold inline-flex items-center gap-1 ${
                     isAddingOnMap
                       ? 'bg-[#D97706] border-[#D97706] text-white'
-                      : 'bg-white border-[#C7D2FE] text-[#3730A3] hover:bg-[#EEF2FF]'
+                      : 'bg-studio-surface border-indigo-200 dark:border-indigo-800/70 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
                   }`}
                 >
                   <Crosshair className="w-3 h-3" aria-hidden="true" />
@@ -1527,7 +1527,7 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
               {firstPt ? (
                 <div className="grid grid-cols-2 gap-1.5">
                   <label className="space-y-0.5">
-                    <span className="text-[10px] text-[#5E698E]">Latitude</span>
+                    <span className="text-[10px] text-studio-ink-muted">Latitude</span>
                     <input
                       type="number"
                       step="0.000001"
@@ -1540,11 +1540,11 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
                           points: [{ lat: val, lng: firstPt.lng }],
                         }));
                       }}
-                      className="w-full h-6 px-1.5 rounded border border-[#C2C8DF] bg-white font-mono text-[11px]"
+                      className="w-full h-6 px-1.5 rounded border border-studio-border-strong bg-studio-surface font-mono text-[11px]"
                     />
                   </label>
                   <label className="space-y-0.5">
-                    <span className="text-[10px] text-[#5E698E]">Longitude</span>
+                    <span className="text-[10px] text-studio-ink-muted">Longitude</span>
                     <input
                       type="number"
                       step="0.000001"
@@ -1557,32 +1557,32 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
                           points: [{ lat: firstPt.lat, lng: val }],
                         }));
                       }}
-                      className="w-full h-6 px-1.5 rounded border border-[#C2C8DF] bg-white font-mono text-[11px]"
+                      className="w-full h-6 px-1.5 rounded border border-studio-border-strong bg-studio-surface font-mono text-[11px]"
                     />
                   </label>
                 </div>
               ) : (
-                <p className="text-[10px] text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded px-2 py-1">
+                <p className="text-[10px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded px-2 py-1">
                   Click anywhere on the map to drop this pin.
                 </p>
               )}
-              <p className="text-[10px] text-[#5E698E]">
+              <p className="text-[10px] text-studio-ink-muted">
                 Tip: Drag the pin directly on the satellite map to fine-tune its position.
               </p>
             </>
           ) : (
             <>
               <div className="flex items-center justify-between gap-2">
-                <div className="font-semibold text-[#1B2340]">
+                <div className="font-semibold text-studio-ink">
                   Vertices: <span className="font-mono">{draft.points.length}</span>
-                  <span className="text-[#5E698E] font-normal">
+                  <span className="text-studio-ink-muted font-normal">
                     /{MAX_LAYER_POINTS_PER_ITEM}
                   </span>
                   {lengthMeters !== null && (
-                    <span className="ml-1.5 font-mono text-[#0369A1]">~{lengthMeters} m</span>
+                    <span className="ml-1.5 font-mono text-sky-700 dark:text-sky-400">~{lengthMeters} m</span>
                   )}
                   {areaSqM !== null && (
-                    <span className="ml-1.5 font-mono text-[#0F766E]">~{areaSqM} m²</span>
+                    <span className="ml-1.5 font-mono text-teal-700 dark:text-teal-400">~{areaSqM} m²</span>
                   )}
                 </div>
                 <button
@@ -1591,7 +1591,7 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
                   className={`h-6 px-2 rounded border text-[10px] font-semibold ${
                     isAddingOnMap
                       ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                      : 'bg-white border-[#C7D2FE] text-[#3730A3] hover:bg-[#EEF2FF]'
+                      : 'bg-studio-surface border-indigo-200 dark:border-indigo-800/70 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
                   }`}
                 >
                   {isAddingOnMap ? 'Adding on Map…' : '+ Click Map to Add'}
@@ -1602,7 +1602,7 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
                   type="button"
                   disabled={draft.points.length === 0}
                   onClick={onUndoLastPoint}
-                  className="h-6 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#EEF2FF] text-[#1B2340] font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className="h-6 px-2 rounded border border-studio-border bg-studio-surface hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-studio-ink font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <Undo2 className="w-3 h-3" aria-hidden="true" />
                   <span>Undo Last</span>
@@ -1611,18 +1611,18 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
                   type="button"
                   disabled={draft.points.length === 0}
                   onClick={onClearPoints}
-                  className="h-6 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#FEF2F2] text-[#B91C1C] font-semibold disabled:opacity-40"
+                  className="h-6 px-2 rounded border border-studio-border bg-studio-surface hover:bg-red-50 dark:hover:bg-red-950/50 text-red-700 dark:text-red-400 font-semibold disabled:opacity-40"
                 >
                   Clear All
                 </button>
               </div>
-              <p className="text-[10px] text-[#5E698E] leading-snug">
+              <p className="text-[10px] text-studio-ink-muted leading-snug">
                 Click map to append points, drag numbered handles to reshape, click{' '}
                 <strong>+</strong> midpoints to insert a corner, or double-click a handle to remove
                 it.
               </p>
               {!hasEnoughPoints && (
-                <p className="text-[10px] text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded px-2 py-1">
+                <p className="text-[10px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded px-2 py-1">
                   Add at least {minPoints} points on the map to save this {kindLabel.toLowerCase()}.
                 </p>
               )}
@@ -1636,7 +1636,7 @@ export const ParkMapVectorFeatureEditorCard: React.FC<ParkMapVectorFeatureEditor
             type="button"
             disabled={saving}
             onClick={onCancel}
-            className="h-7 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F4F5FA] text-[#434E72] font-semibold"
+            className="h-7 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink-secondary font-semibold"
           >
             Cancel
           </button>

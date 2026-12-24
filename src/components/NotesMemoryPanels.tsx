@@ -37,12 +37,12 @@ import { getHobartTodayIso } from '../services/parkPlanningService';
 // =============================================================================
 
 const SPEAKER_TEXT_COLORS = [
-  'text-[#2F3B69]',
-  'text-[#0F766E]',
-  'text-[#B45309]',
-  'text-[#6D28D9]',
-  'text-[#0369A1]',
-  'text-[#BE123C]',
+  'text-studio-accent-ink',
+  'text-teal-700 dark:text-teal-400',
+  'text-amber-700 dark:text-amber-400',
+  'text-violet-700 dark:text-violet-400',
+  'text-sky-700 dark:text-sky-400',
+  'text-rose-700 dark:text-rose-400',
 ];
 
 interface SpeakerTranscriptPanelProps {
@@ -97,9 +97,9 @@ export const SpeakerTranscriptPanel: React.FC<SpeakerTranscriptPanelProps> = ({
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs">
-          <span className="font-bold text-[#1B2340]">Transcript</span>
+          <span className="font-bold text-studio-ink">Transcript</span>
           {segments.length > 0 && (
-            <span className="text-[11px] text-[#5E698E] tabular-nums">
+            <span className="text-[11px] text-studio-ink-muted tabular-nums">
               {uniqueSpeakers.size} {uniqueSpeakers.size === 1 ? 'speaker' : 'speakers'} ·{' '}
               {segments.length} turns
             </span>
@@ -108,14 +108,14 @@ export const SpeakerTranscriptPanel: React.FC<SpeakerTranscriptPanelProps> = ({
 
         <div className="flex items-center gap-1.5">
           {segments.length > 0 && (
-            <div className="inline-flex items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC]">
+            <div className="inline-flex items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border">
               <button
                 type="button"
                 onClick={() => setViewMode('timeline')}
                 className={`h-6 px-2 rounded text-[11px] font-semibold transition-colors ${
                   viewMode === 'timeline'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 Dialogue
@@ -125,8 +125,8 @@ export const SpeakerTranscriptPanel: React.FC<SpeakerTranscriptPanelProps> = ({
                 onClick={() => setViewMode('raw')}
                 className={`h-6 px-2 rounded text-[11px] font-semibold transition-colors ${
                   viewMode === 'raw'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 Edit Text
@@ -138,10 +138,10 @@ export const SpeakerTranscriptPanel: React.FC<SpeakerTranscriptPanelProps> = ({
             <button
               type="button"
               onClick={onCopyTranscript}
-              className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+              className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
             >
               {copied ? (
-                <Check className="w-3 h-3 text-[#15803D]" aria-hidden="true" />
+                <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
               ) : (
                 <ClipboardCopy className="w-3 h-3" aria-hidden="true" />
               )}
@@ -153,8 +153,8 @@ export const SpeakerTranscriptPanel: React.FC<SpeakerTranscriptPanelProps> = ({
 
       {/* Tap-to-rename Speaker Bar */}
       {viewMode === 'timeline' && uniqueSpeakers.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#5E698E] pb-1 border-b border-[#E5E8F3]">
-          <span className="inline-flex items-center gap-1 font-medium text-[#434E72]">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-studio-ink-muted pb-1 border-b border-studio-border">
+          <span className="inline-flex items-center gap-1 font-medium text-studio-ink-secondary">
             <Users className="w-3.5 h-3.5" aria-hidden="true" />
             Rename speakers:
           </span>
@@ -177,18 +177,18 @@ export const SpeakerTranscriptPanel: React.FC<SpeakerTranscriptPanelProps> = ({
                     maxLength={48}
                     autoFocus
                     placeholder="e.g. Dave (Plumber)"
-                    className="h-6 px-2 rounded border border-[#2F3B69] bg-white text-xs text-[#1B2340] w-36 focus:outline-none"
+                    className="h-6 px-2 rounded border border-studio-accent bg-studio-surface text-xs text-studio-ink w-36 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="h-6 px-2 rounded bg-[#2F3B69] text-white text-[11px] font-semibold"
+                    className="h-6 px-2 rounded bg-studio-accent text-white text-[11px] font-semibold"
                   >
                     Apply
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingSpeaker(null)}
-                    className="h-6 px-1.5 rounded border border-[#D9DDEC] text-[#434E72] text-[11px]"
+                    className="h-6 px-1.5 rounded border border-studio-border text-studio-ink-secondary text-[11px]"
                     aria-label="Cancel rename"
                   >
                     <X className="w-3 h-3" aria-hidden="true" />
@@ -213,7 +213,7 @@ export const SpeakerTranscriptPanel: React.FC<SpeakerTranscriptPanelProps> = ({
       )}
 
       {viewMode === 'timeline' && segments.length > 0 ? (
-        <div className="max-h-[300px] overflow-y-auto divide-y divide-[#E5E8F3] border border-[#D9DDEC] rounded bg-[#FCFDFF]">
+        <div className="max-h-[300px] overflow-y-auto divide-y divide-studio-border border border-studio-border rounded bg-studio-surface">
           {segments.map((seg) => {
             const idx = uniqueSpeakers.get(seg.speaker) ?? 0;
             const colorClass = SPEAKER_TEXT_COLORS[idx % SPEAKER_TEXT_COLORS.length];
@@ -228,11 +228,11 @@ export const SpeakerTranscriptPanel: React.FC<SpeakerTranscriptPanelProps> = ({
                   >
                     {seg.speaker}
                   </button>
-                  <span className="text-[10px] font-mono tabular-nums text-[#7B84A6]">
+                  <span className="text-[10px] font-mono tabular-nums text-studio-ink-muted">
                     {seg.timestamp}
                   </span>
                 </div>
-                <p className="text-[#1B2340] leading-relaxed whitespace-pre-wrap">{seg.text}</p>
+                <p className="text-studio-ink leading-relaxed whitespace-pre-wrap">{seg.text}</p>
               </div>
             );
           })}
@@ -244,7 +244,7 @@ export const SpeakerTranscriptPanel: React.FC<SpeakerTranscriptPanelProps> = ({
           onChange={(e) => onChangeRawTranscript(e.target.value)}
           rows={7}
           placeholder="Record a conversation or upload audio above—speaker-labeled transcripts appear here automatically, or paste/edit text directly."
-          className="w-full p-3 rounded border border-[#D9DDEC] bg-[#FCFDFF] text-xs text-[#1B2340] leading-relaxed focus:outline-none focus:border-[#2F3B69] resize-y"
+          className="w-full p-3 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink leading-relaxed focus:outline-none focus:border-studio-accent resize-y"
         />
       )}
     </div>
@@ -381,15 +381,15 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
     if (items.length === 0) return null;
     return (
       <section className="space-y-2">
-        <div className="flex items-center justify-between border-b border-[#E5E8F3] pb-1.5">
+        <div className="flex items-center justify-between border-b border-studio-border pb-1.5">
           <h3 className={`text-xs font-bold ${accentTextClass}`}>
             {heading}{' '}
-            <span className="font-mono tabular-nums font-normal text-[#5E698E]">
+            <span className="font-mono tabular-nums font-normal text-studio-ink-muted">
               ({items.length})
             </span>
           </h3>
         </div>
-        <div className="divide-y divide-[#E5E8F3] bg-white border border-[#D9DDEC] rounded-md">
+        <div className="divide-y divide-studio-border bg-studio-surface border border-studio-border rounded-md">
           {items.map(({ noteId, noteTitle, reminder }) => {
             const effectiveDate = reminder.snoozedUntil || reminder.dueDate;
             const matchedFeature = reminder.siteRef
@@ -398,10 +398,10 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
             const isPushing = pushingReminderId === reminder.id;
             const prioTextClass =
               reminder.priority === 'Urgent'
-                ? 'text-[#B91C1C] font-bold'
+                ? 'text-red-700 dark:text-red-400 font-bold'
                 : reminder.priority === 'High'
-                ? 'text-[#C2410C] font-semibold'
-                : 'text-[#5E698E]';
+                ? 'text-orange-700 dark:text-orange-400 font-semibold'
+                : 'text-studio-ink-muted';
 
             return (
               <div
@@ -417,8 +417,8 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
                     }
                     className={`mt-0.5 w-5 h-5 rounded border shrink-0 inline-flex items-center justify-center transition-colors ${
                       reminder.completed
-                        ? 'bg-[#15803D] border-[#15803D] text-white'
-                        : 'bg-white border-[#9AA4C4] hover:border-[#2F3B69] text-transparent'
+                        ? 'bg-[#15803D] border-emerald-600 dark:border-emerald-500 text-white'
+                        : 'bg-studio-surface border-studio-border-strong hover:border-studio-accent text-transparent'
                     }`}
                   >
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -428,13 +428,13 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
                     <p
                       className={`text-sm leading-snug ${
                         reminder.completed
-                          ? 'line-through text-[#7B84A6]'
-                          : 'text-[#1B2340] font-medium'
+                          ? 'line-through text-studio-ink-muted'
+                          : 'text-studio-ink font-medium'
                       }`}
                     >
                       {reminder.text}
                     </p>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                       <span className={prioTextClass}>{reminder.priority} priority</span>
                       {effectiveDate && (
                         <>
@@ -447,7 +447,7 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
                       {reminder.siteRef && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono text-[#0F766E] font-semibold">
+                          <span className="font-mono text-teal-700 dark:text-teal-400 font-semibold">
                             {reminder.siteRef}
                             {matchedFeature ? ` (${matchedFeature.code})` : ''}
                           </span>
@@ -463,7 +463,7 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenSourceNote(noteId)}
-                        className="text-[#2F3B69] hover:underline inline-flex items-center gap-0.5 font-medium"
+                        className="text-studio-accent-ink hover:underline inline-flex items-center gap-0.5 font-medium"
                       >
                         <span className="truncate max-w-[180px]">{noteTitle}</span>
                         <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -486,9 +486,9 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
                           )
                         }
                         title="Snooze by 1 day"
-                        className="h-7 px-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                        className="h-7 px-2 rounded border border-studio-border bg-studio-muted/60 hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                       >
-                        <Clock className="w-3 h-3 text-[#5E698E]" aria-hidden="true" />
+                        <Clock className="w-3 h-3 text-studio-ink-muted" aria-hidden="true" />
                         <span>+1d</span>
                       </button>
                       <button
@@ -501,7 +501,7 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
                           )
                         }
                         title="Snooze by 3 days"
-                        className="h-7 px-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340]"
+                        className="h-7 px-2 rounded border border-studio-border bg-studio-muted/60 hover:bg-studio-muted text-[11px] font-semibold text-studio-ink"
                       >
                         +3d
                       </button>
@@ -512,14 +512,14 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
                     type="button"
                     onClick={() => downloadReminderIcs(reminder, noteTitle)}
                     title="Download calendar reminder (.ics) for Apple Calendar, Google Calendar, or Outlook"
-                    className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                    className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                   >
-                    <CalendarPlus className="w-3 h-3 text-[#0284C7]" aria-hidden="true" />
+                    <CalendarPlus className="w-3 h-3 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                     <span>Calendar</span>
                   </button>
 
                   {reminder.pushedToMapNoteId ? (
-                    <span className="h-7 px-2 text-[11px] font-semibold text-[#15803D] inline-flex items-center gap-1">
+                    <span className="h-7 px-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>On Park Map</span>
                     </span>
@@ -533,7 +533,7 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
                           ? `Attach as a works note on ${matchedFeature.label} in Park Planning Map`
                           : 'Attach as a works note in Park Planning Map'
                       }
-                      className="h-7 px-2 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] disabled:opacity-50 text-[11px] font-semibold text-[#2F3B69] inline-flex items-center gap-1"
+                      className="h-7 px-2 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted disabled:opacity-50 text-[11px] font-semibold text-studio-accent-ink inline-flex items-center gap-1"
                     >
                       <MapPin className="w-3 h-3" aria-hidden="true" />
                       <span>{isPushing ? 'Sending…' : 'To Park Map'}</span>
@@ -545,7 +545,7 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
                     onClick={() => void onDeleteReminder(noteId, reminder.id)}
                     title="Remove reminder"
                     aria-label="Remove reminder"
-                    className="h-7 w-7 rounded border border-[#D9DDEC] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#5E698E] hover:text-[#B91C1C] inline-flex items-center justify-center"
+                    className="h-7 w-7 rounded border border-studio-border bg-studio-surface hover:bg-red-50 dark:hover:bg-red-950/50 hover:border-red-300 dark:hover:border-red-700 text-studio-ink-muted hover:text-red-700 dark:hover:text-red-400 inline-flex items-center justify-center"
                   >
                     <Trash2 className="w-3 h-3" aria-hidden="true" />
                   </button>
@@ -566,27 +566,27 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto space-y-5">
-      <div className="bg-white border border-[#D9DDEC] rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-studio-surface border border-studio-border rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <Bell className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-            <h2 className="text-sm font-bold text-[#1B2340]">Stay Ahead · Follow-Up Reminders</h2>
+            <Bell className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+            <h2 className="text-sm font-bold text-studio-ink">Stay Ahead · Follow-Up Reminders</h2>
           </div>
-          <p className="text-xs text-[#5E698E] tabular-nums">
+          <p className="text-xs text-studio-ink-muted tabular-nums">
             {openCount} open · {buckets.overdue.length} overdue · {buckets.dueToday.length} due
             today · {buckets.completed.length} completed
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC]">
+          <div className="inline-flex items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border">
             <button
               type="button"
               onClick={() => setScope('all')}
               className={`h-7 px-2.5 rounded text-xs font-semibold transition-colors ${
                 scope === 'all'
-                  ? 'bg-white text-[#1B2340] shadow-xs'
-                  : 'text-[#434E72] hover:text-[#1B2340]'
+                  ? 'bg-studio-surface text-studio-ink shadow-xs'
+                  : 'text-studio-ink-secondary hover:text-studio-ink'
               }`}
             >
               All Notes
@@ -597,8 +597,8 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
               onClick={() => setScope('current')}
               className={`h-7 px-2.5 rounded text-xs font-semibold transition-colors disabled:opacity-40 ${
                 scope === 'current'
-                  ? 'bg-white text-[#1B2340] shadow-xs'
-                  : 'text-[#434E72] hover:text-[#1B2340]'
+                  ? 'bg-studio-surface text-studio-ink shadow-xs'
+                  : 'text-studio-ink-secondary hover:text-studio-ink'
               }`}
             >
               Current Note
@@ -609,7 +609,7 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
             type="button"
             onClick={() => setShowAddForm((v) => !v)}
             disabled={!activeNote}
-            className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Add Reminder</span>
@@ -620,16 +620,16 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
       {showAddForm && activeNote && (
         <form
           onSubmit={(e) => void handleCreateSubmit(e)}
-          className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-3"
+          className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-3"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#1B2340]">
+            <span className="text-xs font-bold text-studio-ink">
               New Reminder on “{activeNote.title}”
             </span>
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="text-xs text-[#5E698E] hover:text-[#1B2340]"
+              className="text-xs text-studio-ink-muted hover:text-studio-ink"
             >
               Cancel
             </button>
@@ -641,7 +641,7 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
             placeholder="e.g. Confirm plumber arrival for Site 24 water tap repair…"
-            className="w-full h-9 px-3 rounded border border-[#D9DDEC] text-xs text-[#1B2340] focus:outline-none focus:border-[#2F3B69]"
+            className="w-full h-9 px-3 rounded border border-studio-border text-xs text-studio-ink focus:outline-none focus:border-studio-accent"
           />
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
             <input
@@ -649,13 +649,13 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
               aria-label="Due date"
               value={newDueDate}
               onChange={(e) => setNewDueDate(e.target.value)}
-              className="h-8 px-2.5 rounded border border-[#D9DDEC] text-xs text-[#1B2340]"
+              className="h-8 px-2.5 rounded border border-studio-border text-xs text-studio-ink"
             />
             <select
               aria-label="Priority"
               value={newPriority}
               onChange={(e) => setNewPriority(e.target.value as NoteReminderPriority)}
-              className="h-8 px-2 rounded border border-[#D9DDEC] text-xs text-[#1B2340] bg-white"
+              className="h-8 px-2 rounded border border-studio-border text-xs text-studio-ink bg-studio-surface"
             >
               <option value="Low">Low priority</option>
               <option value="Medium">Medium priority</option>
@@ -668,7 +668,7 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
               value={newSiteRef}
               onChange={(e) => setNewSiteRef(e.target.value)}
               placeholder="Site / Cabin (e.g. Site 24)"
-              className="h-8 px-2.5 rounded border border-[#D9DDEC] text-xs text-[#1B2340]"
+              className="h-8 px-2.5 rounded border border-studio-border text-xs text-studio-ink"
             />
             <input
               type="text"
@@ -676,14 +676,14 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
               value={newAssignee}
               onChange={(e) => setNewAssignee(e.target.value)}
               placeholder="Owner / Contractor"
-              className="h-8 px-2.5 rounded border border-[#D9DDEC] text-xs text-[#1B2340]"
+              className="h-8 px-2.5 rounded border border-studio-border text-xs text-studio-ink"
             />
           </div>
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={adding || !newText.trim()}
-              className="h-8 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-45 text-white text-xs font-semibold"
+              className="h-8 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-45 text-white text-xs font-semibold"
             >
               {adding ? 'Saving…' : 'Save Reminder'}
             </button>
@@ -692,9 +692,9 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
       )}
 
       {openCount === 0 && buckets.completed.length === 0 ? (
-        <div className="bg-white border border-[#D9DDEC] rounded-md p-8 text-center space-y-2">
-          <p className="text-sm font-bold text-[#1B2340]">No reminders extracted yet</p>
-          <p className="text-xs text-[#5E698E] max-w-md mx-auto">
+        <div className="bg-studio-surface border border-studio-border rounded-md p-8 text-center space-y-2">
+          <p className="text-sm font-bold text-studio-ink">No reminders extracted yet</p>
+          <p className="text-xs text-studio-ink-muted max-w-md mx-auto">
             Record a conversation or run <strong>Analyze &amp; Extract Memories</strong> on any
             note—commitments, follow-ups, and dates will appear here automatically ready to check
             off, snooze, add to calendar, or send to the Park Planning Map.
@@ -702,17 +702,17 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
         </div>
       ) : (
         <div className="space-y-5">
-          {renderGroup('Overdue', buckets.overdue, 'text-[#B91C1C]')}
-          {renderGroup('Due Today', buckets.dueToday, 'text-[#B45309]')}
-          {renderGroup('Upcoming', buckets.upcoming, 'text-[#1B2340]')}
-          {renderGroup('Unscheduled Follow-Ups', buckets.unscheduled, 'text-[#434E72]')}
+          {renderGroup('Overdue', buckets.overdue, 'text-red-700 dark:text-red-400')}
+          {renderGroup('Due Today', buckets.dueToday, 'text-amber-700 dark:text-amber-400')}
+          {renderGroup('Upcoming', buckets.upcoming, 'text-studio-ink')}
+          {renderGroup('Unscheduled Follow-Ups', buckets.unscheduled, 'text-studio-ink-secondary')}
 
           {buckets.completed.length > 0 && (
             <div className="pt-2">
               <button
                 type="button"
                 onClick={() => setShowCompleted((v) => !v)}
-                className="text-xs font-semibold text-[#434E72] hover:text-[#1B2340]"
+                className="text-xs font-semibold text-studio-ink-secondary hover:text-studio-ink"
               >
                 {showCompleted
                   ? `Hide Completed (${buckets.completed.length})`
@@ -720,7 +720,7 @@ export const RemindersQueuePanel: React.FC<RemindersQueuePanelProps> = ({
               </button>
               {showCompleted && (
                 <div className="mt-2">
-                  {renderGroup('Completed', buckets.completed, 'text-[#15803D]')}
+                  {renderGroup('Completed', buckets.completed, 'text-emerald-700 dark:text-emerald-400')}
                 </div>
               )}
             </div>
@@ -788,20 +788,20 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
   return (
     <div className="max-w-6xl mx-auto space-y-5">
       {/* Daily / Weekly Operational Digest */}
-      <section className="bg-white border border-[#D9DDEC] rounded-md p-4 sm:p-5 space-y-4">
+      <section className="bg-studio-surface border border-studio-border rounded-md p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <h2 className="text-sm font-bold text-[#1B2340]">
+            <h2 className="text-sm font-bold text-studio-ink">
               Daily &amp; Weekly Operational Digest
             </h2>
-            <p className="text-xs text-[#5E698E]">
+            <p className="text-xs text-studio-ink-muted">
               Roll up everything captured across voice memos, typed notes, and sketches into one
               handover brief.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC]">
+            <div className="inline-flex items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border">
               {(
                 [
                   { id: 'today', label: 'Today' },
@@ -816,8 +816,8 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
                   onClick={() => onChangeDigestRange(opt.id)}
                   className={`h-7 px-2.5 rounded text-xs font-semibold transition-colors ${
                     digestRange === opt.id
-                      ? 'bg-white text-[#1B2340] shadow-xs'
-                      : 'text-[#434E72] hover:text-[#1B2340]'
+                      ? 'bg-studio-surface text-studio-ink shadow-xs'
+                      : 'text-studio-ink-secondary hover:text-studio-ink'
                   }`}
                 >
                   {opt.label}
@@ -829,7 +829,7 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
               type="button"
               disabled={digestLoading || notes.length === 0}
               onClick={onGenerateDigest}
-              className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${digestLoading ? 'animate-spin' : ''}`}
@@ -841,23 +841,23 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
         </div>
 
         {digest ? (
-          <div className="border-t border-[#E5E8F3] pt-4 space-y-4">
+          <div className="border-t border-studio-border pt-4 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-1">
-                <p className="text-[11px] font-semibold text-[#5E698E] tabular-nums">
+                <p className="text-[11px] font-semibold text-studio-ink-muted tabular-nums">
                   {digest.rangeLabel} · Synthesised from {digest.noteCount}{' '}
                   {digest.noteCount === 1 ? 'note' : 'notes'}
                 </p>
-                <h3 className="text-base font-bold text-[#1B2340]">{digest.headline}</h3>
+                <h3 className="text-base font-bold text-studio-ink">{digest.headline}</h3>
               </div>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={onCopyDigest}
-                  className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                  className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink inline-flex items-center gap-1"
                 >
                   {copiedDigest ? (
-                    <Check className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                    <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                   ) : (
                     <ClipboardCopy className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
@@ -866,7 +866,7 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
                 <button
                   type="button"
                   onClick={onSaveDigestAsNote}
-                  className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-xs font-semibold text-[#2F3B69] inline-flex items-center gap-1"
+                  className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted text-xs font-semibold text-studio-accent-ink inline-flex items-center gap-1"
                 >
                   <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Save as Note</span>
@@ -874,13 +874,13 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
               </div>
             </div>
 
-            <p className="text-sm text-[#1B2340] leading-relaxed">{digest.executiveBrief}</p>
+            <p className="text-sm text-studio-ink leading-relaxed">{digest.executiveBrief}</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
               {digest.topDecisions.length > 0 && (
                 <div className="space-y-1.5">
-                  <h4 className="text-xs font-bold text-[#1B2340]">Key Decisions</h4>
-                  <ul className="space-y-1 text-xs text-[#303B5E] list-disc pl-4">
+                  <h4 className="text-xs font-bold text-studio-ink">Key Decisions</h4>
+                  <ul className="space-y-1 text-xs text-studio-ink-secondary list-disc pl-4">
                     {digest.topDecisions.map((d, i) => (
                       <li key={i}>{d}</li>
                     ))}
@@ -889,8 +889,8 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
               )}
               {digest.openFollowUps.length > 0 && (
                 <div className="space-y-1.5">
-                  <h4 className="text-xs font-bold text-[#1B2340]">Open Follow-Ups</h4>
-                  <ul className="space-y-1 text-xs text-[#303B5E] list-disc pl-4">
+                  <h4 className="text-xs font-bold text-studio-ink">Open Follow-Ups</h4>
+                  <ul className="space-y-1 text-xs text-studio-ink-secondary list-disc pl-4">
                     {digest.openFollowUps.map((f, i) => (
                       <li key={i}>{f}</li>
                     ))}
@@ -899,16 +899,16 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
               )}
               {digest.activeSites.length > 0 && (
                 <div className="space-y-1.5">
-                  <h4 className="text-xs font-bold text-[#1B2340]">Sites &amp; Areas Mentioned</h4>
-                  <p className="text-xs text-[#303B5E] font-mono leading-relaxed">
+                  <h4 className="text-xs font-bold text-studio-ink">Sites &amp; Areas Mentioned</h4>
+                  <p className="text-xs text-studio-ink-secondary font-mono leading-relaxed">
                     {digest.activeSites.join(' · ')}
                   </p>
                 </div>
               )}
               {digest.patterns.length > 0 && (
                 <div className="space-y-1.5">
-                  <h4 className="text-xs font-bold text-[#1B2340]">Patterns &amp; Watch-Items</h4>
-                  <ul className="space-y-1 text-xs text-[#303B5E] list-disc pl-4">
+                  <h4 className="text-xs font-bold text-studio-ink">Patterns &amp; Watch-Items</h4>
+                  <ul className="space-y-1 text-xs text-studio-ink-secondary list-disc pl-4">
                     {digest.patterns.map((p, i) => (
                       <li key={i}>{p}</li>
                     ))}
@@ -918,7 +918,7 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
             </div>
           </div>
         ) : (
-          <p className="text-xs text-[#5E698E] border-t border-[#E5E8F3] pt-3">
+          <p className="text-xs text-studio-ink-muted border-t border-studio-border pt-3">
             Choose a timeframe above and click <strong>Generate Digest</strong> to build an
             end-of-day or weekly handover brief from your notes.
           </p>
@@ -927,13 +927,13 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
 
       {/* Active Note Structured Memory Cards */}
       {activeNote && (
-        <section className="bg-white border border-[#D9DDEC] rounded-md p-4 sm:p-5 space-y-3">
+        <section className="bg-studio-surface border border-studio-border rounded-md p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-[#1B2340]">
+              <h2 className="text-sm font-bold text-studio-ink">
                 Memories from “{activeNote.title}”
               </h2>
-              <p className="text-xs text-[#5E698E]">
+              <p className="text-xs text-studio-ink-muted">
                 Decisions, people, sites, and key details extracted automatically.
               </p>
             </div>
@@ -941,7 +941,7 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
               type="button"
               disabled={analyzing}
               onClick={onRunFullAnalysis}
-              className="h-8 px-3 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] disabled:opacity-45 text-xs font-semibold text-[#2F3B69] inline-flex items-center gap-1.5"
+              className="h-8 px-3 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted disabled:opacity-45 text-xs font-semibold text-studio-accent-ink inline-flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{analyzing ? 'Extracting…' : 'Refresh Memories'}</span>
@@ -949,36 +949,36 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
           </div>
 
           {hasMemories ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-[#E5E8F3] pt-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-studio-border pt-3">
               <div className="space-y-1">
-                <h3 className="text-xs font-bold text-[#1B2340]">Key Decisions</h3>
+                <h3 className="text-xs font-bold text-studio-ink">Key Decisions</h3>
                 {activeMemories.keyDecisions.length > 0 ? (
-                  <ul className="space-y-1 text-xs text-[#303B5E] list-disc pl-4">
+                  <ul className="space-y-1 text-xs text-studio-ink-secondary list-disc pl-4">
                     {activeMemories.keyDecisions.map((item, i) => (
                       <li key={i}>{item}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-[#7B84A6]">None recorded in this note.</p>
+                  <p className="text-xs text-studio-ink-muted">None recorded in this note.</p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-xs font-bold text-[#1B2340]">Highlights &amp; Key Facts</h3>
+                <h3 className="text-xs font-bold text-studio-ink">Highlights &amp; Key Facts</h3>
                 {activeMemories.highlights.length > 0 ? (
-                  <ul className="space-y-1 text-xs text-[#303B5E] list-disc pl-4">
+                  <ul className="space-y-1 text-xs text-studio-ink-secondary list-disc pl-4">
                     {activeMemories.highlights.map((item, i) => (
                       <li key={i}>{item}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-[#7B84A6]">None recorded in this note.</p>
+                  <p className="text-xs text-studio-ink-muted">None recorded in this note.</p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-xs font-bold text-[#1B2340]">People &amp; Contractors</h3>
-                <p className="text-xs text-[#303B5E]">
+                <h3 className="text-xs font-bold text-studio-ink">People &amp; Contractors</h3>
+                <p className="text-xs text-studio-ink-secondary">
                   {activeMemories.peopleMentioned.length > 0
                     ? activeMemories.peopleMentioned.join(' · ')
                     : 'None detected.'}
@@ -986,8 +986,8 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-xs font-bold text-[#1B2340]">Sites &amp; Locations</h3>
-                <p className="text-xs font-mono text-[#0F766E]">
+                <h3 className="text-xs font-bold text-studio-ink">Sites &amp; Locations</h3>
+                <p className="text-xs font-mono text-teal-700 dark:text-teal-400">
                   {activeMemories.sitesMentioned.length > 0
                     ? activeMemories.sitesMentioned.join(' · ')
                     : 'None detected.'}
@@ -995,7 +995,7 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[#5E698E] border-t border-[#E5E8F3] pt-3">
+            <p className="text-xs text-studio-ink-muted border-t border-studio-border pt-3">
               No structured memories extracted yet for this note. Click{' '}
               <strong>Refresh Memories</strong> to extract decisions, people, sites, and reminders.
             </p>
@@ -1005,9 +1005,9 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
 
       {/* Property-Wide Recent Memory Feed */}
       {recentMemoryFeed.length > 0 && (
-        <section className="bg-white border border-[#D9DDEC] rounded-md p-4 sm:p-5 space-y-3">
-          <h2 className="text-sm font-bold text-[#1B2340]">Recent Memory Feed</h2>
-          <div className="divide-y divide-[#E5E8F3]">
+        <section className="bg-studio-surface border border-studio-border rounded-md p-4 sm:p-5 space-y-3">
+          <h2 className="text-sm font-bold text-studio-ink">Recent Memory Feed</h2>
+          <div className="divide-y divide-studio-border">
             {recentMemoryFeed.map((note) => (
               <div
                 key={note.id}
@@ -1018,18 +1018,18 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectNote(note.id)}
-                      className="font-bold text-[#2F3B69] hover:underline text-left"
+                      className="font-bold text-studio-accent-ink hover:underline text-left"
                     >
                       {note.title}
                     </button>
-                    <span className="text-[11px] text-[#5E698E]">
+                    <span className="text-[11px] text-studio-ink-muted">
                       {note.category}
                       {note.memories.sitesMentioned.length > 0
                         ? ` · ${note.memories.sitesMentioned.slice(0, 3).join(', ')}`
                         : ''}
                     </span>
                   </div>
-                  <p className="text-xs text-[#303B5E] leading-relaxed">
+                  <p className="text-xs text-studio-ink-secondary leading-relaxed">
                     {[...note.memories.keyDecisions, ...note.memories.highlights]
                       .slice(0, 2)
                       .join(' · ')}
@@ -1038,7 +1038,7 @@ export const MemoriesAndDigestPanel: React.FC<MemoriesAndDigestPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectNote(note.id)}
-                  className="text-xs font-semibold text-[#2F3B69] hover:underline shrink-0 inline-flex items-center gap-0.5 self-start"
+                  className="text-xs font-semibold text-studio-accent-ink hover:underline shrink-0 inline-flex items-center gap-0.5 self-start"
                 >
                   <span>Open</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1105,15 +1105,15 @@ export const AskNotesPanel: React.FC<AskNotesPanelProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto space-y-4">
-      <div className="bg-white border border-[#D9DDEC] rounded-md p-4 sm:p-5 space-y-3">
+      <div className="bg-studio-surface border border-studio-border rounded-md p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-          <h2 className="text-sm font-bold text-[#1B2340]">Ask My Notes</h2>
-          <span className="text-xs text-[#5E698E] tabular-nums">
+          <MessageSquare className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+          <h2 className="text-sm font-bold text-studio-ink">Ask My Notes</h2>
+          <span className="text-xs text-studio-ink-muted tabular-nums">
             · Searching {notes.length} {notes.length === 1 ? 'saved note' : 'saved notes'}
           </span>
         </div>
-        <p className="text-xs text-[#5E698E]">
+        <p className="text-xs text-studio-ink-muted">
           Ask plain-English questions across your typed notes, voice transcripts, OCR&apos;d
           handwriting, memories, and reminders. Answers link directly back to the source notes.
         </p>
@@ -1125,12 +1125,12 @@ export const AskNotesPanel: React.FC<AskNotesPanelProps> = ({
             onChange={(e) => setQueryInput(e.target.value)}
             maxLength={600}
             placeholder="e.g. What did the electrician quote for Cabin 4 or Site 24?"
-            className="flex-1 h-10 px-3 rounded border border-[#D9DDEC] bg-[#F8F9FC] focus:bg-white focus:border-[#2F3B69] focus:outline-none text-sm text-[#1B2340]"
+            className="flex-1 h-10 px-3 rounded border border-studio-border bg-studio-muted/60 focus:bg-white focus:border-studio-accent focus:outline-none text-sm text-studio-ink"
           />
           <button
             type="submit"
             disabled={asking || !queryInput.trim() || notes.length === 0}
-            className="h-10 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0"
+            className="h-10 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0"
           >
             <Send className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{asking ? 'Searching…' : 'Ask Notes'}</span>
@@ -1145,7 +1145,7 @@ export const AskNotesPanel: React.FC<AskNotesPanelProps> = ({
                 type="button"
                 disabled={asking || notes.length === 0}
                 onClick={() => void onAskQuestion(q)}
-                className="text-left text-xs text-[#2F3B69] bg-[#F8F9FC] hover:bg-[#ECEDF7] border border-[#D9DDEC] rounded px-2.5 py-1.5 transition-colors disabled:opacity-45"
+                className="text-left text-xs text-studio-accent-ink bg-studio-muted/60 hover:bg-studio-muted border border-studio-border rounded px-2.5 py-1.5 transition-colors disabled:opacity-45"
               >
                 {q}
               </button>
@@ -1159,22 +1159,22 @@ export const AskNotesPanel: React.FC<AskNotesPanelProps> = ({
           {history.map((turn) => (
             <div
               key={turn.id}
-              className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-3"
+              className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-3"
             >
-              <div className="flex items-baseline justify-between gap-2 border-b border-[#E5E8F3] pb-2">
-                <p className="text-sm font-bold text-[#1B2340]">{turn.question}</p>
-                <span className="text-[11px] font-mono tabular-nums text-[#7B84A6] shrink-0">
+              <div className="flex items-baseline justify-between gap-2 border-b border-studio-border pb-2">
+                <p className="text-sm font-bold text-studio-ink">{turn.question}</p>
+                <span className="text-[11px] font-mono tabular-nums text-studio-ink-muted shrink-0">
                   {turn.timestampLabel}
                 </span>
               </div>
 
-              <div className="text-sm text-[#1B2340] leading-relaxed whitespace-pre-wrap">
+              <div className="text-sm text-studio-ink leading-relaxed whitespace-pre-wrap">
                 {turn.answer}
               </div>
 
               {turn.citedNoteIds.length > 0 && (
-                <div className="pt-1 border-t border-[#E5E8F3] flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-semibold text-[#5E698E]">Sources:</span>
+                <div className="pt-1 border-t border-studio-border flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-semibold text-studio-ink-muted">Sources:</span>
                   {turn.citedNoteIds.map((id) => {
                     const matched = noteLookup.get(id);
                     if (!matched) return null;
@@ -1183,7 +1183,7 @@ export const AskNotesPanel: React.FC<AskNotesPanelProps> = ({
                         key={id}
                         type="button"
                         onClick={() => onOpenNote(id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[#2F3B69] font-semibold"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted text-studio-accent-ink font-semibold"
                       >
                         <span>{matched.title}</span>
                         <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
@@ -1195,14 +1195,14 @@ export const AskNotesPanel: React.FC<AskNotesPanelProps> = ({
 
               {turn.followUpSuggestions.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[11px] text-[#5E698E] mr-1">Follow up:</span>
+                  <span className="text-[11px] text-studio-ink-muted mr-1">Follow up:</span>
                   {turn.followUpSuggestions.map((s) => (
                     <button
                       key={s}
                       type="button"
                       disabled={asking}
                       onClick={() => void onAskQuestion(s)}
-                      className="text-[11px] text-[#2F3B69] hover:underline font-medium"
+                      className="text-[11px] text-studio-accent-ink hover:underline font-medium"
                     >
                       {s}
                     </button>

@@ -1,24 +1,88 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-studio-canvas: var(--studio-canvas);
+  --color-studio-shell: var(--studio-shell);
+  --color-studio-surface: var(--studio-surface);
+  --color-studio-surface-hover: var(--studio-surface-hover);
+  --color-studio-muted: var(--studio-muted);
+  --color-studio-border: var(--studio-border);
+  --color-studio-border-strong: var(--studio-border-strong);
+  --color-studio-ink: var(--studio-ink);
+  --color-studio-ink-secondary: var(--studio-ink-secondary);
+  --color-studio-ink-muted: var(--studio-ink-muted);
+  --color-studio-accent: var(--studio-accent);
+  --color-studio-accent-hover: var(--studio-accent-hover);
+  --color-studio-accent-tint: var(--studio-accent-tint);
+  --color-studio-accent-ink: var(--studio-accent-ink);
+}
 
 @layer base {
   :root {
     --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
-    --hba-navy: #2F3B69;
-    --hba-navy-hover: #232D54;
-    --hba-ink: #1B2340;
-    --hba-canvas: #F4F5FA;
+
+    /* HBA Studio Family — Light Theme */
+    color-scheme: light;
+    --studio-canvas: #F3F6FB;
+    --studio-shell: #FFFFFF;
+    --studio-surface: #FFFFFF;
+    --studio-surface-hover: #F8FAFC;
+    --studio-muted: #EEF2F8;
+    --studio-border: #DCE4F0;
+    --studio-border-strong: #C2D0E4;
+    --studio-ink: #0F172A;
+    --studio-ink-secondary: #334155;
+    --studio-ink-muted: #64748B;
+    --studio-accent: #2563EB;
+    --studio-accent-hover: #1D4ED8;
+    --studio-accent-tint: #EFF6FF;
+    --studio-accent-ink: #1D4ED8;
+
+    --hba-navy: #2563EB;
+    --hba-navy-hover: #1D4ED8;
+    --hba-ink: var(--studio-ink);
+    --hba-canvas: var(--studio-canvas);
+  }
+
+  .dark {
+    /* HBA Studio Family — Dark Navy Theme (BI Studio & Maintenance Studio aligned) */
+    color-scheme: dark;
+    --studio-canvas: #0B1220;
+    --studio-shell: #0F172A;
+    --studio-surface: #131D31;
+    --studio-surface-hover: #192640;
+    --studio-muted: #182338;
+    --studio-border: #23324D;
+    --studio-border-strong: #32466B;
+    --studio-ink: #F1F5F9;
+    --studio-ink-secondary: #CBD5E1;
+    --studio-ink-muted: #94A3B8;
+    --studio-accent: #2563EB;
+    --studio-accent-hover: #3B82F6;
+    --studio-accent-tint: #172542;
+    --studio-accent-ink: #60A5FA;
+
+    --hba-navy: #2563EB;
+    --hba-navy-hover: #3B82F6;
+    --hba-ink: var(--studio-ink);
+    --hba-canvas: var(--studio-canvas);
   }
 
   html,
   body,
   #root {
     height: 100%;
-    background-color: #F4F5FA;
-    color: #1B2340;
+    background-color: var(--studio-canvas);
+    color: var(--studio-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
   }
 
   h1,
@@ -44,36 +108,49 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #2F3B69;
+    outline: 2px solid var(--studio-accent);
     outline-offset: 2px;
   }
 }
 
 /* =========================================================================
-   Scoped styles for integrated HBA Admin Hub operational modules
+   Scoped styles for integrated HBA Hub operational modules
    (Today, Enquiries, Guests, Tasks, Operational Snapshot Reports, Automations)
-   Isolated inside .hba-hub-scope so Tailwind utilities remain unaffected.
+   Isolated inside .hba-hub-scope and synchronized with Studio Light & Dark themes.
    ========================================================================= */
 .hba-hub-scope {
-  --hba-primary: #2F3B69;
-  --hba-primary-dark: #232D50;
-  --hba-primary-light: #E8EBF5;
+  --hba-primary: var(--studio-accent);
+  --hba-primary-dark: var(--studio-accent-ink);
+  --hba-primary-light: var(--studio-accent-tint);
   --hba-on-primary: #FFFFFF;
-  --hba-background: #F4F6FA;
-  --hba-surface: #FFFFFF;
-  --hba-border: #DDE1EC;
-  --hba-text: #20263A;
-  --hba-text-muted: #5E667A;
-  --hba-accent: #DCE2F4;
-  --hba-success: #34725E;
-  --hba-warning: #805500;
-  --hba-danger: #A23535;
+  --hba-background: var(--studio-canvas);
+  --hba-surface: var(--studio-surface);
+  --hba-surface-subtle: var(--studio-muted);
+  --hba-border: var(--studio-border);
+  --hba-text: var(--studio-ink);
+  --hba-text-muted: var(--studio-ink-muted);
+  --hba-accent: var(--studio-accent-tint);
+  --hba-success: #15803D;
+  --hba-success-bg: #ECFDF5;
+  --hba-warning: #B45309;
+  --hba-warning-bg: #FFFBEB;
+  --hba-danger: #B91C1C;
+  --hba-danger-bg: #FEF2F2;
   color: var(--hba-text);
+}
+
+.dark .hba-hub-scope {
+  --hba-success: #4ADE80;
+  --hba-success-bg: rgba(22, 163, 74, 0.16);
+  --hba-warning: #FBBF24;
+  --hba-warning-bg: rgba(217, 119, 6, 0.18);
+  --hba-danger: #F87171;
+  --hba-danger-bg: rgba(220, 38, 38, 0.18);
 }
 
 .hba-hub-scope .content {
   padding: 20px 24px 32px;
-  max-width: 1360px;
+  max-width: 1380px;
   margin: 0 auto;
   min-width: 0;
 }
@@ -112,7 +189,7 @@
 .hba-hub-scope .panelhead button {
   background: none;
   border: 0;
-  color: var(--hba-primary);
+  color: var(--hba-primary-dark);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -169,6 +246,7 @@
   border-collapse: collapse;
   text-align: left;
   font-size: 12px;
+  color: var(--hba-text);
 }
 
 .hba-hub-scope .tablepanel th {
@@ -176,7 +254,7 @@
   font-size: 11px;
   font-weight: 700;
   color: var(--hba-text-muted);
-  background: #F8F9FC;
+  background: var(--hba-surface-subtle);
   border-bottom: 1px solid var(--hba-border);
   white-space: nowrap;
 }
@@ -219,10 +297,10 @@
 .hba-hub-scope .pill {
   display: inline-block;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
-  background: #E6F2EC;
+  background: var(--hba-success-bg);
   color: var(--hba-success);
   white-space: nowrap;
 }
@@ -238,13 +316,13 @@
 }
 
 .hba-hub-scope .statusPill.warn {
-  background: #FFF3DB;
+  background: var(--hba-warning-bg);
   color: var(--hba-warning);
 }
 
 .hba-hub-scope .statusPill.urgent {
-  background: #FBE4E4;
-  color: #8A1F1F;
+  background: var(--hba-danger-bg);
+  color: var(--hba-danger);
   font-weight: 700;
 }
 
@@ -265,7 +343,7 @@
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: #FFF3DB;
+  background: var(--hba-warning-bg);
   color: var(--hba-warning);
   display: flex;
   align-items: center;
@@ -411,7 +489,8 @@
   padding: 8px 10px;
   font: inherit;
   font-size: 13px;
-  background: #FFFFFF;
+  background: var(--hba-surface-subtle);
+  color: var(--hba-text);
 }
 
 .hba-hub-scope .selectRow {
@@ -427,7 +506,8 @@
   padding: 8px 10px;
   font: inherit;
   font-size: 13px;
-  background: var(--hba-surface);
+  background: var(--hba-surface-subtle);
+  color: var(--hba-text);
 }
 
 .hba-hub-scope .filterGroup {
@@ -563,7 +643,7 @@
 }
 
 .hba-hub-scope .threadItem.staff-note {
-  background: #F4F6FA;
+  background: var(--hba-surface-subtle);
 }
 
 .hba-hub-scope .threadItem.historical-reply {
@@ -587,7 +667,8 @@
   font-size: 12.5px;
   line-height: 1.45;
   resize: vertical;
-  background: #FFFFFF;
+  background: var(--hba-surface-subtle);
+  color: var(--hba-text);
 }
 
 .hba-hub-scope .draftLabel {
@@ -617,7 +698,7 @@
 .hba-hub-scope .pmsCheck button:disabled,
 .hba-hub-scope .detailPanel .settingsSection button:disabled {
   border: 1px dashed var(--hba-border);
-  background: #F4F6FA;
+  background: var(--hba-surface-subtle);
   color: var(--hba-text-muted);
   cursor: not-allowed;
   padding: 6px 10px;
@@ -645,7 +726,7 @@
   border: 1px solid var(--hba-border);
   border-radius: 8px;
   padding: 10px 12px;
-  background: #F8F9FC;
+  background: var(--hba-surface-subtle);
 }
 
 .hba-hub-scope .guestBookingCard + .guestBookingCard {
@@ -933,17 +1014,17 @@
 }
 
 .hba-hub-scope .severityHigh {
-  background: #FBE4E4;
-  color: #8A1F1F;
+  background: var(--hba-danger-bg);
+  color: var(--hba-danger);
 }
 
 .hba-hub-scope .severityMedium {
-  background: #FFF3DB;
+  background: var(--hba-warning-bg);
   color: var(--hba-warning);
 }
 
 .hba-hub-scope .severityLow {
-  background: #E6F2EC;
+  background: var(--hba-success-bg);
   color: var(--hba-success);
 }
 
@@ -963,7 +1044,7 @@
   border: 1px solid var(--hba-border);
   border-radius: 9px;
   padding: 13px;
-  background: #FFFFFF;
+  background: var(--hba-surface);
 }
 
 .hba-hub-scope .automationRecommendationTop {

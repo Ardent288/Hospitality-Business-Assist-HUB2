@@ -335,18 +335,18 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Download PDF and Print Park Planning Map"
-      className="fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-[1px] flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-[1px] flex items-center justify-center p-2 sm:p-4"
     >
-      <div className="bg-white border border-[#C2C8DF] rounded-lg shadow-xl w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden">
+      <div className="bg-studio-surface border border-studio-border-strong rounded-lg shadow-xl w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="px-4 py-3 bg-[#1B2340] text-white flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 py-3 bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <FileText className="w-4 h-4 text-[#93C5FD] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <h2 className="text-sm font-bold truncate">
                 Download PDF &amp; Print Park Planning Map
               </h2>
-              <p className="text-[11px] text-[#C2C8DF] truncate">
+              <p className="text-[11px] text-studio-ink-muted truncate">
                 Plot works zones, utility lines, site pins, plans &amp; notes onto a printable map pack
               </p>
             </div>
@@ -355,7 +355,7 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close PDF and Print dialog"
-            className="p-1.5 rounded text-[#C2C8DF] hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded text-studio-ink-muted hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -364,9 +364,9 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
         {/* Main Two-Column Body */}
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
           {/* Left Settings & Plan Notes Column */}
-          <div className="w-full lg:w-[370px] shrink-0 border-b lg:border-b-0 lg:border-r border-[#D9DDEC] p-4 space-y-3.5 overflow-y-auto bg-[#FAFBFD]">
+          <div className="w-full lg:w-[370px] shrink-0 border-b lg:border-b-0 lg:border-r border-studio-border p-4 space-y-3.5 overflow-y-auto bg-studio-muted/40">
             <div className="space-y-1">
-              <label className="block text-[11px] font-semibold text-[#1B2340]">
+              <label className="block text-[11px] font-semibold text-studio-ink">
                 Plan / Map Title
               </label>
               <input
@@ -375,12 +375,12 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
                 onChange={(e) => setPlanTitle(e.target.value)}
                 maxLength={120}
                 placeholder="e.g. Week 49 Park Maintenance & Works Plan"
-                className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] focus:outline-none focus:border-[#2F3B69]"
+                className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink focus:outline-none focus:border-studio-accent"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[11px] font-semibold text-[#1B2340]">
+              <label className="block text-[11px] font-semibold text-studio-ink">
                 Subtitle / Contractor Reference
               </label>
               <input
@@ -388,12 +388,12 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
                 value={planSubtitle}
                 onChange={(e) => setPlanSubtitle(e.target.value)}
                 maxLength={140}
-                className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] focus:outline-none focus:border-[#2F3B69]"
+                className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink focus:outline-none focus:border-studio-accent"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[11px] font-semibold text-[#1B2340]">
+              <label className="block text-[11px] font-semibold text-studio-ink">
                 Plans &amp; Site Notes (Printed on Map &amp; PDF)
               </label>
               <textarea
@@ -401,19 +401,19 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
                 value={planNotes}
                 onChange={(e) => setPlanNotes(e.target.value)}
                 placeholder="Add work instructions, safety notes, contractor directions, staging sequence, or paste from the AI Works Planner…"
-                className="w-full px-2.5 py-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] placeholder:text-[#7B84A6] focus:outline-none focus:border-[#2F3B69]"
+                className="w-full px-2.5 py-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink placeholder:text-studio-ink-muted focus:outline-none focus:border-studio-accent"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#1B2340]">
+                <label className="block text-[11px] font-semibold text-studio-ink">
                   Map Style
                 </label>
                 <select
                   value={baseStyle}
                   onChange={(e) => setBaseStyle(e.target.value as MapExportBaseStyle)}
-                  className="w-full h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="graphic">Park Site Plan Graphic</option>
                   <option value="satellite">Satellite Aerial</option>
@@ -422,13 +422,13 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#1B2340]">
+                <label className="block text-[11px] font-semibold text-studio-ink">
                   Area / Zoom
                 </label>
                 <select
                   value={cropMode}
                   onChange={(e) => setCropMode(e.target.value as MapExportCropMode)}
-                  className="w-full h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="full">Full Park</option>
                   <option value="fit-works">Auto-Fit Plotted Works</option>
@@ -441,13 +441,13 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
 
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#1B2340]">
+                <label className="block text-[11px] font-semibold text-studio-ink">
                   Jobs to Include
                 </label>
                 <select
                   value={scopeMode}
                   onChange={(e) => setScopeMode(e.target.value as ExportScopeMode)}
-                  className="w-full h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="works-and-noted">All Works &amp; Noted Sites</option>
                   <option value="none">No Features (Layers Only)</option>
@@ -459,13 +459,13 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#1B2340]">
+                <label className="block text-[11px] font-semibold text-studio-ink">
                   Paper Format
                 </label>
                 <select
                   value={pageFormat}
                   onChange={(e) => setPageFormat(e.target.value as MapExportPageFormat)}
-                  className="w-full h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="a4-landscape">A4 Landscape</option>
                   <option value="a3-landscape">A3 Landscape (Wall Map)</option>
@@ -474,85 +474,85 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
               </div>
             </div>
 
-            <div className="space-y-1.5 pt-1 border-t border-[#E5E8F3]">
-              <div className="text-[11px] font-semibold text-[#1B2340] flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+            <div className="space-y-1.5 pt-1 border-t border-studio-border">
+              <div className="text-[11px] font-semibold text-studio-ink flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                 <span>Map &amp; Document Layers</span>
               </div>
-              <label className="flex items-center gap-2 text-xs text-[#1B2340] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-studio-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showCalloutNumbers}
                   onChange={(e) => setShowCalloutNumbers(e.target.checked)}
-                  className="rounded border-[#C2C8DF]"
+                  className="rounded border-studio-border-strong"
                 />
                 <span>Numbered callout pins (#1, #2…) matching schedule</span>
               </label>
-              <label className="flex items-center gap-2 text-xs text-[#1B2340] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-studio-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showFeatureLabels}
                   onChange={(e) => setShowFeatureLabels(e.target.checked)}
-                  className="rounded border-[#C2C8DF]"
+                  className="rounded border-studio-border-strong"
                 />
                 <span>Show job code &amp; title labels on map</span>
               </label>
-              <label className="flex items-center gap-2 text-xs text-[#1B2340] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-studio-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showOccupancyLayer}
                   onChange={(e) => setShowOccupancyLayer(e.target.checked)}
-                  className="rounded border-[#C2C8DF]"
+                  className="rounded border-studio-border-strong"
                 />
                 <span>Overlay live guest occupancy dots</span>
               </label>
-              <label className="flex items-center gap-2 text-xs text-[#1B2340] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-studio-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showPlumbingMainsLayer}
                   onChange={(e) => setShowPlumbingMainsLayer(e.target.checked)}
-                  className="rounded border-[#C2C8DF]"
+                  className="rounded border-studio-border-strong"
                 />
                 <span>Overlay Plumbing Mains (100mm water main, SV &amp; GV/FC valves)</span>
               </label>
               {customLayers.length > 0 && (
-                <label className="flex items-center gap-2 text-xs text-[#1B2340] cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-studio-ink cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showCustomLayers}
                     onChange={(e) => setShowCustomLayers(e.target.checked)}
-                    className="rounded border-[#C2C8DF]"
+                    className="rounded border-studio-border-strong"
                   />
                   <span>
                     Overlay uploaded custom layers ({customLayers.filter((l) => l.visible).length} active)
                   </span>
                 </label>
               )}
-              <label className="flex items-center gap-2 text-xs text-[#1B2340] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-studio-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showOnMapNotesBox}
                   onChange={(e) => setShowOnMapNotesBox(e.target.checked)}
-                  className="rounded border-[#C2C8DF]"
+                  className="rounded border-studio-border-strong"
                 />
                 <span>Stamp Plan &amp; Notes box directly onto map corner</span>
               </label>
-              <label className="flex items-center gap-2 text-xs text-[#1B2340] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-studio-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={includeWorksSchedule}
                   onChange={(e) => setIncludeWorksSchedule(e.target.checked)}
-                  className="rounded border-[#C2C8DF]"
+                  className="rounded border-studio-border-strong"
                 />
                 <span>Include numbered Works Schedule pages ({plottedItems.length} items)</span>
               </label>
-              <label className="flex items-center gap-2 text-xs text-[#1B2340] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-studio-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={includeAttachedNotes}
                   disabled={!includeWorksSchedule}
                   onChange={(e) => setIncludeAttachedNotes(e.target.checked)}
-                  className="rounded border-[#C2C8DF]"
+                  className="rounded border-studio-border-strong"
                 />
                 <span>Include all attached Park Works Notes under each item</span>
               </label>
@@ -560,14 +560,14 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
           </div>
 
           {/* Right Live Preview & Plotted Items Column */}
-          <div className="flex-1 min-w-0 p-4 flex flex-col gap-3 overflow-y-auto bg-[#F4F5FA]">
+          <div className="flex-1 min-w-0 p-4 flex flex-col gap-3 overflow-y-auto bg-studio-canvas">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-bold text-[#1B2340]">
+              <div className="text-xs font-bold text-studio-ink">
                 Live Printable Map Preview ({plottedItems.length} plotted item
                 {plottedItems.length === 1 ? '' : 's'})
               </div>
               {rendering && (
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-[#2F3B69] font-medium">
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-studio-accent-ink font-medium">
                   <RefreshCw className="w-3 h-3 animate-spin" aria-hidden="true" />
                   Updating preview…
                 </span>
@@ -575,20 +575,20 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
             </div>
 
             {preview?.fallbackNotice && (
-              <div className="px-3 py-2 rounded border border-[#FED7AA] bg-[#FFF7ED] text-[11px] text-[#9A3412] flex items-center gap-2">
+              <div className="px-3 py-2 rounded border border-orange-200 dark:border-orange-800/70 bg-orange-50 dark:bg-orange-950/40 text-[11px] text-orange-800 dark:text-orange-300 flex items-center gap-2">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{preview.fallbackNotice}</span>
               </div>
             )}
 
             {renderError && (
-              <div className="px-3 py-2 rounded border border-[#FECACA] bg-[#FEF2F2] text-[11px] text-[#B91C1C] flex items-center gap-2">
+              <div className="px-3 py-2 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 text-[11px] text-red-700 dark:text-red-400 flex items-center gap-2">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{renderError}</span>
               </div>
             )}
 
-            <div className="bg-white border border-[#C2C8DF] rounded-md overflow-hidden shadow-xs min-h-[240px] flex items-center justify-center relative">
+            <div className="bg-studio-surface border border-studio-border-strong rounded-md overflow-hidden shadow-xs min-h-[240px] flex items-center justify-center relative">
               {preview ? (
                 <img
                   src={preview.dataUrl}
@@ -596,44 +596,44 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
                   className="w-full h-auto max-h-[420px] object-contain block"
                 />
               ) : (
-                <div className="py-16 flex flex-col items-center gap-2 text-xs text-[#5E698E]">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                <div className="py-16 flex flex-col items-center gap-2 text-xs text-studio-ink-muted">
+                  <Loader2 className="w-5 h-5 animate-spin text-studio-accent-ink" aria-hidden="true" />
                   <span>Rendering high-resolution map preview…</span>
                 </div>
               )}
             </div>
 
             {/* Compact Numbered Index Preview */}
-            <div className="bg-white border border-[#D9DDEC] rounded-md p-3 space-y-2">
+            <div className="bg-studio-surface border border-studio-border rounded-md p-3 space-y-2">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="font-bold text-[#1B2340]">
+                <span className="font-bold text-studio-ink">
                   Included Works Index &amp; Attached Notes
                 </span>
-                <span className="text-[#5E698E] font-mono">
+                <span className="text-studio-ink-muted font-mono">
                   {plottedItems.reduce((sum, it) => sum + it.notes.length, 0)} attached notes
                 </span>
               </div>
               {plottedItems.length === 0 ? (
-                <p className="text-[11px] text-[#5E698E]">
+                <p className="text-[11px] text-studio-ink-muted">
                   No works items match this filter yet. You can still export the clean map with your
                   custom Plan &amp; Site Notes above, or switch “Jobs to Include”.
                 </p>
               ) : (
-                <div className="max-h-40 overflow-y-auto divide-y divide-[#EEF0F7]">
+                <div className="max-h-40 overflow-y-auto divide-y divide-studio-border">
                   {plottedItems.map((it) => (
                     <div
                       key={it.feature.id}
                       className="py-1.5 flex items-center justify-between gap-2 text-[11px]"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#2F3B69] text-white text-[10px] font-bold shrink-0">
+                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-studio-accent text-white text-[10px] font-bold shrink-0">
                           {it.index}
                         </span>
-                        <span className="font-semibold text-[#1B2340] truncate">
+                        <span className="font-semibold text-studio-ink truncate">
                           {it.feature.code} — {it.feature.label}
                         </span>
                       </div>
-                      <div className="text-[10px] text-[#5E698E] whitespace-nowrap shrink-0">
+                      <div className="text-[10px] text-studio-ink-muted whitespace-nowrap shrink-0">
                         {it.feature.priority} · {it.feature.status}
                         {it.notes.length > 0 ? ` · ${it.notes.length} note${it.notes.length === 1 ? '' : 's'}` : ''}
                       </div>
@@ -646,15 +646,15 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-4 py-3 bg-white border-t border-[#D9DDEC] flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <span className="text-[11px] text-[#5E698E]">
+        <div className="px-4 py-3 bg-studio-surface border-t border-studio-border flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <span className="text-[11px] text-studio-ink-muted">
             Downloads a crisp multi-page PDF with map, custom plan notes &amp; numbered works schedule.
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F4F5FA] text-xs font-semibold text-[#1B2340] transition-colors"
+              className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-xs font-semibold text-studio-ink transition-colors"
             >
               Cancel
             </button>
@@ -666,7 +666,7 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
                   `Downloaded ${res.fileName} (${res.poweredCount} powered sites & ${res.campCount} camp sites with icons and numbers).`
                 );
               }}
-              className="h-8 px-3 rounded border border-[#0284C7] bg-[#F0F9FF] hover:bg-[#E0F2FE] text-xs font-semibold text-[#0369A1] inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded border border-[#0284C7] bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-950/60 text-xs font-semibold text-sky-700 dark:text-sky-400 inline-flex items-center gap-1.5 transition-colors"
               title="Download GeoJSON of all Camp Sites and Powered Sites with site numbers and icons"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -690,7 +690,7 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
                   `Downloaded ${res.fileName} (${res.totalCount} features from current map view).`
                 );
               }}
-              className="h-8 px-3 rounded border border-[#0F766E] bg-[#F0FDFA] hover:bg-[#CCFBF1] text-xs font-semibold text-[#0F766E] inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded border border-[#0F766E] bg-teal-50 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-950/60 text-xs font-semibold text-teal-700 dark:text-teal-400 inline-flex items-center gap-1.5 transition-colors"
               title="Download GeoJSON of all features and active layers currently shown on the map"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -700,7 +700,7 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
               type="button"
               disabled={exportingPdf || rendering}
               onClick={() => void handlePrint()}
-              className="h-8 px-3.5 rounded border border-[#2F3B69] bg-white hover:bg-[#EEF2FF] disabled:opacity-50 text-xs font-semibold text-[#2F3B69] inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3.5 rounded border border-studio-accent bg-studio-surface hover:bg-indigo-50 dark:hover:bg-indigo-950/50 disabled:opacity-50 text-xs font-semibold text-studio-accent-ink inline-flex items-center gap-1.5 transition-colors"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Print Map</span>
@@ -709,7 +709,7 @@ export const ParkMapExportModal: React.FC<ParkMapExportModalProps> = ({
               type="button"
               disabled={exportingPdf || rendering}
               onClick={() => void handleDownloadPdf()}
-              className="h-8 px-4 rounded bg-[#2F3B69] hover:bg-[#1B2340] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-4 rounded bg-studio-accent hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               {exportingPdf ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

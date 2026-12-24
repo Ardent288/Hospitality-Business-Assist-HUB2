@@ -290,9 +290,9 @@ const MapsStatusOverlay: React.FC = () => {
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
     return (
       <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/85 p-6 text-center">
-        <div className="max-w-md bg-white border border-[#FECACA] rounded-md p-5 space-y-2">
-          <p className="text-sm font-bold text-[#B91C1C]">Google Maps failed to load</p>
-          <p className="text-xs text-[#434E72]">
+        <div className="max-w-md bg-studio-surface border border-red-200 dark:border-red-800/70 rounded-md p-5 space-y-2">
+          <p className="text-sm font-bold text-red-700 dark:text-red-400">Google Maps failed to load</p>
+          <p className="text-xs text-studio-ink-secondary">
             Please verify your Google Maps Platform API key or network connection and reload.
           </p>
         </div>
@@ -1088,13 +1088,13 @@ ${foldersXml}
 
   if (!canView) {
     return (
-      <div className="flex-1 overflow-y-auto p-6 bg-[#F4F5FA]">
-        <div className="max-w-xl mx-auto bg-white border border-[#D9DDEC] rounded-md p-6 space-y-2">
-          <div className="flex items-center gap-2 text-[#1B2340] font-semibold text-sm">
-            <ShieldAlert className="w-4 h-4 text-[#B91C1C]" aria-hidden="true" />
+      <div className="flex-1 overflow-y-auto p-6 bg-studio-canvas">
+        <div className="max-w-xl mx-auto bg-studio-surface border border-studio-border rounded-md p-6 space-y-2">
+          <div className="flex items-center gap-2 text-studio-ink font-semibold text-sm">
+            <ShieldAlert className="w-4 h-4 text-red-700 dark:text-red-400" aria-hidden="true" />
             <span>Drone &amp; Mapping Restricted</span>
           </div>
-          <p className="text-xs text-[#434E72]">
+          <p className="text-xs text-studio-ink-secondary">
             {denialReason ?? 'You do not have permission to view Drone & Mapping for this property.'}
           </p>
         </div>
@@ -1103,28 +1103,28 @@ ${foldersXml}
   }
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F4F5FA] overflow-y-auto overflow-x-hidden lg:overflow-hidden">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-studio-canvas overflow-y-auto overflow-x-hidden lg:overflow-hidden">
       {/* Top Workspace Header */}
-      <div className="bg-white border-b border-[#D9DDEC] px-3 sm:px-5 pt-2.5 sm:pt-3 pb-0 shrink-0">
+      <div className="bg-studio-surface border-b border-studio-border px-3 sm:px-5 pt-2.5 sm:pt-3 pb-0 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-2.5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <MapIcon className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
-              <h1 className="text-sm sm:text-base font-bold text-[#1B2340] tracking-tight truncate">
+              <MapIcon className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
+              <h1 className="text-sm sm:text-base font-bold text-studio-ink tracking-tight truncate">
                 Drones &amp; Mapping — Bridport Seaside Caravan Park, Tasmania
               </h1>
             </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-[#5E698E]">
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-studio-ink-muted">
               <span>
-                Aligned via <strong className="text-[#1B2340]">{BRIDPORT_ALL_GCPS.length} Verified GPS Control Points (2D TPS)</strong>
+                Aligned via <strong className="text-studio-ink">{BRIDPORT_ALL_GCPS.length} Verified GPS Control Points (2D TPS)</strong>
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[#1B2340]">
+              <span className="font-mono tabular-nums text-studio-ink">
                 {pois.length} POIs · {gcpCount} GCPs · {savedPlans.length} flight plan{savedPlans.length === 1 ? '' : 's'}
               </span>
               <span aria-hidden="true">·</span>
               <span>
-                Active Aircraft: <strong className="text-[#2F3B69]">{selectedDrone}</strong>
+                Active Aircraft: <strong className="text-studio-accent-ink">{selectedDrone}</strong>
               </span>
             </div>
           </div>
@@ -1134,7 +1134,7 @@ ${foldersXml}
               <div
                 role="tablist"
                 aria-label="Flight Planning workspace views"
-                className="inline-flex items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC] max-w-full overflow-x-auto"
+                className="inline-flex items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border max-w-full overflow-x-auto"
               >
                 <button
                   type="button"
@@ -1143,8 +1143,8 @@ ${foldersXml}
                   onClick={() => setActiveTab('map')}
                   className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     activeTab === 'map'
-                      ? 'bg-white text-[#1B2340] shadow-xs'
-                      : 'text-[#434E72] hover:text-[#1B2340]'
+                      ? 'bg-studio-surface text-studio-ink shadow-xs'
+                      : 'text-studio-ink-secondary hover:text-studio-ink'
                   }`}
                 >
                   <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1157,8 +1157,8 @@ ${foldersXml}
                   onClick={() => setActiveTab('graphic')}
                   className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     activeTab === 'graphic'
-                      ? 'bg-white text-[#1B2340] shadow-xs'
-                      : 'text-[#434E72] hover:text-[#1B2340]'
+                      ? 'bg-studio-surface text-studio-ink shadow-xs'
+                      : 'text-studio-ink-secondary hover:text-studio-ink'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1171,8 +1171,8 @@ ${foldersXml}
                   onClick={() => setActiveTab('missions')}
                   className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     activeTab === 'missions'
-                      ? 'bg-white text-[#1B2340] shadow-xs'
-                      : 'text-[#434E72] hover:text-[#1B2340]'
+                      ? 'bg-studio-surface text-studio-ink shadow-xs'
+                      : 'text-studio-ink-secondary hover:text-studio-ink'
                   }`}
                 >
                   <Route className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1188,8 +1188,8 @@ ${foldersXml}
                   onClick={() => setActiveTab('fleet')}
                   className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     activeTab === 'fleet'
-                      ? 'bg-white text-[#1B2340] shadow-xs'
-                      : 'text-[#434E72] hover:text-[#1B2340]'
+                      ? 'bg-studio-surface text-studio-ink shadow-xs'
+                      : 'text-studio-ink-secondary hover:text-studio-ink'
                   }`}
                 >
                   <Camera className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1200,7 +1200,7 @@ ${foldersXml}
               <button
                 type="button"
                 onClick={handleExportAllFeaturesKml}
-                className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#242E54] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 shadow-xs"
+                className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 shadow-xs"
                 title={`Download KML file with all ${counts.total} mapped features organized by category`}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1214,7 +1214,7 @@ ${foldersXml}
         <div
           role="tablist"
           aria-label="Drones & Mapping primary sections"
-          className="flex items-center gap-1 border-t border-[#EEF0F7] -mx-3 sm:-mx-5 px-3 sm:px-5 pt-1.5 overflow-x-auto"
+          className="flex items-center gap-1 border-t border-studio-border -mx-3 sm:-mx-5 px-3 sm:px-5 pt-1.5 overflow-x-auto"
         >
           <button
             type="button"
@@ -1223,8 +1223,8 @@ ${foldersXml}
             onClick={() => setPrimarySection('flight-planning')}
             className={`px-3.5 py-2 text-xs font-bold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
               primarySection === 'flight-planning'
-                ? 'border-[#2F3B69] text-[#1B2340] bg-[#F8F9FC] rounded-t'
-                : 'border-transparent text-[#5E698E] hover:text-[#1B2340] hover:bg-[#F8F9FC]/60 rounded-t'
+                ? 'border-studio-accent text-studio-ink bg-studio-muted/60 rounded-t'
+                : 'border-transparent text-studio-ink-muted hover:text-studio-ink hover:bg-studio-surface-hover rounded-t'
             }`}
           >
             <Route className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1238,13 +1238,13 @@ ${foldersXml}
             onClick={() => setPrimarySection('points-of-interest')}
             className={`px-3.5 py-2 text-xs font-bold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
               primarySection === 'points-of-interest'
-                ? 'border-[#2F3B69] text-[#1B2340] bg-[#F8F9FC] rounded-t'
-                : 'border-transparent text-[#5E698E] hover:text-[#1B2340] hover:bg-[#F8F9FC]/60 rounded-t'
+                ? 'border-studio-accent text-studio-ink bg-studio-muted/60 rounded-t'
+                : 'border-transparent text-studio-ink-muted hover:text-studio-ink hover:bg-studio-surface-hover rounded-t'
             }`}
           >
             <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Points of Interest</span>
-            <span className="px-1.5 py-0.5 rounded bg-[#ECEDF7] text-[#2F3B69] font-mono text-[10px] tabular-nums">
+            <span className="px-1.5 py-0.5 rounded bg-studio-accent-tint text-studio-accent-ink font-mono text-[10px] tabular-nums">
               {pois.length}
             </span>
           </button>
@@ -1256,13 +1256,13 @@ ${foldersXml}
             onClick={() => setPrimarySection('ground-control')}
             className={`px-3.5 py-2 text-xs font-bold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
               primarySection === 'ground-control'
-                ? 'border-[#B91C1C] text-[#991B1B] bg-[#FEF2F2]/60 rounded-t'
-                : 'border-transparent text-[#5E698E] hover:text-[#991B1B] hover:bg-[#FEF2F2]/30 rounded-t'
+                ? 'border-red-600 dark:border-red-500 text-red-800 dark:text-red-300 bg-red-50/70 dark:bg-red-950/35 rounded-t'
+                : 'border-transparent text-studio-ink-muted hover:text-red-800 dark:hover:text-red-300 hover:bg-red-50/50 dark:hover:bg-red-950/30 rounded-t'
             }`}
           >
             <Target className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Ground Control</span>
-            <span className="px-1.5 py-0.5 rounded bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] font-mono text-[10px] tabular-nums">
+            <span className="px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400 font-mono text-[10px] tabular-nums">
               {gcpCount}
             </span>
           </button>
@@ -1306,10 +1306,10 @@ ${foldersXml}
           role="status"
           className={`px-5 py-2 border-b text-xs flex items-center justify-between gap-3 shrink-0 ${
             notice.tone === 'error'
-              ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+              ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
               : notice.tone === 'info'
-              ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]'
-              : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
+              ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-400'
+              : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -1332,14 +1332,14 @@ ${foldersXml}
           {/* Main Google Map Column */}
           <div className="flex flex-col min-w-0 relative lg:flex-1 lg:min-h-0 lg:overflow-hidden">
             {/* Map Controls Toolbar */}
-            <div className="bg-[#F8F9FC] border-b border-[#D9DDEC] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-10">
+            <div className="bg-studio-muted/60 border-b border-studio-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-10">
               <div className="flex flex-wrap items-center gap-1.5 text-xs w-full lg:w-auto">
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Find site # (e.g. 214, 150B, ENT 4, Dump)…"
-                  className="h-7 flex-1 min-w-[140px] lg:flex-none lg:w-56 px-2.5 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340] placeholder:text-[#7B84A6] focus:outline-none focus:border-[#2F3B69]"
+                  className="h-7 flex-1 min-w-[140px] lg:flex-none lg:w-56 px-2.5 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink placeholder:text-studio-ink-muted focus:outline-none focus:border-studio-accent"
                 />
                 {/* Always-visible GPS Live Location & Follow Me buttons on mobile + desktop */}
                 <button
@@ -1348,8 +1348,8 @@ ${foldersXml}
                   disabled={locatingUser}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     userLocation
-                      ? 'bg-[#EFF6FF] border-[#3B82F6] text-[#1D4ED8]'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      ? 'bg-blue-50 dark:bg-blue-950/40 border-[#3B82F6] text-blue-700 dark:text-blue-400'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                   title={
                     userLocation
@@ -1367,7 +1367,7 @@ ${foldersXml}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     followUser
                       ? 'bg-[#0284C7] border-[#0284C7] text-white shadow-xs'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                   title="Continuously follow your live GPS position on the map"
                 >
@@ -1391,7 +1391,7 @@ ${foldersXml}
                   className={`lg:hidden h-7 px-2.5 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     waypointPickMode
                       ? 'bg-[#0284C7] border-[#0284C7] text-white shadow-xs'
-                      : 'bg-white border-[#0284C7] text-[#0369A1] hover:bg-[#F0F9FF]'
+                      : 'bg-studio-surface border-[#0284C7] text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/50'
                   }`}
                 >
                   <MapPinPlus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1402,8 +1402,8 @@ ${foldersXml}
                   onClick={() => setMobileControlsOpen((v) => !v)}
                   className={`lg:hidden h-7 px-2.5 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     mobileControlsOpen
-                      ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      ? 'bg-studio-accent border-studio-accent text-white'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1418,7 +1418,7 @@ ${foldersXml}
                     aria-label="Filter site category"
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340]"
+                    className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink"
                   >
                     <option value="All">All Features ({counts.total})</option>
                     <option value="Entrance">Entrances 1–6 ({counts.entrances})</option>
@@ -1430,7 +1430,7 @@ ${foldersXml}
                     aria-label="Filter park precinct"
                     value={precinctFilter}
                     onChange={(e) => setPrecinctFilter(e.target.value)}
-                    className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340] max-w-[200px]"
+                    className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink max-w-[200px]"
                   >
                     <option value="All">All Precincts</option>
                     {precinctOptions.map((p) => (
@@ -1451,7 +1451,7 @@ ${foldersXml}
                 <div
                   role="group"
                   aria-label="Google Maps view type"
-                  className="inline-flex items-center p-0.5 rounded bg-white border border-[#D9DDEC]"
+                  className="inline-flex items-center p-0.5 rounded bg-studio-surface border border-studio-border"
                 >
                   {(
                     [
@@ -1467,8 +1467,8 @@ ${foldersXml}
                       onClick={() => setMapTypeId(opt.id)}
                       className={`h-6 px-2.5 rounded text-[11px] font-semibold transition-colors ${
                         mapTypeId === opt.id
-                          ? 'bg-[#2F3B69] text-white'
-                          : 'text-[#434E72] hover:text-[#1B2340]'
+                          ? 'bg-studio-accent text-white'
+                          : 'text-studio-ink-secondary hover:text-studio-ink'
                       }`}
                     >
                       {opt.label}
@@ -1482,8 +1482,8 @@ ${foldersXml}
                   onClick={() => setShowAllSiteNumbers((v) => !v)}
                   className={`h-7 px-2.5 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors ${
                     showAllSiteNumbers
-                      ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      ? 'bg-studio-accent border-studio-accent text-white'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                 >
                   {showAllSiteNumbers ? (
@@ -1501,7 +1501,7 @@ ${foldersXml}
                   className={`h-7 px-2.5 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors ${
                     showGraphicOverlay
                       ? 'bg-[#0F766E] border-[#0F766E] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1509,7 +1509,7 @@ ${foldersXml}
                 </button>
 
                 {showGraphicOverlay && (
-                  <label className="inline-flex items-center gap-1.5 px-2 h-7 rounded bg-white border border-[#D9DDEC] text-[11px] text-[#434E72]">
+                  <label className="inline-flex items-center gap-1.5 px-2 h-7 rounded bg-studio-surface border border-studio-border text-[11px] text-studio-ink-secondary">
                     <span>Opacity</span>
                     <input
                       type="range"
@@ -1539,7 +1539,7 @@ ${foldersXml}
                   className={`h-7 px-2.5 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors ${
                     waypointPickMode
                       ? 'bg-[#0284C7] border-[#0284C7] text-white shadow-xs'
-                      : 'bg-white border-[#0284C7] text-[#0369A1] hover:bg-[#F0F9FF]'
+                      : 'bg-studio-surface border-[#0284C7] text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/50'
                   }`}
                   title="Click anywhere on the map (or any feature) to drop GPS waypoints directly into your flight plan"
                 >
@@ -1556,7 +1556,7 @@ ${foldersXml}
                 <button
                   type="button"
                   onClick={() => setFitParkSeq((s) => s + 1)}
-                  className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[#1B2340] text-[11px] font-semibold inline-flex items-center gap-1"
+                  className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-studio-ink text-[11px] font-semibold inline-flex items-center gap-1"
                   title="Fit entire Bridport Seaside Caravan Park (Entrances 1–6)"
                 >
                   <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1567,16 +1567,16 @@ ${foldersXml}
 
             {/* Active Waypoint Drop Mode Banner */}
             {waypointPickMode && (
-              <div className="bg-[#F0F9FF] border-b border-[#BAE6FD] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#0369A1] shrink-0 z-10">
+              <div className="bg-sky-50 dark:bg-sky-950/40 border-b border-sky-200 dark:border-sky-800/70 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-700 dark:text-sky-400 shrink-0 z-10">
                 <div className="flex items-center gap-2 font-semibold">
-                  <MapPinPlus className="w-4 h-4 shrink-0 text-[#0284C7]" aria-hidden="true" />
+                  <MapPinPlus className="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                   <span>
                     Waypoint Mode Active — click anywhere on the map or any feature to add a GPS
                     waypoint ({draftWaypoints.length} added). Drag numbered pins to fine-tune.
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <label className="inline-flex items-center gap-1 px-2 h-6 rounded border border-[#BAE6FD] bg-white text-[11px] text-[#0369A1] font-semibold">
+                  <label className="inline-flex items-center gap-1 px-2 h-6 rounded border border-sky-200 dark:border-sky-800/70 bg-studio-surface text-[11px] text-sky-700 dark:text-sky-400 font-semibold">
                     <span>Alt</span>
                     <input
                       type="number"
@@ -1586,7 +1586,7 @@ ${foldersXml}
                       onChange={(e) =>
                         setDraftAltitude(Math.max(10, Math.min(120, Number(e.target.value) || 45)))
                       }
-                      className="w-11 text-right font-mono tabular-nums text-[#1B2340] focus:outline-none"
+                      className="w-11 text-right font-mono tabular-nums text-studio-ink focus:outline-none"
                     />
                     <span>m</span>
                   </label>
@@ -1594,7 +1594,7 @@ ${foldersXml}
                     type="button"
                     disabled={draftWaypoints.length === 0}
                     onClick={() => setDraftWaypoints((prev) => prev.slice(0, -1))}
-                    className="h-6 px-2 rounded border border-[#7DD3FC] bg-white hover:bg-[#E0F2FE] disabled:opacity-40 text-[#0369A1] text-[11px] font-semibold inline-flex items-center gap-1"
+                    className="h-6 px-2 rounded border border-sky-300 dark:border-sky-700 bg-studio-surface hover:bg-sky-100 dark:hover:bg-sky-950/60 disabled:opacity-40 text-sky-700 dark:text-sky-400 text-[11px] font-semibold inline-flex items-center gap-1"
                   >
                     <Undo2 className="w-3 h-3" aria-hidden="true" />
                     <span>Undo</span>
@@ -1606,7 +1606,7 @@ ${foldersXml}
                         setWaypointPickMode(false);
                         setActiveTab('missions');
                       }}
-                      className="h-6 px-2.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-[11px] font-semibold inline-flex items-center gap-1"
+                      className="h-6 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-[11px] font-semibold inline-flex items-center gap-1"
                     >
                       <Route className="w-3 h-3" aria-hidden="true" />
                       <span>Review Plan ({draftWaypoints.length})</span>
@@ -1779,7 +1779,7 @@ ${foldersXml}
                         zIndex={680}
                         title={`Selected Map Point · ${selectedMapPoint.dms}`}
                       >
-                        <div className="px-2 py-0.5 rounded-full bg-[#EA580C] border-2 border-white text-white font-mono font-bold text-[10px] shadow-lg ring-2 ring-[#FDBA74] inline-flex items-center gap-1">
+                        <div className="px-2 py-0.5 rounded-full bg-[#EA580C] border-2 border-white text-white font-mono font-bold text-[10px] shadow-lg ring-2 ring-orange-300 dark:ring-orange-700 inline-flex items-center gap-1">
                           <MapPinPlus className="w-3 h-3" aria-hidden="true" />
                           <span>POINT</span>
                         </div>
@@ -1793,18 +1793,18 @@ ${foldersXml}
                         onCloseClick={() => setSelectedFeature(null)}
                         pixelOffset={[0, -18]}
                       >
-                        <div className="min-w-[190px] max-w-[240px] text-[#1B2340] p-0.5 space-y-1">
+                        <div className="min-w-[190px] max-w-[240px] text-studio-ink p-0.5 space-y-1">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-xs">{selectedFeature.label}</span>
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ECEDF7] text-[#2F3B69]">
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-studio-accent-tint text-studio-accent-ink">
                               {selectedFeature.category}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#5E698E]">{selectedFeature.precinct}</div>
-                          <div className="text-[10px] font-mono tabular-nums text-[#1B2340]">
+                          <div className="text-[11px] text-studio-ink-muted">{selectedFeature.precinct}</div>
+                          <div className="text-[10px] font-mono tabular-nums text-studio-ink">
                             {selectedFeature.dms}
                           </div>
-                          <div className="text-[10px] font-mono tabular-nums text-[#5E698E]">
+                          <div className="text-[10px] font-mono tabular-nums text-studio-ink-muted">
                             {selectedFeature.lat.toFixed(6)}, {selectedFeature.lng.toFixed(6)}
                           </div>
                         </div>
@@ -1818,19 +1818,19 @@ ${foldersXml}
                         onCloseClick={() => setSelectedMapPoint(null)}
                         pixelOffset={[0, -18]}
                       >
-                        <div className="min-w-[205px] max-w-[250px] text-[#1B2340] p-0.5 space-y-1.5">
+                        <div className="min-w-[205px] max-w-[250px] text-studio-ink p-0.5 space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-xs">
                               {customPointLabel.trim() || 'Custom Map Point'}
                             </span>
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#FFF7ED] text-[#C2410C]">
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400">
                               Any Point
                             </span>
                           </div>
-                          <div className="text-[10px] font-mono tabular-nums text-[#1B2340]">
+                          <div className="text-[10px] font-mono tabular-nums text-studio-ink">
                             {selectedMapPoint.dms}
                           </div>
-                          <div className="text-[10px] font-mono tabular-nums text-[#5E698E]">
+                          <div className="text-[10px] font-mono tabular-nums text-studio-ink-muted">
                             {selectedMapPoint.lat.toFixed(6)}, {selectedMapPoint.lng.toFixed(6)}
                           </div>
                           <button
@@ -1860,22 +1860,22 @@ ${foldersXml}
                         onCloseClick={() => setSelectedWaypointId(null)}
                         pixelOffset={[0, -18]}
                       >
-                        <div className="min-w-[205px] max-w-[250px] text-[#1B2340] p-0.5 space-y-1.5">
+                        <div className="min-w-[205px] max-w-[250px] text-studio-ink p-0.5 space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-xs">
                               #{selectedWaypointIndex + 1} · {selectedWaypoint.label}
                             </span>
-                            <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#E0F2FE] text-[#0369A1]">
+                            <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400">
                               {selectedWaypoint.altitudeMeters}m AGL
                             </span>
                           </div>
-                          <div className="text-[10px] font-mono tabular-nums text-[#1B2340]">
+                          <div className="text-[10px] font-mono tabular-nums text-studio-ink">
                             {selectedWaypoint.dms}
                           </div>
-                          <div className="text-[10px] font-mono tabular-nums text-[#5E698E]">
+                          <div className="text-[10px] font-mono tabular-nums text-studio-ink-muted">
                             {selectedWaypoint.lat.toFixed(6)}, {selectedWaypoint.lng.toFixed(6)}
                           </div>
-                          <div className="text-[10px] text-[#5E698E]">
+                          <div className="text-[10px] text-studio-ink-muted">
                             Tip: Drag pin #{selectedWaypointIndex + 1} to adjust GPS position.
                           </div>
                           <button
@@ -1886,7 +1886,7 @@ ${foldersXml}
                               );
                               setSelectedWaypointId(null);
                             }}
-                            className="w-full h-7 px-2 rounded border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-semibold inline-flex items-center justify-center gap-1"
+                            className="w-full h-7 px-2 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/60 text-red-700 dark:text-red-400 text-[11px] font-semibold inline-flex items-center justify-center gap-1"
                           >
                             <Trash2 className="w-3 h-3" aria-hidden="true" />
                             <span>Remove Waypoint</span>
@@ -1922,8 +1922,8 @@ ${foldersXml}
                     disabled={locatingUser}
                     className={`h-8 px-2.5 rounded border shadow-md text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                       userLocation
-                        ? 'bg-white border-[#3B82F6] text-[#1D4ED8]'
-                        : 'bg-white/95 border-[#D9DDEC] text-[#1B2340] hover:bg-white'
+                        ? 'bg-studio-surface border-[#3B82F6] text-blue-700 dark:text-blue-400'
+                        : 'bg-studio-surface/95 border-studio-border text-studio-ink hover:bg-white'
                     }`}
                   >
                     <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1942,7 +1942,7 @@ ${foldersXml}
                     className={`h-8 px-2.5 rounded border shadow-md text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                       followUser
                         ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                        : 'bg-white/95 border-[#D9DDEC] text-[#1B2340] hover:bg-white'
+                        : 'bg-studio-surface/95 border-studio-border text-studio-ink hover:bg-white'
                     }`}
                   >
                     <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1954,7 +1954,7 @@ ${foldersXml}
                       onClick={handleStopLocation}
                       title="Stop live GPS tracking"
                       aria-label="Stop live GPS tracking"
-                      className="h-8 w-8 rounded border border-[#D9DDEC] bg-white/95 hover:bg-white text-[#5E698E] hover:text-[#1B2340] shadow-md inline-flex items-center justify-center"
+                      className="h-8 w-8 rounded border border-studio-border bg-studio-surface/95 hover:bg-white text-studio-ink-muted hover:text-studio-ink shadow-md inline-flex items-center justify-center"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1964,29 +1964,29 @@ ${foldersXml}
             </div>
 
             {/* Compact Map Legend Footer */}
-            <div className="bg-white border-t border-[#D9DDEC] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E698E] shrink-0">
+            <div className="bg-studio-surface border-t border-studio-border px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-studio-ink-muted shrink-0">
               <div className="flex flex-wrap items-center gap-3.5">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#FACC15] border border-[#991B1B] inline-block" />
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#FACC15] border border-red-700 dark:border-red-500 inline-block" />
                   Entrances 1–6 (GCP)
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#0284C7] inline-block" />
                   Powered Sites
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#15803D] inline-block" />
                   Camp Sites
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-2.5 h-2.5 rounded-xs bg-[#6D28D9] inline-block" />
                   Cabin
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-2.5 h-2.5 rounded-xs bg-[#1E293B] inline-block" />
                   Facilities &amp; Amenities
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-3.5 h-3.5 rounded-full bg-[#0284C7] border border-white ring-1 ring-[#38BDF8] text-white font-mono text-[8px] font-bold inline-flex items-center justify-center">
                     1
                   </span>
@@ -2001,7 +2001,7 @@ ${foldersXml}
                       setWaypointPickMode(false);
                       setActiveTab('missions');
                     }}
-                    className="font-sans font-semibold text-[#0284C7] hover:underline"
+                    className="font-sans font-semibold text-sky-600 dark:text-sky-400 hover:underline"
                   >
                     {draftWaypoints.length} wp in draft →
                   </button>
@@ -2014,19 +2014,19 @@ ${foldersXml}
           </div>
 
           {/* Right Inspector & Quick Entrance/Site Directory Sidebar */}
-          <div className="w-full lg:w-88 bg-white border-t lg:border-t-0 lg:border-l border-[#D9DDEC] flex flex-col shrink-0 lg:overflow-hidden">
+          <div className="w-full lg:w-88 bg-studio-surface border-t lg:border-t-0 lg:border-l border-studio-border flex flex-col shrink-0 lg:overflow-hidden">
             {/* Selected Feature Detail Card */}
-            <div className="p-4 border-b border-[#D9DDEC] space-y-3 shrink-0">
+            <div className="p-4 border-b border-studio-border space-y-3 shrink-0">
               {selectedFeature ? (
                 <>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#5E698E] truncate">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-studio-ink-muted truncate">
                         {selectedFeature.precinct}
                       </div>
-                      <h2 className="text-base font-bold text-[#1B2340] flex items-center gap-2 mt-0.5">
+                      <h2 className="text-base font-bold text-studio-ink flex items-center gap-2 mt-0.5">
                         <span className="truncate">{selectedFeature.label}</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#ECEDF7] text-[#2F3B69] font-semibold shrink-0">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-studio-accent-tint text-studio-accent-ink font-semibold shrink-0">
                           {selectedFeature.category}
                         </span>
                       </h2>
@@ -2034,16 +2034,16 @@ ${foldersXml}
                     <button
                       type="button"
                       onClick={() => setSelectedFeature(null)}
-                      className="text-xs text-[#5E698E] hover:text-[#1B2340] font-semibold shrink-0"
+                      className="text-xs text-studio-ink-muted hover:text-studio-ink font-semibold shrink-0"
                     >
                       Clear
                     </button>
                   </div>
 
-                  <div className="bg-[#F8F9FC] border border-[#D9DDEC] rounded p-3 space-y-2 text-xs">
+                  <div className="bg-studio-muted/60 border border-studio-border rounded p-3 space-y-2 text-xs">
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[11px] text-[#5E698E]">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#2F3B69]">
+                      <div className="flex items-center justify-between text-[11px] text-studio-ink-muted">
+                        <span className="inline-flex items-center gap-1 font-semibold text-studio-accent-ink">
                           <Compass className="w-3.5 h-3.5" aria-hidden="true" />
                           {selectedFeature.isControlPoint
                             ? 'Verified GPS Control Point (GCP)'
@@ -2052,12 +2052,12 @@ ${foldersXml}
                         <button
                           type="button"
                           onClick={() => handleCopyCoordinates(selectedFeature)}
-                          className="inline-flex items-center gap-1 text-[#2F3B69] hover:underline font-semibold"
+                          className="inline-flex items-center gap-1 text-studio-accent-ink hover:underline font-semibold"
                         >
                           {copiedId === selectedFeature.id ? (
                             <>
-                              <Check className="w-3 h-3 text-[#15803D]" aria-hidden="true" />
-                              <span className="text-[#15803D]">Copied</span>
+                              <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                              <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
                             </>
                           ) : (
                             <>
@@ -2067,24 +2067,24 @@ ${foldersXml}
                           )}
                         </button>
                       </div>
-                      <div className="font-mono tabular-nums text-[11px] text-[#1B2340] bg-white px-2 py-1 rounded border border-[#D9DDEC]">
+                      <div className="font-mono tabular-nums text-[11px] text-studio-ink bg-studio-surface px-2 py-1 rounded border border-studio-border">
                         {selectedFeature.dms}
                       </div>
-                      <div className="font-mono tabular-nums text-[11px] text-[#5E698E] flex justify-between">
+                      <div className="font-mono tabular-nums text-[11px] text-studio-ink-muted flex justify-between">
                         <span>Lat: {selectedFeature.lat.toFixed(6)}</span>
                         <span>Lng: {selectedFeature.lng.toFixed(6)}</span>
                       </div>
                     </div>
 
-                    <div className="flex justify-between text-[11px] text-[#5E698E] pt-1 border-t border-[#E5E8F3]">
+                    <div className="flex justify-between text-[11px] text-studio-ink-muted pt-1 border-t border-studio-border">
                       <span>Map5d Graphic Position:</span>
-                      <span className="font-mono tabular-nums text-[#1B2340]">
+                      <span className="font-mono tabular-nums text-studio-ink">
                         x {selectedFeature.graphicX.toFixed(1)}% · y {selectedFeature.graphicY.toFixed(1)}%
                       </span>
                     </div>
 
                     {selectedFeature.notes && (
-                      <p className="text-[11px] text-[#434E72] pt-1 border-t border-[#E5E8F3]">
+                      <p className="text-[11px] text-studio-ink-secondary pt-1 border-t border-studio-border">
                         {selectedFeature.notes}
                       </p>
                     )}
@@ -2094,7 +2094,7 @@ ${foldersXml}
                     <button
                       type="button"
                       onClick={() => handleAddWaypoint(selectedFeature)}
-                      className="w-full h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                      className="w-full h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Add to {selectedDrone} Waypoints</span>
@@ -2106,7 +2106,7 @@ ${foldersXml}
                           `Provide Bridport Seaside Caravan Park operational notes and drone inspection checklist for ${selectedFeature.label} (${selectedFeature.precinct}, GPS ${selectedFeature.dms}) using ${selectedDrone}.`
                         )
                       }
-                      className="w-full h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#2F3B69] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                      className="w-full h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-accent-ink text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Ask HBA AI about {selectedFeature.code}</span>
@@ -2117,14 +2117,14 @@ ${foldersXml}
                 <>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#C2410C]">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-orange-700 dark:text-orange-400">
                         Custom Map Coordinate
                       </div>
-                      <h2 className="text-base font-bold text-[#1B2340] flex items-center gap-2 mt-0.5">
+                      <h2 className="text-base font-bold text-studio-ink flex items-center gap-2 mt-0.5">
                         <span className="truncate">
                           {customPointLabel.trim() || `Custom Point ${draftWaypoints.length + 1}`}
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FFF7ED] text-[#C2410C] font-semibold shrink-0">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400 font-semibold shrink-0">
                           Map Point
                         </span>
                       </h2>
@@ -2135,16 +2135,16 @@ ${foldersXml}
                         setSelectedMapPoint(null);
                         setCustomPointLabel('');
                       }}
-                      className="text-xs text-[#5E698E] hover:text-[#1B2340] font-semibold shrink-0"
+                      className="text-xs text-studio-ink-muted hover:text-studio-ink font-semibold shrink-0"
                     >
                       Clear
                     </button>
                   </div>
 
-                  <div className="bg-[#F8F9FC] border border-[#D9DDEC] rounded p-3 space-y-2 text-xs">
+                  <div className="bg-studio-muted/60 border border-studio-border rounded p-3 space-y-2 text-xs">
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[11px] text-[#5E698E]">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#2F3B69]">
+                      <div className="flex items-center justify-between text-[11px] text-studio-ink-muted">
+                        <span className="inline-flex items-center gap-1 font-semibold text-studio-accent-ink">
                           <Compass className="w-3.5 h-3.5" aria-hidden="true" />
                           Selected GPS Point
                         </span>
@@ -2158,12 +2158,12 @@ ${foldersXml}
                               customPointLabel
                             )
                           }
-                          className="inline-flex items-center gap-1 text-[#2F3B69] hover:underline font-semibold"
+                          className="inline-flex items-center gap-1 text-studio-accent-ink hover:underline font-semibold"
                         >
                           {copiedId === 'custom-map-point' ? (
                             <>
-                              <Check className="w-3 h-3 text-[#15803D]" aria-hidden="true" />
-                              <span className="text-[#15803D]">Copied</span>
+                              <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                              <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
                             </>
                           ) : (
                             <>
@@ -2173,18 +2173,18 @@ ${foldersXml}
                           )}
                         </button>
                       </div>
-                      <div className="font-mono tabular-nums text-[11px] text-[#1B2340] bg-white px-2 py-1 rounded border border-[#D9DDEC]">
+                      <div className="font-mono tabular-nums text-[11px] text-studio-ink bg-studio-surface px-2 py-1 rounded border border-studio-border">
                         {selectedMapPoint.dms}
                       </div>
-                      <div className="font-mono tabular-nums text-[11px] text-[#5E698E] flex justify-between">
+                      <div className="font-mono tabular-nums text-[11px] text-studio-ink-muted flex justify-between">
                         <span>Lat: {selectedMapPoint.lat.toFixed(6)}</span>
                         <span>Lng: {selectedMapPoint.lng.toFixed(6)}</span>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-[#E5E8F3]">
+                    <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-studio-border">
                       <label className="col-span-2 space-y-1">
-                        <span className="text-[10px] font-semibold text-[#5E698E]">
+                        <span className="text-[10px] font-semibold text-studio-ink-muted">
                           Waypoint Label (optional)
                         </span>
                         <input
@@ -2192,11 +2192,11 @@ ${foldersXml}
                           value={customPointLabel}
                           onChange={(e) => setCustomPointLabel(e.target.value)}
                           placeholder={`Custom Point ${draftWaypoints.length + 1}`}
-                          className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340]"
+                          className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink"
                         />
                       </label>
                       <label className="space-y-1">
-                        <span className="text-[10px] font-semibold text-[#5E698E]">Alt (m)</span>
+                        <span className="text-[10px] font-semibold text-studio-ink-muted">Alt (m)</span>
                         <input
                           type="number"
                           min={10}
@@ -2207,7 +2207,7 @@ ${foldersXml}
                               Math.max(10, Math.min(120, Number(e.target.value) || 45))
                             )
                           }
-                          className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white font-mono tabular-nums text-xs text-[#1B2340]"
+                          className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface font-mono tabular-nums text-xs text-studio-ink"
                         />
                       </label>
                     </div>
@@ -2237,7 +2237,7 @@ ${foldersXml}
                           `Provide Bridport Seaside Caravan Park drone flight planning & safety notes for GPS point ${selectedMapPoint.lat.toFixed(6)}, ${selectedMapPoint.lng.toFixed(6)} (${selectedMapPoint.dms}) at ${draftAltitude}m AGL using ${selectedDrone}.`
                         )
                       }
-                      className="w-full h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#2F3B69] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                      className="w-full h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-accent-ink text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Ask HBA AI about this Point</span>
@@ -2246,13 +2246,13 @@ ${foldersXml}
                 </>
               ) : (
                 <div className="py-4 text-center space-y-1.5">
-                  <MapPin className="w-5 h-5 text-[#2F3B69] mx-auto" aria-hidden="true" />
-                  <h3 className="text-xs font-bold text-[#1B2340]">
+                  <MapPin className="w-5 h-5 text-studio-accent-ink mx-auto" aria-hidden="true" />
+                  <h3 className="text-xs font-bold text-studio-ink">
                     Click Anywhere on Map or Select a Feature
                   </h3>
-                  <p className="text-[11px] text-[#5E698E]">
+                  <p className="text-[11px] text-studio-ink-muted">
                     Click any open spot on Google Maps to drop a custom GPS waypoint, toggle{' '}
-                    <strong className="text-[#0369A1]">Drop Waypoints</strong> for rapid plotting, or
+                    <strong className="text-sky-700 dark:text-sky-400">Drop Waypoints</strong> for rapid plotting, or
                     pick a mapped site below.
                   </p>
                 </div>
@@ -2260,8 +2260,8 @@ ${foldersXml}
             </div>
 
             {/* Quick Entrances 1–6 Jump Bar */}
-            <div className="px-4 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC] shrink-0 space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#5E698E]">
+            <div className="px-4 py-2.5 bg-studio-muted/60 border-b border-studio-border shrink-0 space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-studio-ink-muted">
                 Jump to Entrance (Verified GPS GCPs)
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -2275,8 +2275,8 @@ ${foldersXml}
                       onClick={() => handleSelectFeature(feature, 18)}
                       className={`h-7 px-2 rounded border text-[11px] font-mono font-bold transition-colors ${
                         active
-                          ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                          : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                          ? 'bg-studio-accent border-studio-accent text-white'
+                          : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                       }`}
                     >
                       {ent.code}
@@ -2287,9 +2287,9 @@ ${foldersXml}
             </div>
 
             {/* Filtered Real Site List */}
-            <div className="max-h-[420px] lg:max-h-none lg:flex-1 overflow-y-auto divide-y divide-[#EEF0F7]">
+            <div className="max-h-[420px] lg:max-h-none lg:flex-1 overflow-y-auto divide-y divide-studio-border">
               {filteredFeatures.length === 0 ? (
-                <div className="p-6 text-center text-xs text-[#5E698E]">
+                <div className="p-6 text-center text-xs text-studio-ink-muted">
                   No park sites match "{searchQuery}".
                 </div>
               ) : (
@@ -2301,26 +2301,26 @@ ${foldersXml}
                       type="button"
                       onClick={() => handleSelectFeature(feature)}
                       className={`w-full px-4 py-2 text-left flex items-center justify-between gap-2 transition-colors ${
-                        isSelected ? 'bg-[#ECEDF7]' : 'hover:bg-[#F8F9FC]'
+                        isSelected ? 'bg-studio-accent-tint' : 'hover:bg-studio-surface-hover'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#1B2340] truncate">
+                        <div className="text-xs font-semibold text-studio-ink truncate">
                           {feature.label}
                         </div>
-                        <div className="text-[10px] font-mono tabular-nums text-[#5E698E]">
+                        <div className="text-[10px] font-mono tabular-nums text-studio-ink-muted">
                           {feature.lat.toFixed(5)}, {feature.lng.toFixed(5)}
                         </div>
                       </div>
                       <span
                         className={`text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${
                           feature.category === 'Entrance'
-                            ? 'bg-amber-100 text-amber-900'
+                            ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300'
                             : feature.category === 'Powered Site'
-                            ? 'bg-sky-100 text-sky-900'
+                            ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300'
                             : feature.category === 'Camp Site'
-                            ? 'bg-emerald-100 text-emerald-900'
-                            : 'bg-slate-100 text-slate-800'
+                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300'
+                            : 'bg-studio-muted text-studio-ink-secondary'
                         }`}
                       >
                         {feature.category}
@@ -2410,13 +2410,13 @@ ${foldersXml}
         <div className="lg:flex-1 lg:overflow-y-auto p-3 sm:p-5">
           <div className="max-w-5xl mx-auto space-y-5">
             {/* Active Draft Waypoint Builder */}
-            <div className="bg-white border border-[#D9DDEC] rounded-md p-5 space-y-4">
+            <div className="bg-studio-surface border border-studio-border rounded-md p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-bold text-[#1B2340]">
+                  <h2 className="text-sm font-bold text-studio-ink">
                     DJI Waypoint Flight Plan Builder — Bridport Seaside Caravan Park
                   </h2>
-                  <p className="text-xs text-[#5E698E]">
+                  <p className="text-xs text-studio-ink-muted">
                     Click anywhere on the Google Map or select any Entrance, Site, or Facility to add
                     real GPS waypoints (drag numbered pins on the map to fine-tune positions), then
                     save or export KML / CSV for DJI Fly.
@@ -2440,21 +2440,21 @@ ${foldersXml}
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                 <label className="space-y-1">
-                  <span className="font-semibold text-[#434E72]">Flight Plan Title</span>
+                  <span className="font-semibold text-studio-ink-secondary">Flight Plan Title</span>
                   <input
                     type="text"
                     value={draftPlanTitle}
                     onChange={(e) => setDraftPlanTitle(e.target.value)}
                     placeholder="e.g. Foreshore Sites 1–53 Inspection"
-                    className="w-full h-8 px-2.5 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                    className="w-full h-8 px-2.5 rounded border border-studio-border bg-studio-surface text-studio-ink"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[#434E72]">Aircraft</span>
+                  <span className="font-semibold text-studio-ink-secondary">Aircraft</span>
                   <select
                     value={selectedDrone}
                     onChange={(e) => setSelectedDrone(e.target.value)}
-                    className="w-full h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                    className="w-full h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
                   >
                     {USER_DJI_FLEET.map((d) => (
                       <option key={d.id} value={d.model}>
@@ -2464,36 +2464,36 @@ ${foldersXml}
                   </select>
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-[#434E72]">Default Altitude (m AGL)</span>
+                  <span className="font-semibold text-studio-ink-secondary">Default Altitude (m AGL)</span>
                   <input
                     type="number"
                     min={10}
                     max={120}
                     value={draftAltitude}
                     onChange={(e) => setDraftAltitude(Math.max(10, Math.min(120, Number(e.target.value) || 45)))}
-                    className="w-full h-8 px-2.5 rounded border border-[#D9DDEC] bg-white text-[#1B2340] font-mono tabular-nums"
+                    className="w-full h-8 px-2.5 rounded border border-studio-border bg-studio-surface text-studio-ink font-mono tabular-nums"
                   />
                 </label>
               </div>
 
               <label className="block space-y-1 text-xs">
-                <span className="font-semibold text-[#434E72]">Flight Notes (optional)</span>
+                <span className="font-semibold text-studio-ink-secondary">Flight Notes (optional)</span>
                 <input
                   type="text"
                   value={draftNotes}
                   onChange={(e) => setDraftNotes(e.target.value)}
                   placeholder="Purpose, wind/CASA clearance checks, roof or foreshore notes…"
-                  className="w-full h-8 px-2.5 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                  className="w-full h-8 px-2.5 rounded border border-studio-border bg-studio-surface text-studio-ink"
                 />
               </label>
 
               {/* Quick Manual GPS Coordinate Entry */}
               <form
                 onSubmit={handleAddManualWaypoint}
-                className="bg-[#F8F9FC] border border-[#D9DDEC] rounded p-3 flex flex-wrap items-end gap-2 text-xs"
+                className="bg-studio-muted/60 border border-studio-border rounded p-3 flex flex-wrap items-end gap-2 text-xs"
               >
                 <label className="flex-1 min-w-[150px] space-y-1">
-                  <span className="text-[11px] font-semibold text-[#434E72]">
+                  <span className="text-[11px] font-semibold text-studio-ink-secondary">
                     Add Point by GPS (Label)
                   </span>
                   <input
@@ -2501,34 +2501,34 @@ ${foldersXml}
                     value={manualWpLabel}
                     onChange={(e) => setManualWpLabel(e.target.value)}
                     placeholder={`Custom Point ${draftWaypoints.length + 1}`}
-                    className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                    className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
                   />
                 </label>
                 <label className="w-36 space-y-1">
-                  <span className="text-[11px] font-semibold text-[#434E72]">Latitude</span>
+                  <span className="text-[11px] font-semibold text-studio-ink-secondary">Latitude</span>
                   <input
                     type="number"
                     step="0.000001"
                     value={manualWpLat}
                     onChange={(e) => setManualWpLat(e.target.value)}
                     placeholder="-40.994500"
-                    className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white font-mono tabular-nums text-[#1B2340]"
+                    className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface font-mono tabular-nums text-studio-ink"
                   />
                 </label>
                 <label className="w-36 space-y-1">
-                  <span className="text-[11px] font-semibold text-[#434E72]">Longitude</span>
+                  <span className="text-[11px] font-semibold text-studio-ink-secondary">Longitude</span>
                   <input
                     type="number"
                     step="0.000001"
                     value={manualWpLng}
                     onChange={(e) => setManualWpLng(e.target.value)}
                     placeholder="147.390500"
-                    className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white font-mono tabular-nums text-[#1B2340]"
+                    className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface font-mono tabular-nums text-studio-ink"
                   />
                 </label>
                 <button
                   type="submit"
-                  className="h-7 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] font-semibold inline-flex items-center gap-1"
+                  className="h-7 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-accent-ink font-semibold inline-flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Add GPS Point</span>
@@ -2536,9 +2536,9 @@ ${foldersXml}
               </form>
 
               {draftWaypoints.length > 0 ? (
-                <div className="border border-[#D9DDEC] rounded overflow-hidden">
-                  <div className="bg-[#F8F9FC] px-3 py-2 border-b border-[#D9DDEC] flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#1B2340]">
+                <div className="border border-studio-border rounded overflow-hidden">
+                  <div className="bg-studio-muted/60 px-3 py-2 border-b border-studio-border flex items-center justify-between text-xs">
+                    <span className="font-semibold text-studio-ink">
                       Active Draft Waypoints ({draftWaypoints.length})
                     </span>
                     <button
@@ -2547,12 +2547,12 @@ ${foldersXml}
                         setDraftWaypoints([]);
                         setSelectedWaypointId(null);
                       }}
-                      className="text-[#B91C1C] font-semibold hover:underline"
+                      className="text-red-700 dark:text-red-400 font-semibold hover:underline"
                     >
                       Clear Draft
                     </button>
                   </div>
-                  <div className="divide-y divide-[#EEF0F7] max-h-64 overflow-y-auto">
+                  <div className="divide-y divide-studio-border max-h-64 overflow-y-auto">
                     {draftWaypoints.map((wp, idx) => (
                       <div
                         key={wp.id}
@@ -2569,10 +2569,10 @@ ${foldersXml}
                             onChange={(e) =>
                               handleUpdateWaypoint(wp.id, { label: e.target.value })
                             }
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-white font-semibold text-[#1B2340] min-w-[140px] max-w-[220px]"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-surface font-semibold text-studio-ink min-w-[140px] max-w-[220px]"
                           />
                           {wp.isCustomPoint && (
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-800/70">
                               Custom Point
                             </span>
                           )}
@@ -2586,14 +2586,14 @@ ${foldersXml}
                               setSelectedWaypointId(wp.id);
                               setFocusTarget({ lat: wp.lat, lng: wp.lng, zoom: 19, seq: Date.now() });
                             }}
-                            className="font-mono tabular-nums text-[11px] text-[#5E698E] hover:text-[#0284C7] hover:underline"
+                            className="font-mono tabular-nums text-[11px] text-studio-ink-muted hover:text-sky-600 dark:hover:text-sky-400 hover:underline"
                             title="View waypoint on map"
                           >
                             {wp.lat.toFixed(6)}, {wp.lng.toFixed(6)}
                           </button>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <label className="inline-flex items-center gap-1 text-[11px] text-[#5E698E]">
+                          <label className="inline-flex items-center gap-1 text-[11px] text-studio-ink-muted">
                             <input
                               type="number"
                               aria-label={`Altitude for waypoint ${idx + 1}`}
@@ -2608,7 +2608,7 @@ ${foldersXml}
                                   ),
                                 })
                               }
-                              className="w-14 h-7 px-1.5 rounded border border-[#D9DDEC] bg-white font-mono tabular-nums text-right text-[#1B2340]"
+                              className="w-14 h-7 px-1.5 rounded border border-studio-border bg-studio-surface font-mono tabular-nums text-right text-studio-ink"
                             />
                             <span>m</span>
                           </label>
@@ -2616,7 +2616,7 @@ ${foldersXml}
                             type="button"
                             disabled={idx === 0}
                             onClick={() => handleReorderWaypoint(idx, -1)}
-                            className="w-6 h-6 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] disabled:opacity-35 text-[#434E72] inline-flex items-center justify-center"
+                            className="w-6 h-6 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-35 text-studio-ink-secondary inline-flex items-center justify-center"
                             title="Move waypoint up"
                           >
                             <ArrowUp className="w-3 h-3" aria-hidden="true" />
@@ -2625,7 +2625,7 @@ ${foldersXml}
                             type="button"
                             disabled={idx === draftWaypoints.length - 1}
                             onClick={() => handleReorderWaypoint(idx, 1)}
-                            className="w-6 h-6 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] disabled:opacity-35 text-[#434E72] inline-flex items-center justify-center"
+                            className="w-6 h-6 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-35 text-studio-ink-secondary inline-flex items-center justify-center"
                             title="Move waypoint down"
                           >
                             <ArrowDown className="w-3 h-3" aria-hidden="true" />
@@ -2636,7 +2636,7 @@ ${foldersXml}
                               setDraftWaypoints((prev) => prev.filter((item) => item.id !== wp.id));
                               if (selectedWaypointId === wp.id) setSelectedWaypointId(null);
                             }}
-                            className="w-6 h-6 rounded text-[#5E698E] hover:text-[#B91C1C] inline-flex items-center justify-center"
+                            className="w-6 h-6 rounded text-studio-ink-muted hover:text-red-700 dark:hover:text-red-400 inline-flex items-center justify-center"
                             title="Remove waypoint"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2647,9 +2647,9 @@ ${foldersXml}
                   </div>
                 </div>
               ) : (
-                <div className="border border-dashed border-[#C2C8DF] rounded p-4 text-center text-xs text-[#5E698E]">
+                <div className="border border-dashed border-studio-border-strong rounded p-4 text-center text-xs text-studio-ink-muted">
                   No waypoints in draft yet. Click{' '}
-                  <strong className="text-[#0369A1]">Drop Waypoints on Map</strong> to click anywhere
+                  <strong className="text-sky-700 dark:text-sky-400">Drop Waypoints on Map</strong> to click anywhere
                   on the satellite map, select any Entrance or Site, or enter GPS coordinates above.
                 </div>
               )}
@@ -2659,7 +2659,7 @@ ${foldersXml}
                   type="button"
                   onClick={handleSaveFlightPlan}
                   disabled={draftWaypoints.length === 0}
-                  className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Save Flight Plan</span>
@@ -2673,7 +2673,7 @@ ${foldersXml}
                     )
                   }
                   disabled={draftWaypoints.length === 0}
-                  className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-40 text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-40 text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Export KML</span>
@@ -2687,7 +2687,7 @@ ${foldersXml}
                     )
                   }
                   disabled={draftWaypoints.length === 0}
-                  className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-40 text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-40 text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
@@ -2697,11 +2697,11 @@ ${foldersXml}
 
             {/* Saved Flight Plans List */}
             <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#5E698E]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-studio-ink-muted">
                 Saved Flight Plans ({savedPlans.length})
               </h3>
               {savedPlans.length === 0 ? (
-                <div className="bg-white border border-[#D9DDEC] rounded-md p-6 text-center text-xs text-[#5E698E]">
+                <div className="bg-studio-surface border border-studio-border rounded-md p-6 text-center text-xs text-studio-ink-muted">
                   No flight plans saved yet. Create your first real Bridport waypoint flight plan above.
                 </div>
               ) : (
@@ -2709,26 +2709,26 @@ ${foldersXml}
                   {savedPlans.map((plan) => (
                     <div
                       key={plan.id}
-                      className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-3 flex flex-col justify-between"
+                      className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-3 flex flex-col justify-between"
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-mono text-[#2F3B69] font-semibold">
+                          <span className="text-xs font-mono text-studio-accent-ink font-semibold">
                             {plan.droneModel}
                           </span>
-                          <span className="text-[11px] font-mono tabular-nums text-[#5E698E]">
+                          <span className="text-[11px] font-mono tabular-nums text-studio-ink-muted">
                             {new Date(plan.createdAt).toLocaleDateString()}
                           </span>
                         </div>
-                        <h4 className="text-sm font-bold text-[#1B2340]">{plan.title}</h4>
-                        {plan.notes && <p className="text-xs text-[#434E72]">{plan.notes}</p>}
-                        <div className="text-[11px] font-mono tabular-nums text-[#5E698E]">
+                        <h4 className="text-sm font-bold text-studio-ink">{plan.title}</h4>
+                        {plan.notes && <p className="text-xs text-studio-ink-secondary">{plan.notes}</p>}
+                        <div className="text-[11px] font-mono tabular-nums text-studio-ink-muted">
                           {plan.waypoints.length} waypoint(s) · {plan.altitudeMeters}m AGL ·{' '}
                           {plan.waypoints.map((w) => w.code).join(' → ')}
                         </div>
                       </div>
 
-                      <div className="pt-2.5 border-t border-[#E5E8F3] flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="pt-2.5 border-t border-studio-border flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
@@ -2737,7 +2737,7 @@ ${foldersXml}
                               setSelectedDrone(plan.droneModel);
                               setActiveTab('map');
                             }}
-                            className="font-semibold text-[#2F3B69] hover:underline inline-flex items-center gap-1"
+                            className="font-semibold text-studio-accent-ink hover:underline inline-flex items-center gap-1"
                           >
                             <Navigation className="w-3 h-3" aria-hidden="true" />
                             <span>Show on Map</span>
@@ -2745,14 +2745,14 @@ ${foldersXml}
                           <button
                             type="button"
                             onClick={() => handleExportKml(plan.title, plan.waypoints)}
-                            className="font-semibold text-[#2F3B69] hover:underline"
+                            className="font-semibold text-studio-accent-ink hover:underline"
                           >
                             KML
                           </button>
                           <button
                             type="button"
                             onClick={() => handleExportCsv(plan.title, plan.waypoints)}
-                            className="font-semibold text-[#2F3B69] hover:underline"
+                            className="font-semibold text-studio-accent-ink hover:underline"
                           >
                             CSV
                           </button>
@@ -2760,7 +2760,7 @@ ${foldersXml}
                         <button
                           type="button"
                           onClick={() => handleDeletePlan(plan.id)}
-                          className="text-[#B91C1C] hover:underline font-semibold"
+                          className="text-red-700 dark:text-red-400 hover:underline font-semibold"
                         >
                           Delete
                         </button>
@@ -2778,12 +2778,12 @@ ${foldersXml}
       {activeTab === 'fleet' && (
         <div className="lg:flex-1 lg:overflow-y-auto p-3 sm:p-5">
           <div className="max-w-5xl mx-auto space-y-5">
-            <div className="bg-white border border-[#D9DDEC] rounded-md p-5 space-y-3">
+            <div className="bg-studio-surface border border-studio-border rounded-md p-5 space-y-3">
               <div>
-                <h2 className="text-sm font-bold text-[#1B2340]">
+                <h2 className="text-sm font-bold text-studio-ink">
                   Registered DJI Fleet — Bridport Seaside Caravan Park
                 </h2>
-                <p className="text-xs text-[#5E698E]">
+                <p className="text-xs text-studio-ink-muted">
                   Select your active aircraft for waypoint planning and AI pre-flight checklists. Live telemetry is not simulated when no aircraft controller is connected.
                 </p>
               </div>
@@ -2804,8 +2804,8 @@ ${foldersXml}
                       }}
                       className={`p-4 rounded-md border text-left space-y-2 transition-colors ${
                         isActive
-                          ? 'border-[#2F3B69] bg-[#2F3B69] text-white'
-                          : 'border-[#D9DDEC] bg-[#F8F9FC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                          ? 'border-studio-accent bg-studio-accent text-white'
+                          : 'border-studio-border bg-studio-muted/60 text-studio-ink hover:bg-studio-muted'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -2813,8 +2813,8 @@ ${foldersXml}
                         <span
                           className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
                             isActive
-                              ? 'bg-white/20 text-white'
-                              : 'bg-white border border-[#D9DDEC] text-[#2F3B69]'
+                              ? 'bg-studio-surface/20 text-white'
+                              : 'bg-studio-surface border border-studio-border text-studio-accent-ink'
                           }`}
                         >
                           {isActive ? 'Active' : drone.weightClass}
@@ -2822,14 +2822,14 @@ ${foldersXml}
                       </div>
                       <div
                         className={`text-[11px] font-mono ${
-                          isActive ? 'text-slate-200' : 'text-[#5E698E]'
+                          isActive ? 'text-slate-200' : 'text-studio-ink-muted'
                         }`}
                       >
                         {drone.cameraSpec}
                       </div>
                       <p
                         className={`text-xs leading-relaxed ${
-                          isActive ? 'text-slate-100' : 'text-[#434E72]'
+                          isActive ? 'text-slate-100' : 'text-studio-ink-secondary'
                         }`}
                       >
                         {drone.recommendedRole}
@@ -2841,15 +2841,15 @@ ${foldersXml}
             </div>
 
             {/* Verified Ground Control Point Reference Table (13 GCPs) */}
-            <div className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-              <div className="px-5 py-3 border-b border-[#D9DDEC] bg-[#F8F9FC]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B2340]">
+            <div className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+              <div className="px-5 py-3 border-b border-studio-border bg-studio-muted/60">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-studio-ink">
                   Bridport Park Georeferencing Control Points ({BRIDPORT_ALL_GCPS.length} Verified GPS GCPs · 2D TPS)
                 </h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F8F9FC] border-b border-[#D9DDEC] text-[#5E698E]">
+                  <thead className="bg-studio-muted/60 border-b border-studio-border text-studio-ink-muted">
                     <tr>
                       <th className="px-4 py-2 font-semibold">Control Point</th>
                       <th className="px-4 py-2 font-semibold">DMS Coordinates</th>
@@ -2857,15 +2857,15 @@ ${foldersXml}
                       <th className="px-4 py-2 font-semibold">Map5d Anchor</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF0F7]">
+                  <tbody className="divide-y divide-studio-border">
                     {BRIDPORT_ALL_GCPS.map((gcp) => (
-                      <tr key={gcp.id} className="hover:bg-[#F8F9FC]">
-                        <td className="px-4 py-2 font-semibold text-[#1B2340]">{gcp.label}</td>
-                        <td className="px-4 py-2 font-mono tabular-nums text-[#1B2340]">{gcp.dms}</td>
-                        <td className="px-4 py-2 font-mono tabular-nums text-[#434E72]">
+                      <tr key={gcp.id} className="hover:bg-studio-surface-hover">
+                        <td className="px-4 py-2 font-semibold text-studio-ink">{gcp.label}</td>
+                        <td className="px-4 py-2 font-mono tabular-nums text-studio-ink">{gcp.dms}</td>
+                        <td className="px-4 py-2 font-mono tabular-nums text-studio-ink-secondary">
                           {gcp.lat.toFixed(6)}, {gcp.lng.toFixed(6)}
                         </td>
-                        <td className="px-4 py-2 font-mono tabular-nums text-[#5E698E]">
+                        <td className="px-4 py-2 font-mono tabular-nums text-studio-ink-muted">
                           x {gcp.graphicX.toFixed(1)}%, y {gcp.graphicY.toFixed(1)}%
                         </td>
                       </tr>

@@ -530,17 +530,17 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1B2340]/45 backdrop-blur-xs">
-      <div className="bg-white border border-[#D9DDEC] rounded-lg shadow-xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-xs">
+      <div className="bg-studio-surface border border-studio-border rounded-lg shadow-xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="px-5 py-3.5 bg-[#F8F9FC] border-b border-[#D9DDEC] flex items-center justify-between gap-3">
+        <div className="px-5 py-3.5 bg-studio-muted/60 border-b border-studio-border flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             {isGcp ? (
-              <Target className="w-4 h-4 text-[#B91C1C]" aria-hidden="true" />
+              <Target className="w-4 h-4 text-red-700 dark:text-red-400" aria-hidden="true" />
             ) : (
-              <MapPinPlus className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
+              <MapPinPlus className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
             )}
-            <h2 className="text-sm font-bold text-[#1B2340]">
+            <h2 className="text-sm font-bold text-studio-ink">
               {draft.editingId
                 ? isGcp
                   ? 'Edit Ground Control Point (Shared POI Record)'
@@ -554,7 +554,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close editor"
-            className="w-7 h-7 rounded border border-[#D9DDEC] bg-white text-[#5E698E] hover:text-[#1B2340] inline-flex items-center justify-center"
+            className="w-7 h-7 rounded border border-studio-border bg-studio-surface text-studio-ink-muted hover:text-studio-ink inline-flex items-center justify-center"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -566,10 +566,10 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
               role="status"
               className={`px-3.5 py-2 rounded border text-xs flex items-center justify-between gap-2 ${
                 formNotice.tone === 'error'
-                  ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                  ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
                   : formNotice.tone === 'info'
-                  ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]'
-                  : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
+                  ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-400'
+                  : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -593,9 +593,9 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
           {/* Core Identity Section */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div className="space-y-1 sm:col-span-2">
-              <label className="block text-xs font-bold text-[#1B2340]">
+              <label className="block text-xs font-bold text-studio-ink">
                 {isGcp ? 'Control Point Name / Label' : 'Point Name'}{' '}
-                <span className="text-[#B91C1C]">*</span>
+                <span className="text-red-700 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -607,14 +607,14 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     ? 'e.g. GCP 2 - Foreshore Concrete Bollard'
                     : 'e.g. 360 Photo - Foreshore Powered Sites View'
                 }
-                className="w-full h-9 px-3 text-xs font-semibold text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded focus:outline-none focus:border-[#2F3B69]"
+                className="w-full h-9 px-3 text-xs font-semibold text-studio-ink bg-studio-muted/60 border border-studio-border rounded focus:outline-none focus:border-studio-accent"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-[#1B2340]">Category</label>
+              <label className="block text-xs font-bold text-studio-ink">Category</label>
               {mode === 'gcp' ? (
-                <div className="h-9 px-3 rounded bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs font-bold flex items-center gap-1.5">
+                <div className="h-9 px-3 rounded bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-red-800 dark:text-red-300 text-xs font-bold flex items-center gap-1.5">
                   <Target className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Ground Control Point</span>
                 </div>
@@ -622,7 +622,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                 <select
                   value={draft.category}
                   onChange={(e) => patch({ category: e.target.value })}
-                  className="w-full h-9 px-2.5 text-xs font-semibold text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded"
+                  className="w-full h-9 px-2.5 text-xs font-semibold text-studio-ink bg-studio-muted/60 border border-studio-border rounded"
                 >
                   {allCategories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -637,8 +637,8 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
 
           {mode !== 'gcp' && draft.category === '__custom__' && (
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-[#1B2340]">
-                New Custom Category Name <span className="text-[#B91C1C]">*</span>
+              <label className="block text-xs font-bold text-studio-ink">
+                New Custom Category Name <span className="text-red-700 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -646,16 +646,16 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                 value={draft.customCategory}
                 onChange={(e) => patch({ customCategory: e.target.value })}
                 placeholder="e.g. Coastal Erosion Marker, Utility Pit, Drone Orbit Target"
-                className="w-full h-9 px-3 text-xs text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded"
+                className="w-full h-9 px-3 text-xs text-studio-ink bg-studio-muted/60 border border-studio-border rounded"
               />
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-[#1B2340]">
+              <label className="block text-xs font-bold text-studio-ink">
                 {isGcp ? 'GCP ID' : 'Reference Number / Code'}
-                {isGcp && <span className="text-[#B91C1C]"> *</span>}
+                {isGcp && <span className="text-red-700 dark:text-red-400"> *</span>}
               </label>
               <input
                 type="text"
@@ -667,51 +667,51 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     : patch({ referenceNumber: e.target.value })
                 }
                 placeholder={isGcp ? 'e.g. BSCP-GCP-02' : 'e.g. PANO-04'}
-                className="w-full h-8 px-2.5 text-xs font-mono text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded"
+                className="w-full h-8 px-2.5 text-xs font-mono text-studio-ink bg-studio-muted/60 border border-studio-border rounded"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-[#1B2340]">Project</label>
+              <label className="block text-xs font-bold text-studio-ink">Project</label>
               <input
                 type="text"
                 value={draft.projectName}
                 onChange={(e) => patch({ projectName: e.target.value })}
                 placeholder="e.g. Bridport Orthomosaic 2026"
-                className="w-full h-8 px-2.5 text-xs text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded"
+                className="w-full h-8 px-2.5 text-xs text-studio-ink bg-studio-muted/60 border border-studio-border rounded"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-[#1B2340]">Date Recorded</label>
+              <label className="block text-xs font-bold text-studio-ink">Date Recorded</label>
               <input
                 type="date"
                 value={draft.dateRecorded}
                 onChange={(e) => patch({ dateRecorded: e.target.value })}
-                className="w-full h-8 px-2.5 text-xs font-mono text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded"
+                className="w-full h-8 px-2.5 text-xs font-mono text-studio-ink bg-studio-muted/60 border border-studio-border rounded"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-bold text-[#1B2340]">Description</label>
+            <label className="block text-xs font-bold text-studio-ink">Description</label>
             <textarea
               rows={2}
               value={draft.description}
               onChange={(e) => patch({ description: e.target.value })}
               placeholder="Location context, purpose, visibility, or access details…"
-              className="w-full p-2.5 text-xs text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded leading-relaxed resize-y"
+              className="w-full p-2.5 text-xs text-studio-ink bg-studio-muted/60 border border-studio-border rounded leading-relaxed resize-y"
             />
           </div>
 
           {/* Location Entry: A. Current GPS, B. Manual Precision, C. Pick on Map */}
-          <div className="border-t border-[#D9DDEC] pt-4 space-y-3">
+          <div className="border-t border-studio-border pt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-xs font-bold text-[#1B2340]">
+                <h3 className="text-xs font-bold text-studio-ink">
                   Geographic Location &amp; Coordinate Entry
                 </h3>
-                <p className="text-[11px] text-[#5E698E]">
+                <p className="text-[11px] text-studio-ink-muted">
                   Use device GPS, enter exact precision coordinates manually, or click a point on the map.
                 </p>
               </div>
@@ -720,7 +720,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   type="button"
                   onClick={handleUseCurrentGps}
                   disabled={locatingGps}
-                  className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{locatingGps ? 'Locating…' : 'Use Current GPS'}</span>
@@ -728,7 +728,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                 <button
                   type="button"
                   onClick={onRequestMapPick}
-                  className="h-8 px-3 rounded border border-[#EA580C] bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#C2410C] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-8 px-3 rounded border border-[#EA580C] bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-950/60 text-orange-700 dark:text-orange-400 text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <MapPinPlus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Select on Map</span>
@@ -737,7 +737,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
             </div>
 
             {draft.coordinateSource === 'GPS' && (
-              <div className="px-3 py-2 rounded bg-[#FFFBEB] border border-[#FDE68A] text-[11px] text-[#92400E]">
+              <div className="px-3 py-2 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-[11px] text-amber-800 dark:text-amber-300">
                 <strong>Device GPS Coordinates:</strong> Ordinary phone/browser GPS is suitable for general POI mapping
                 {draft.accuracyStr ? ` (reported accuracy ±${draft.accuracyStr}m)` : ''}, and is{' '}
                 <strong>not</strong> survey-grade control.
@@ -746,8 +746,8 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
-                  Latitude (decimal deg) <span className="text-[#B91C1C]">*</span>
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
+                  Latitude (decimal deg) <span className="text-red-700 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -761,12 +761,12 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     })
                   }
                   placeholder="-40.99245012"
-                  className="w-full h-8 px-2.5 text-xs font-mono bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                  className="w-full h-8 px-2.5 text-xs font-mono bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
-                  Longitude (decimal deg) <span className="text-[#B91C1C]">*</span>
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
+                  Longitude (decimal deg) <span className="text-red-700 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -780,11 +780,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     })
                   }
                   placeholder="147.38912045"
-                  className="w-full h-8 px-2.5 text-xs font-mono bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                  className="w-full h-8 px-2.5 text-xs font-mono bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                   Elevation (m, optional)
                 </label>
                 <input
@@ -793,11 +793,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   value={draft.elevationStr}
                   onChange={(e) => patch({ elevationStr: e.target.value })}
                   placeholder="e.g. 4.852"
-                  className="w-full h-8 px-2.5 text-xs font-mono bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                  className="w-full h-8 px-2.5 text-xs font-mono bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                   Coordinate Source
                 </label>
                 <select
@@ -805,7 +805,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   onChange={(e) =>
                     patch({ coordinateSource: e.target.value as CoordinateSource })
                   }
-                  className="w-full h-8 px-2 text-xs bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                  className="w-full h-8 px-2 text-xs bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                 >
                   <option value="Manual">Manual Entry</option>
                   <option value="GPS">Device GPS</option>
@@ -818,7 +818,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                   Coordinate Reference System (leave blank if unspecified)
                 </label>
                 <input
@@ -826,11 +826,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   value={draft.crs}
                   onChange={(e) => patch({ crs: e.target.value })}
                   placeholder="e.g. WGS84, GDA2020, GDA2020 / MGA Zone 55"
-                  className="w-full h-8 px-2.5 text-xs bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                  className="w-full h-8 px-2.5 text-xs bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                   Reported Horizontal Accuracy (m, optional)
                 </label>
                 <input
@@ -839,7 +839,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   value={draft.accuracyStr}
                   onChange={(e) => patch({ accuracyStr: e.target.value })}
                   placeholder="e.g. 3.2 (GPS) or 0.015 (RTK)"
-                  className="w-full h-8 px-2.5 text-xs font-mono bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                  className="w-full h-8 px-2.5 text-xs font-mono bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                 />
               </div>
             </div>
@@ -847,32 +847,32 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
 
           {/* Full 18-Field Ground Control Point Survey Control Section */}
           {isGcp && (
-            <div className="border border-[#FECACA] bg-[#FEF2F2]/45 rounded-md p-4 space-y-4">
+            <div className="border border-red-200 dark:border-red-800/70 bg-red-50/60 dark:bg-red-950/25 rounded-md p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#991B1B]">
+                <div className="flex items-center gap-2 text-xs font-bold text-red-800 dark:text-red-300">
                   <Layers className="w-4 h-4" aria-hidden="true" />
                   <span>Survey Control Specification (Ground Control Point)</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1 text-[10px]">
-                  <span className="text-[#5E698E] font-semibold">CRS Presets:</span>
+                  <span className="text-studio-ink-muted font-semibold">CRS Presets:</span>
                   <button
                     type="button"
                     onClick={() => handleApplyCrsPreset('GDA2020 / MGA Zone 55', 'EPSG:7855')}
-                    className="px-1.5 py-0.5 rounded bg-white border border-[#D9DDEC] hover:bg-[#ECEDF7] text-[#1B2340] font-semibold"
+                    className="px-1.5 py-0.5 rounded bg-studio-surface border border-studio-border hover:bg-studio-muted text-studio-ink font-semibold"
                   >
                     GDA2020 MGA55
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApplyCrsPreset('GDA94 / MGA Zone 55', 'EPSG:28355')}
-                    className="px-1.5 py-0.5 rounded bg-white border border-[#D9DDEC] hover:bg-[#ECEDF7] text-[#1B2340] font-semibold"
+                    className="px-1.5 py-0.5 rounded bg-studio-surface border border-studio-border hover:bg-studio-muted text-studio-ink font-semibold"
                   >
                     GDA94 MGA55
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApplyCrsPreset('WGS84', 'EPSG:4326')}
-                    className="px-1.5 py-0.5 rounded bg-white border border-[#D9DDEC] hover:bg-[#ECEDF7] text-[#1B2340] font-semibold"
+                    className="px-1.5 py-0.5 rounded bg-studio-surface border border-studio-border hover:bg-studio-muted text-studio-ink font-semibold"
                   >
                     WGS84
                   </button>
@@ -882,7 +882,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
               {/* Projected Grid Coordinates + Explicit Map-Display Helper */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Easting (original precision)
                   </label>
                   <input
@@ -891,11 +891,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.eastingStr}
                     onChange={(e) => patch({ eastingStr: e.target.value })}
                     placeholder="e.g. 532772.453"
-                    className="w-full h-8 px-2.5 text-xs font-mono bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs font-mono bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Northing (original precision)
                   </label>
                   <input
@@ -904,11 +904,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.northingStr}
                     onChange={(e) => patch({ northingStr: e.target.value })}
                     placeholder="e.g. 5462141.802"
-                    className="w-full h-8 px-2.5 text-xs font-mono bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs font-mono bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Surveyed Elevation (m)
                   </label>
                   <input
@@ -919,18 +919,18 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                       patch({ gcpElevationStr: e.target.value, elevationStr: e.target.value })
                     }
                     placeholder="e.g. 4.852"
-                    className="w-full h-8 px-2.5 text-xs font-mono bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs font-mono bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
               </div>
 
               {/* Optional Explicit Projected -> Display Lat/Lng Converter */}
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-white/80 border border-[#E5E8F3] rounded px-3 py-2 text-[11px]">
-                <span className="text-[#434E72]">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-studio-surface/80 border border-studio-border rounded px-3 py-2 text-[11px]">
+                <span className="text-studio-ink-secondary">
                   Have MGA Easting/Northing only? Compute map-display Lat/Lng while keeping original grid coordinates untouched:
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <label className="inline-flex items-center gap-1 text-[#434E72] font-semibold">
+                  <label className="inline-flex items-center gap-1 text-studio-ink-secondary font-semibold">
                     <span>MGA Zone</span>
                     <input
                       type="number"
@@ -938,13 +938,13 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                       max={56}
                       value={mgaZoneHelper}
                       onChange={(e) => setMgaZoneHelper(Number(e.target.value) || 55)}
-                      className="w-12 h-6 px-1.5 rounded border border-[#D9DDEC] font-mono text-center text-[#1B2340]"
+                      className="w-12 h-6 px-1.5 rounded border border-studio-border font-mono text-center text-studio-ink"
                     />
                   </label>
                   <button
                     type="button"
                     onClick={handleComputeDisplayFromMga}
-                    className="h-6 px-2.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white font-semibold"
+                    className="h-6 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white font-semibold"
                   >
                     Compute Display Lat/Lng
                   </button>
@@ -954,7 +954,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
               {/* CRS, EPSG, Vertical Datum */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Horizontal CRS (explicit)
                   </label>
                   <input
@@ -962,11 +962,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.horizontalCrs}
                     onChange={(e) => patch({ horizontalCrs: e.target.value })}
                     placeholder="e.g. GDA2020 / MGA Zone 55"
-                    className="w-full h-8 px-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     EPSG Code
                   </label>
                   <input
@@ -974,11 +974,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.epsgCode}
                     onChange={(e) => patch({ epsgCode: e.target.value })}
                     placeholder="e.g. EPSG:7855"
-                    className="w-full h-8 px-2.5 text-xs font-mono bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs font-mono bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Vertical Datum
                   </label>
                   <input
@@ -986,7 +986,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.verticalDatum}
                     onChange={(e) => patch({ verticalDatum: e.target.value })}
                     placeholder="e.g. AHD, AHD-TAS, Ellipsoidal"
-                    className="w-full h-8 px-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
               </div>
@@ -994,7 +994,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
               {/* Survey Method, Equipment, Accuracies */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Survey Method
                   </label>
                   <input
@@ -1002,11 +1002,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.surveyMethod}
                     onChange={(e) => patch({ surveyMethod: e.target.value })}
                     placeholder="e.g. RTK GNSS, Total Station"
-                    className="w-full h-8 px-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Survey Equipment
                   </label>
                   <input
@@ -1014,11 +1014,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.gcpEquipment}
                     onChange={(e) => patch({ gcpEquipment: e.target.value })}
                     placeholder="e.g. Trimble R12i"
-                    className="w-full h-8 px-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Horizontal Accuracy (m)
                   </label>
                   <input
@@ -1027,11 +1027,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.horizontalAccuracyStr}
                     onChange={(e) => patch({ horizontalAccuracyStr: e.target.value })}
                     placeholder="e.g. 0.015"
-                    className="w-full h-8 px-2.5 text-xs font-mono bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs font-mono bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Vertical Accuracy (m)
                   </label>
                   <input
@@ -1040,7 +1040,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.verticalAccuracyStr}
                     onChange={(e) => patch({ verticalAccuracyStr: e.target.value })}
                     placeholder="e.g. 0.025"
-                    className="w-full h-8 px-2.5 text-xs font-mono bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs font-mono bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
               </div>
@@ -1048,18 +1048,18 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
               {/* Survey Date, Operator, Control Mark Description */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Survey Date
                   </label>
                   <input
                     type="date"
                     value={draft.surveyDate}
                     onChange={(e) => patch({ surveyDate: e.target.value })}
-                    className="w-full h-8 px-2.5 text-xs font-mono bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs font-mono bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Survey Operator
                   </label>
                   <input
@@ -1067,11 +1067,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.surveyOperator}
                     onChange={(e) => patch({ surveyOperator: e.target.value })}
                     placeholder="Surveyor name / firm"
-                    className="w-full h-8 px-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Control Point Photograph
                   </label>
                   <div className="flex items-center gap-2">
@@ -1085,16 +1085,16 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     <button
                       type="button"
                       onClick={() => gcpPhotoInputRef.current?.click()}
-                      className="h-8 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5"
+                      className="h-8 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5"
                     >
-                      <Camera className="w-3.5 h-3.5 text-[#B91C1C]" aria-hidden="true" />
+                      <Camera className="w-3.5 h-3.5 text-red-700 dark:text-red-400" aria-hidden="true" />
                       <span>{draft.controlPhotoUrl ? 'Replace Photo' : 'Upload Photo'}</span>
                     </button>
                     {draft.controlPhotoUrl && (
                       <button
                         type="button"
                         onClick={() => patch({ controlPhotoUrl: '', controlPhotoName: '' })}
-                        className="text-[11px] text-[#B91C1C] hover:underline font-semibold"
+                        className="text-[11px] text-red-700 dark:text-red-400 hover:underline font-semibold"
                       >
                         Remove
                       </button>
@@ -1104,23 +1104,23 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
               </div>
 
               {draft.controlPhotoUrl && (
-                <div className="flex items-center gap-3 bg-white border border-[#D9DDEC] rounded p-2">
+                <div className="flex items-center gap-3 bg-studio-surface border border-studio-border rounded p-2">
                   <img
                     src={draft.controlPhotoUrl}
                     alt="Control mark"
                     className="w-16 h-12 object-cover rounded border"
                   />
-                  <div className="text-xs text-[#1B2340] truncate">
+                  <div className="text-xs text-studio-ink truncate">
                     <div className="font-semibold truncate">
                       {draft.controlPhotoName || 'Control point photograph'}
                     </div>
-                    <div className="text-[11px] text-[#15803D]">Attached to survey control record</div>
+                    <div className="text-[11px] text-emerald-700 dark:text-emerald-400">Attached to survey control record</div>
                   </div>
                 </div>
               )}
 
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                   Control Mark Physical Description
                 </label>
                 <input
@@ -1128,14 +1128,14 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   value={draft.controlDescription}
                   onChange={(e) => patch({ controlDescription: e.target.value })}
                   placeholder="e.g. Brass survey plaque flush in concrete pad / painted checkerboard target"
-                  className="w-full h-8 px-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                  className="w-full h-8 px-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink"
                 />
               </div>
 
               {/* Verification Status, Date, Notes */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#FECACA]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-red-200 dark:border-red-800/70">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-[#991B1B]">
+                  <label className="block text-[11px] font-bold text-red-800 dark:text-red-300">
                     Verification Status
                   </label>
                   <select
@@ -1143,7 +1143,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     onChange={(e) =>
                       patch({ verificationStatus: e.target.value as GcpVerificationStatus })
                     }
-                    className="w-full h-8 px-2 text-xs font-bold bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2 text-xs font-bold bg-studio-surface border border-studio-border rounded text-studio-ink"
                   >
                     <option value="Proposed">Proposed</option>
                     <option value="Measured">Measured</option>
@@ -1152,18 +1152,18 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Verification Date
                   </label>
                   <input
                     type="date"
                     value={draft.verificationDate}
                     onChange={(e) => patch({ verificationDate: e.target.value })}
-                    className="w-full h-8 px-2.5 text-xs font-mono bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs font-mono bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Verification Notes
                   </label>
                   <input
@@ -1171,7 +1171,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.verificationNotes}
                     onChange={(e) => patch({ verificationNotes: e.target.value })}
                     placeholder="Check shots, residuals, datum checks…"
-                    className="w-full h-8 px-2.5 text-xs bg-white border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs bg-studio-surface border border-studio-border rounded text-studio-ink"
                   />
                 </div>
               </div>
@@ -1179,14 +1179,14 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
           )}
 
           {/* Media, Photo EXIF Upload, 360 Viewer URL & Notes */}
-          <div className="border-t border-[#D9DDEC] pt-4 space-y-3">
-            <h3 className="text-xs font-bold text-[#1B2340]">
+          <div className="border-t border-studio-border pt-4 space-y-3">
+            <h3 className="text-xs font-bold text-studio-ink">
               Photographs, EXIF GPS Extraction &amp; 360° / External Links
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                   360° Photo Viewer URL
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -1195,14 +1195,14 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.pano360Url}
                     onChange={(e) => patch({ pano360Url: e.target.value })}
                     placeholder="https://..."
-                    className="flex-1 h-8 px-2.5 text-xs bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="flex-1 h-8 px-2.5 text-xs bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                   />
                   {draft.pano360Url.trim() && (
                     <a
                       href={draft.pano360Url.trim()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-8 px-2.5 rounded border border-[#C4B5FD] bg-[#F5F3FF] text-[#6D28D9] text-xs font-semibold inline-flex items-center gap-1 shrink-0"
+                      className="h-8 px-2.5 rounded border border-violet-300 dark:border-violet-700 bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400 text-xs font-semibold inline-flex items-center gap-1 shrink-0"
                     >
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
                       <span>Open</span>
@@ -1211,7 +1211,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                   Street View / External Link (optional)
                 </label>
                 <input
@@ -1219,14 +1219,14 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   value={draft.streetViewUrl}
                   onChange={(e) => patch({ streetViewUrl: e.target.value })}
                   placeholder="https://maps.google.com/..."
-                  className="w-full h-8 px-2.5 text-xs bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                  className="w-full h-8 px-2.5 text-xs bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                   Photographs / Attachments (automatically reads JPEG EXIF GPS if present)
                 </label>
                 <input
@@ -1239,7 +1239,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                 <button
                   type="button"
                   onClick={() => photoInputRef.current?.click()}
-                  className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Upload Photo &amp; Check EXIF</span>
@@ -1251,7 +1251,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   {draft.photos.map((photo) => (
                     <div
                       key={photo.id}
-                      className="flex items-center justify-between gap-2 p-2 rounded border border-[#D9DDEC] bg-[#F8F9FC]"
+                      className="flex items-center justify-between gap-2 p-2 rounded border border-studio-border bg-studio-muted/60"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <img
@@ -1260,10 +1260,10 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                           className="w-12 h-10 object-cover rounded border shrink-0"
                         />
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-[#1B2340] truncate">
+                          <div className="text-xs font-semibold text-studio-ink truncate">
                             {photo.name}
                           </div>
-                          <div className="text-[10px] text-[#5E698E]">
+                          <div className="text-[10px] text-studio-ink-muted">
                             {photo.exifExtracted ? 'EXIF GPS extracted' : 'No EXIF GPS in file'}
                           </div>
                         </div>
@@ -1275,7 +1275,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                             photos: draft.photos.filter((p) => p.id !== photo.id),
                           })
                         }
-                        className="w-6 h-6 rounded text-[#5E698E] hover:text-[#B91C1C] inline-flex items-center justify-center shrink-0"
+                        className="w-6 h-6 rounded text-studio-ink-muted hover:text-red-700 dark:hover:text-red-400 inline-flex items-center justify-center shrink-0"
                         title="Remove photo"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1288,7 +1288,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-[#434E72]">
+                <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                   Field Notes
                 </label>
                 <textarea
@@ -1296,12 +1296,12 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                   value={draft.notes}
                   onChange={(e) => patch({ notes: e.target.value })}
                   placeholder="Additional notes, camera height, orientation, site conditions…"
-                  className="w-full p-2.5 text-xs text-[#1B2340] bg-[#F8F9FC] border border-[#D9DDEC] rounded resize-y"
+                  className="w-full p-2.5 text-xs text-studio-ink bg-studio-muted/60 border border-studio-border rounded resize-y"
                 />
               </div>
               <div className="space-y-2">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Equipment / Camera (optional)
                   </label>
                   <input
@@ -1309,11 +1309,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.equipment}
                     onChange={(e) => patch({ equipment: e.target.value })}
                     placeholder="e.g. Insta360 X4, DJI Mavic 3 Pro"
-                    className="w-full h-8 px-2.5 text-xs bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-[#434E72]">
+                  <label className="block text-[11px] font-semibold text-studio-ink-secondary">
                     Tags (comma-separated)
                   </label>
                   <input
@@ -1321,7 +1321,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
                     value={draft.tagsStr}
                     onChange={(e) => patch({ tagsStr: e.target.value })}
                     placeholder="e.g. foreshore, virtual-tour, north"
-                    className="w-full h-8 px-2.5 text-xs bg-[#F8F9FC] border border-[#D9DDEC] rounded text-[#1B2340]"
+                    className="w-full h-8 px-2.5 text-xs bg-studio-muted/60 border border-studio-border rounded text-studio-ink"
                   />
                 </div>
               </div>
@@ -1329,11 +1329,11 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-[#D9DDEC] flex items-center justify-end gap-2">
+          <div className="pt-4 border-t border-studio-border flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-4 rounded border border-[#D9DDEC] bg-white text-[#434E72] text-xs font-semibold hover:bg-[#F8F9FC]"
+              className="h-9 px-4 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary text-xs font-semibold hover:bg-studio-surface-hover"
             >
               Cancel
             </button>
@@ -1342,7 +1342,7 @@ export const PoiEditorModal: React.FC<PoiEditorModalProps> = ({
               className={`h-9 px-5 rounded text-white text-xs font-semibold shadow-xs inline-flex items-center gap-1.5 ${
                 isGcp
                   ? 'bg-[#B91C1C] hover:bg-[#991B1B]'
-                  : 'bg-[#2F3B69] hover:bg-[#232D54]'
+                  : 'bg-studio-accent hover:bg-studio-accent-hover'
               }`}
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />

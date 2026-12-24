@@ -27,11 +27,11 @@ export const KnowledgeSourceList: React.FC<KnowledgeSourceListProps> = ({
 }) => {
   if (sources.length === 0) {
     return (
-      <div className="bg-white border border-[#D9DDEC] rounded-md p-6 text-center space-y-1.5">
-        <p className="text-sm font-semibold text-[#1B2340]">
+      <div className="bg-studio-surface border border-studio-border rounded-md p-6 text-center space-y-1.5">
+        <p className="text-sm font-semibold text-studio-ink">
           No live Knowledge sources found yet.
         </p>
-        <p className="text-xs text-[#5E698E]">
+        <p className="text-xs text-studio-ink-muted">
           Use &ldquo;Sync from Google Drive&rdquo; above to pull documents, spreadsheets, or images
           from Google Drive, or click &ldquo;Add Knowledge&rdquo; to upload Word, Excel, PDF, text,
           or image files.
@@ -46,10 +46,10 @@ export const KnowledgeSourceList: React.FC<KnowledgeSourceListProps> = ({
   const allVisibleSelected = sources.length > 0 && selectedCount === sources.length;
 
   return (
-    <div className="bg-white border border-[#D9DDEC] rounded-md divide-y divide-[#E5E8F3]">
+    <div className="bg-studio-surface border border-studio-border rounded-md divide-y divide-studio-border">
       {canBulkSelect && onToggleChecked && (
-        <div className="px-4 py-2.5 bg-[#F8F9FC] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label className="inline-flex items-center gap-2 cursor-pointer select-none text-[#1B2340] font-medium">
+        <div className="px-4 py-2.5 bg-studio-muted/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <label className="inline-flex items-center gap-2 cursor-pointer select-none text-studio-ink font-medium">
             <input
               type="checkbox"
               checked={allVisibleSelected}
@@ -60,7 +60,7 @@ export const KnowledgeSourceList: React.FC<KnowledgeSourceListProps> = ({
                   onSelectAllVisible?.();
                 }
               }}
-              className="w-3.5 h-3.5 rounded border-[#C2C8DF] text-[#2F3B69] focus:ring-[#2F3B69]"
+              className="w-3.5 h-3.5 rounded border-studio-border-strong text-studio-accent-ink focus:ring-studio-accent"
             />
             <span>
               {selectedCount > 0
@@ -72,7 +72,7 @@ export const KnowledgeSourceList: React.FC<KnowledgeSourceListProps> = ({
             <button
               type="button"
               onClick={() => onClearChecked?.()}
-              className="text-[11px] font-semibold text-[#2F3B69] hover:underline"
+              className="text-[11px] font-semibold text-studio-accent-ink hover:underline"
             >
               Clear selection
             </button>
@@ -90,7 +90,7 @@ export const KnowledgeSourceList: React.FC<KnowledgeSourceListProps> = ({
           <div
             key={src.id}
             className={`px-4 py-3 transition-colors flex items-start gap-3 ${
-              isSelected ? 'bg-[#ECEDF7]' : 'hover:bg-[#F8F9FC]'
+              isSelected ? 'bg-studio-accent-tint' : 'hover:bg-studio-surface-hover'
             }`}
           >
             {canBulkSelect && onToggleChecked && (
@@ -99,7 +99,7 @@ export const KnowledgeSourceList: React.FC<KnowledgeSourceListProps> = ({
                 checked={isChecked}
                 onChange={() => onToggleChecked(src.id)}
                 aria-label={`Select ${src.title} for bulk governance`}
-                className="mt-1 w-3.5 h-3.5 rounded border-[#C2C8DF] text-[#2F3B69] focus:ring-[#2F3B69] shrink-0 cursor-pointer"
+                className="mt-1 w-3.5 h-3.5 rounded border-studio-border-strong text-studio-accent-ink focus:ring-studio-accent shrink-0 cursor-pointer"
               />
             )}
 
@@ -111,13 +111,13 @@ export const KnowledgeSourceList: React.FC<KnowledgeSourceListProps> = ({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[#1B2340] leading-snug">
+                  <div className="text-sm font-semibold text-studio-ink leading-snug">
                     {src.title}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#434E72]">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-studio-ink-secondary">
                     <span className="font-mono text-[11px]">{src.id}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-mono text-[11px] font-semibold text-[#2F3B69]">
+                    <span className="font-mono text-[11px] font-semibold text-studio-accent-ink">
                       {fmt.badge}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -142,7 +142,7 @@ export const KnowledgeSourceList: React.FC<KnowledgeSourceListProps> = ({
                     )}
                     <span>{tone.summary}</span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#5E698E]">
+                  <div className="mt-0.5 text-[11px] text-studio-ink-muted">
                     Review: {src.reviewStatus} · {src.retrievalStatus}
                   </div>
                 </div>

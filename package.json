@@ -12,6 +12,7 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "test:capture-rules": "npx --yes firebase-tools@15 emulators:exec --project demo-hba-capture --config firebase.capture-test.json --only auth,firestore,storage \"vitest run --config vitest.capture-rules.config.ts\"",
+    "test:hub-rules": "npx --yes firebase-tools@15 emulators:exec --project demo-hba-hub-rules --config firebase.hub-rules-test.json --only auth,firestore \"vitest run --config vitest.hub-rules.config.ts\"",
     "backup:dev": "tsx scripts/devDataBackup.ts backup",
     "backup:verify": "tsx scripts/devDataBackup.ts verify",
     "restore:verify": "tsx scripts/devDataBackup.ts restore-verify"

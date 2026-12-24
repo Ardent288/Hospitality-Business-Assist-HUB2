@@ -55,13 +55,13 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
 
   if (!authorized || !hasCapability('reports.view')) {
     return (
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F4F5FA]">
-        <div className="max-w-2xl mx-auto bg-white border border-[#FECACA] rounded-md p-6">
-          <div className="flex items-center gap-2 text-[#B91C1C] font-bold text-base">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-studio-canvas">
+        <div className="max-w-2xl mx-auto bg-studio-surface border border-red-200 dark:border-red-800/70 rounded-md p-6">
+          <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-bold text-base">
             <Lock className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>Reports &amp; NewBook Restricted</span>
           </div>
-          <p className="mt-2 text-sm text-[#434E72]">
+          <p className="mt-2 text-sm text-studio-ink-secondary">
             {denialReason ??
               `Account "${activeIdentity.name}" lacks the reports.view capability required to access operational reports and the Saved Reports Directory.`}
           </p>
@@ -191,18 +191,18 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F4F5FA]">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-studio-canvas">
       {/* Sub-navigation bar switching between Saved Reports Directory & AI Daily Report Briefing */}
-      <div className="bg-white border-b border-[#D9DDEC] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div className="inline-flex items-center gap-1 p-1 bg-[#EEF0F7] rounded">
+      <div className="bg-studio-surface border-b border-studio-border px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="inline-flex items-center gap-1 p-1 bg-studio-muted rounded">
           <button
             type="button"
             onClick={() => setSubTab('newbook')}
             aria-pressed={subTab === 'newbook'}
             className={`px-3 py-1.5 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               subTab === 'newbook'
-                ? 'bg-white text-[#2F3B69] shadow-xs'
-                : 'text-[#434E72] hover:text-[#1B2340]'
+                ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                : 'text-studio-ink-secondary hover:text-studio-ink'
             }`}
           >
             <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
@@ -214,8 +214,8 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
             aria-pressed={subTab === 'briefing'}
             className={`px-3 py-1.5 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               subTab === 'briefing'
-                ? 'bg-white text-[#2F3B69] shadow-xs'
-                : 'text-[#434E72] hover:text-[#1B2340]'
+                ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                : 'text-studio-ink-secondary hover:text-studio-ink'
             }`}
           >
             <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
@@ -227,8 +227,8 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
             aria-pressed={subTab === 'surveys'}
             className={`px-3 py-1.5 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               subTab === 'surveys'
-                ? 'bg-white text-[#2F3B69] shadow-xs'
-                : 'text-[#434E72] hover:text-[#1B2340]'
+                ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                : 'text-studio-ink-secondary hover:text-studio-ink'
             }`}
           >
             <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -241,7 +241,7 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
             type="button"
             disabled={Boolean(busyAction)}
             onClick={() => void runGmailSync()}
-            className="h-8 px-2.5 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="h-8 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             {busyAction === 'gmail' ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -254,12 +254,12 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
             type="button"
             disabled={Boolean(busyAction)}
             onClick={() => void runDriveSync()}
-            className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-50 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-50 text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             {busyAction === 'drive' ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-studio-accent-ink" aria-hidden="true" />
             ) : (
-              <HardDrive className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+              <HardDrive className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
             )}
             <span>Sync Drive</span>
           </button>
@@ -267,12 +267,12 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
             type="button"
             disabled={Boolean(busyAction)}
             onClick={() => void runBuildBriefing()}
-            className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-50 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-50 text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             {busyAction === 'brief' ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-studio-accent-ink" aria-hidden="true" />
             ) : (
-              <RefreshCw className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+              <RefreshCw className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
             )}
             <span>Build Daily Briefing</span>
           </button>
@@ -284,8 +284,8 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
           <div
             className={`rounded border px-3.5 py-2 text-xs flex items-center justify-between gap-2 ${
               notice.tone === 'success'
-                ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
-                : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
+                : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -317,13 +317,13 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
       ) : (
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="max-w-5xl mx-auto space-y-4">
-            <section className="bg-white border border-[#D9DDEC] rounded-md p-5 space-y-3">
+            <section className="bg-studio-surface border border-studio-border rounded-md p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-bold text-[#1B2340]">
+                  <h2 className="text-base font-bold text-studio-ink">
                     AI Daily Report Briefing — {activeProperty?.name ?? activePropertyId}
                   </h2>
-                  <p className="text-xs text-[#5E698E]">
+                  <p className="text-xs text-studio-ink-muted">
                     {operationalContext?.briefingGeneratedAt
                       ? `Briefing date: ${operationalContext.briefingDate} · Derived from ${(operationalContext.sourceReportNames ?? []).length} live report(s).`
                       : 'No Daily Report Briefing generated yet. Reports emailed at 07:00, 12:00 & 16:00 trigger automatic updates 15 minutes later (07:15, 12:15 & 16:15).'}
@@ -332,20 +332,20 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateView('dashboard')}
-                  className="text-xs font-semibold text-[#2F3B69] hover:underline"
+                  className="text-xs font-semibold text-studio-accent-ink hover:underline"
                 >
                   Open Live Dashboard
                 </button>
               </div>
 
               {/* Automatic 07:15 / 12:15 / 16:15 Schedule Strip */}
-              <div className="rounded border border-[#D9DDEC] bg-[#F8F9FC] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[#434E72]">
+              <div className="rounded border border-studio-border bg-studio-muted/60 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-studio-ink-secondary">
                   <span
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold text-[11px] border ${
                       operationalContext?.briefingSchedule?.enabled !== false
-                        ? 'bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0]'
-                        : 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/70'
+                        : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/70'
                     }`}
                   >
                     <Clock className="w-3 h-3" aria-hidden="true" />
@@ -357,7 +357,7 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                   </span>
                   <span>
                     Emails:{' '}
-                    <strong className="font-mono text-[#1B2340]">
+                    <strong className="font-mono text-studio-ink">
                       {(operationalContext?.briefingSchedule?.emailTimes ?? [
                         '07:00',
                         '12:00',
@@ -368,7 +368,7 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                   <span>→</span>
                   <span>
                     Briefing (+{operationalContext?.briefingSchedule?.offsetMinutes ?? 15}m):{' '}
-                    <strong className="font-mono text-[#2F3B69]">
+                    <strong className="font-mono text-studio-accent-ink">
                       {(operationalContext?.briefingSchedule?.briefingTimes ?? [
                         '07:15',
                         '12:15',
@@ -377,7 +377,7 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                     </strong>
                   </span>
                   {operationalContext?.briefingSchedule?.nextBriefingAtLabel && (
-                    <span className="text-[11px] text-[#5E698E]">
+                    <span className="text-[11px] text-studio-ink-muted">
                       · Next: <strong>{operationalContext.briefingSchedule.nextBriefingAtLabel}</strong>
                     </span>
                   )}
@@ -385,16 +385,16 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                 <button
                   type="button"
                   onClick={() => void toggleAutoSchedule()}
-                  className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1 shrink-0"
+                  className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1 shrink-0"
                 >
                   {operationalContext?.briefingSchedule?.enabled !== false ? (
                     <>
-                      <Pause className="w-3 h-3 text-[#434E72]" aria-hidden="true" />
+                      <Pause className="w-3 h-3 text-studio-ink-secondary" aria-hidden="true" />
                       <span>Pause Auto-Update</span>
                     </>
                   ) : (
                     <>
-                      <Play className="w-3 h-3 text-[#15803D]" aria-hidden="true" />
+                      <Play className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                       <span>Resume Auto-Update</span>
                     </>
                   )}
@@ -403,33 +403,33 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
 
               {operationalContext?.executiveSummary ? (
                 <div className="space-y-3">
-                  <p className="text-sm text-[#1B2340] leading-relaxed bg-[#F8F9FC] border border-[#E5E8F3] rounded p-4">
+                  <p className="text-sm text-studio-ink leading-relaxed bg-studio-muted/60 border border-studio-border rounded p-4">
                     {operationalContext.executiveSummary}
                   </p>
                   {(operationalContext.sourceReportNames ?? []).length > 0 && (
                     <div className="space-y-1.5">
-                      <div className="text-[11px] text-[#5E698E] flex flex-wrap items-center gap-1.5">
-                        <span className="font-semibold text-[#434E72]">Source reports:</span>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
+                      <div className="text-[11px] text-studio-ink-muted flex flex-wrap items-center gap-1.5">
+                        <span className="font-semibold text-studio-ink-secondary">Source reports:</span>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70">
                           <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                           <span>Latest versions verified</span>
                         </span>
                         {(operationalContext.sourceReportNames ?? []).map((name) => (
                           <span
                             key={name}
-                            className="font-mono px-2 py-0.5 rounded bg-[#EEF0F7] text-[#2F3B69]"
+                            className="font-mono px-2 py-0.5 rounded bg-studio-muted text-studio-accent-ink"
                           >
                             {name}
                           </span>
                         ))}
                       </div>
                       {(operationalContext.excludedSupersededReportNames ?? []).length > 0 && (
-                        <div className="text-[11px] text-[#92400E] flex flex-wrap items-center gap-1.5">
+                        <div className="text-[11px] text-amber-800 dark:text-amber-300 flex flex-wrap items-center gap-1.5">
                           <span className="font-semibold">Excluded older version(s):</span>
                           {(operationalContext.excludedSupersededReportNames ?? []).map((name) => (
                             <span
                               key={name}
-                              className="font-mono px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]"
+                              className="font-mono px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/70"
                             >
                               {name}
                             </span>
@@ -439,27 +439,27 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                     </div>
                   )}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div className="p-3 rounded bg-[#F8F9FC]">
-                      <div className="text-[#5E698E]">Arrivals</div>
-                      <div className="text-xl font-bold text-[#1B2340] tabular-nums mt-0.5">
+                    <div className="p-3 rounded bg-studio-muted/60">
+                      <div className="text-studio-ink-muted">Arrivals</div>
+                      <div className="text-xl font-bold text-studio-ink tabular-nums mt-0.5">
                         {operationalContext.arrivalsCount}
                       </div>
-                      <div className="text-[11px] text-[#5E698E] mt-0.5 tabular-nums">
+                      <div className="text-[11px] text-studio-ink-muted mt-0.5 tabular-nums">
                         Scheduled today
                       </div>
                     </div>
-                    <div className="p-3 rounded bg-[#F8F9FC]">
-                      <div className="text-[#5E698E]">Checked In</div>
+                    <div className="p-3 rounded bg-studio-muted/60">
+                      <div className="text-studio-ink-muted">Checked In</div>
                       <div
                         className={`text-xl font-bold tabular-nums mt-0.5 ${
                           (operationalContext.checkedInCount ?? 0) > 0
-                            ? 'text-[#15803D]'
-                            : 'text-[#1B2340]'
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-studio-ink'
                         }`}
                       >
                         {operationalContext.checkedInCount ?? 0}
                       </div>
-                      <div className="text-[11px] text-[#5E698E] mt-0.5 tabular-nums">
+                      <div className="text-[11px] text-studio-ink-muted mt-0.5 tabular-nums">
                         {Math.max(
                           0,
                           operationalContext.arrivalsCount - (operationalContext.checkedInCount ?? 0)
@@ -467,27 +467,27 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                         remaining
                       </div>
                     </div>
-                    <div className="p-3 rounded bg-[#F8F9FC]">
-                      <div className="text-[#5E698E]">Departures</div>
-                      <div className="text-xl font-bold text-[#1B2340] tabular-nums mt-0.5">
+                    <div className="p-3 rounded bg-studio-muted/60">
+                      <div className="text-studio-ink-muted">Departures</div>
+                      <div className="text-xl font-bold text-studio-ink tabular-nums mt-0.5">
                         {operationalContext.departuresCount}
                       </div>
-                      <div className="text-[11px] text-[#5E698E] mt-0.5 tabular-nums">
+                      <div className="text-[11px] text-studio-ink-muted mt-0.5 tabular-nums">
                         Scheduled today
                       </div>
                     </div>
-                    <div className="p-3 rounded bg-[#F8F9FC]">
-                      <div className="text-[#5E698E]">Checked Out</div>
+                    <div className="p-3 rounded bg-studio-muted/60">
+                      <div className="text-studio-ink-muted">Checked Out</div>
                       <div
                         className={`text-xl font-bold tabular-nums mt-0.5 ${
                           (operationalContext.checkedOutCount ?? 0) > 0
-                            ? 'text-[#2F3B69]'
-                            : 'text-[#1B2340]'
+                            ? 'text-studio-accent-ink'
+                            : 'text-studio-ink'
                         }`}
                       >
                         {operationalContext.checkedOutCount ?? 0}
                       </div>
-                      <div className="text-[11px] text-[#5E698E] mt-0.5 tabular-nums">
+                      <div className="text-[11px] text-studio-ink-muted mt-0.5 tabular-nums">
                         {Math.max(
                           0,
                           operationalContext.departuresCount - (operationalContext.checkedOutCount ?? 0)
@@ -495,12 +495,12 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                         remaining
                       </div>
                     </div>
-                    <div className="p-3 rounded bg-[#F8F9FC]">
-                      <div className="text-[#5E698E]">In-House Guests</div>
-                      <div className="text-xl font-bold text-[#1B2340] tabular-nums mt-0.5">
+                    <div className="p-3 rounded bg-studio-muted/60">
+                      <div className="text-studio-ink-muted">In-House Guests</div>
+                      <div className="text-xl font-bold text-studio-ink tabular-nums mt-0.5">
                         {operationalContext.guestsCount}
                       </div>
-                      <div className="text-[11px] text-[#5E698E] mt-0.5 tabular-nums">
+                      <div className="text-[11px] text-studio-ink-muted mt-0.5 tabular-nums">
                         {typeof (
                           operationalContext.potentialTotalGuestsCount ??
                           operationalContext.totalGuestsCount
@@ -519,47 +519,47 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                           : 'Staying List minus annuals'}
                       </div>
                     </div>
-                    <div className="p-3 rounded bg-[#F8F9FC]">
-                      <div className="text-[#5E698E]">Potential Total Guests</div>
-                      <div className="text-xl font-bold text-[#2F3B69] tabular-nums mt-0.5">
+                    <div className="p-3 rounded bg-studio-muted/60">
+                      <div className="text-studio-ink-muted">Potential Total Guests</div>
+                      <div className="text-xl font-bold text-studio-accent-ink tabular-nums mt-0.5">
                         {operationalContext.potentialTotalGuestsCount ??
                           operationalContext.totalGuestsCount ??
                           '—'}
                       </div>
-                      <div className="text-[11px] text-[#5E698E] mt-0.5 tabular-nums">
+                      <div className="text-[11px] text-studio-ink-muted mt-0.5 tabular-nums">
                         All on Staying List
                         {typeof operationalContext.stayingListBookingsCount === 'number'
                           ? ` · ${operationalContext.stayingListBookingsCount} bookings`
                           : ''}
                       </div>
                     </div>
-                    <div className="p-3 rounded bg-[#F8F9FC]">
-                      <div className="text-[#5E698E]">Booked % (Full Park)</div>
-                      <div className="text-xl font-bold text-[#1B2340] tabular-nums mt-0.5">
+                    <div className="p-3 rounded bg-studio-muted/60">
+                      <div className="text-studio-ink-muted">Booked % (Full Park)</div>
+                      <div className="text-xl font-bold text-studio-ink tabular-nums mt-0.5">
                         {operationalContext.occupancyPercent != null
                           ? `${operationalContext.occupancyPercent}%`
                           : operationalContext.occupancyLabel ?? '—'}
                       </div>
                       {typeof operationalContext.bookedSitesCount === 'number' &&
                         typeof operationalContext.totalParkSites === 'number' && (
-                          <div className="text-[11px] text-[#5E698E] mt-0.5 tabular-nums">
+                          <div className="text-[11px] text-studio-ink-muted mt-0.5 tabular-nums">
                             {operationalContext.bookedSitesCount}/{operationalContext.totalParkSites} full park sites
                           </div>
                         )}
                     </div>
-                    <div className="p-3 rounded bg-[#F8F9FC]">
-                      <div className="text-[#5E698E]">Revenue (Ex-GST)</div>
-                      <div className="text-xl font-bold text-[#1B2340] tabular-nums mt-0.5 truncate">
+                    <div className="p-3 rounded bg-studio-muted/60">
+                      <div className="text-studio-ink-muted">Revenue (Ex-GST)</div>
+                      <div className="text-xl font-bold text-studio-ink tabular-nums mt-0.5 truncate">
                         {operationalContext.revenueLabel
                           ? operationalContext.revenueLabel.replace(/\s*\(Ex-GST\)/i, '')
                           : '—'}
                       </div>
-                      <div className="text-[11px] text-[#5E698E] mt-0.5">All financials Ex-GST</div>
+                      <div className="text-[11px] text-studio-ink-muted mt-0.5">All financials Ex-GST</div>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="text-xs text-[#5E698E] bg-[#F8F9FC] border border-dashed border-[#C2C8DF] rounded p-5 leading-relaxed">
+                <div className="text-xs text-studio-ink-muted bg-studio-muted/60 border border-dashed border-studio-border-strong rounded p-5 leading-relaxed">
                   Reports emailed at <strong>07:00, 12:00 &amp; 16:00 daily</strong> trigger an automatic AI Briefing update <strong>15 minutes after each run (07:15, 12:15 &amp; 16:15)</strong>, or can be pulled directly from Gmail / <strong>Google Drive</strong> using the buttons above. You can also click <strong>Build Daily Briefing</strong> anytime to refresh immediately.
                 </div>
               )}
@@ -567,11 +567,11 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
 
             {/* Staff Communication Log & Maintenance Log noted in Daily Briefing */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <section className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-2.5">
+              <section className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <MessagesSquare className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-                    <h3 className="text-sm font-bold text-[#1B2340] tabular-nums">
+                    <MessagesSquare className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+                    <h3 className="text-sm font-bold text-studio-ink tabular-nums">
                       Staff Communication Log ({operationalContext?.staffCommsOpenCount ?? 0} open /{' '}
                       {operationalContext?.staffCommsCount ?? 0} total)
                     </h3>
@@ -579,7 +579,7 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateView('communications')}
-                    className="text-xs font-semibold text-[#2F3B69] hover:underline whitespace-nowrap shrink-0"
+                    className="text-xs font-semibold text-studio-accent-ink hover:underline whitespace-nowrap shrink-0"
                   >
                     Open Tab →
                   </button>
@@ -587,21 +587,21 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                 {(operationalContext?.staffCommunications ?? []).filter(
                   (e) => e.resolutionStatus !== 'Done'
                 ).length > 0 ? (
-                  <div className="divide-y divide-[#E5E8F3] text-xs">
+                  <div className="divide-y divide-studio-border text-xs">
                     {(operationalContext?.staffCommunications ?? [])
                       .filter((e) => e.resolutionStatus !== 'Done')
                       .slice(0, 4)
                       .map((item) => (
                         <div key={item.id} className="py-2 space-y-0.5">
-                          <div className="font-semibold text-[#1B2340]">{item.subject}</div>
-                          <div className="text-[11px] text-[#5E698E] tabular-nums">
+                          <div className="font-semibold text-studio-ink">{item.subject}</div>
+                          <div className="text-[11px] text-studio-ink-muted tabular-nums">
                             {item.date} · {item.staffMember} · {item.priority} Priority
                           </div>
                         </div>
                       ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-[#5E698E]">
+                  <p className="text-xs text-studio-ink-muted">
                     Upload <span className="font-mono">BSCP Office Communication Log 1.xlsx</span> or
                     log shift handover notes in the Staff Communication tab to include them in the
                     Daily Briefing.
@@ -609,11 +609,11 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                 )}
               </section>
 
-              <section className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-2.5">
+              <section className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Wrench className="w-4 h-4 text-[#B45309]" aria-hidden="true" />
-                    <h3 className="text-sm font-bold text-[#1B2340] tabular-nums">
+                    <Wrench className="w-4 h-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                    <h3 className="text-sm font-bold text-studio-ink tabular-nums">
                       Maintenance Log ({operationalContext?.maintenanceOpenCount ?? 0} open /{' '}
                       {operationalContext?.maintenanceLogCount ?? 0} total)
                     </h3>
@@ -621,7 +621,7 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateView('maintenance')}
-                    className="text-xs font-semibold text-[#2F3B69] hover:underline whitespace-nowrap shrink-0"
+                    className="text-xs font-semibold text-studio-accent-ink hover:underline whitespace-nowrap shrink-0"
                   >
                     Open Tab →
                   </button>
@@ -629,14 +629,14 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                 {(operationalContext?.maintenanceLog ?? []).filter(
                   (e) => e.resolutionStatus !== 'Done'
                 ).length > 0 ? (
-                  <div className="divide-y divide-[#E5E8F3] text-xs">
+                  <div className="divide-y divide-studio-border text-xs">
                     {(operationalContext?.maintenanceLog ?? [])
                       .filter((e) => e.resolutionStatus !== 'Done')
                       .slice(0, 4)
                       .map((item) => (
                         <div key={item.id} className="py-2 space-y-0.5">
-                          <div className="font-semibold text-[#1B2340]">{item.issueTitle}</div>
-                          <div className="text-[11px] text-[#5E698E] tabular-nums">
+                          <div className="font-semibold text-studio-ink">{item.issueTitle}</div>
+                          <div className="text-[11px] text-studio-ink-muted tabular-nums">
                             {item.dateReported} · {item.locationOrSite} · {item.priority} Priority
                             {item.costExGst != null ? ` · $${item.costExGst.toFixed(2)} Ex-GST` : ''}
                           </div>
@@ -644,7 +644,7 @@ export const HubReportsCombinedView: React.FC<HubReportsCombinedViewProps> = ({
                       ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-[#5E698E]">
+                  <p className="text-xs text-studio-ink-muted">
                     Upload <span className="font-mono">BSCP Maintenance Log.xlsx</span> or log park
                     repairs in the Maintenance Log tab to include them in the Daily Briefing.
                   </p>

@@ -501,15 +501,15 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
 
   if (!canView || !activeProperty) {
     return (
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F4F5FA]">
-        <div className="max-w-2xl mx-auto bg-white border border-[#FECACA] rounded-md p-6">
-          <div className="flex items-center gap-2 text-[#B91C1C] font-bold text-base">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-studio-canvas">
+        <div className="max-w-2xl mx-auto bg-studio-surface border border-red-200 dark:border-red-800/70 rounded-md p-6">
+          <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-bold text-base">
             <Lock className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>
               {isComms ? 'Office Communication Restricted' : 'Maintenance Communication Restricted'}
             </span>
           </div>
-          <p className="mt-2 text-sm text-[#434E72]">
+          <p className="mt-2 text-sm text-studio-ink-secondary">
             {denialReason ??
               `Account "${activeIdentity.name}" does not have permission to view this log for the selected property.`}
           </p>
@@ -526,7 +526,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
 
   return (
     <div
-      className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F4F5FA]"
+      className="flex-1 overflow-y-auto p-4 sm:p-6 bg-studio-canvas"
       onDragOver={(e) => {
         e.preventDefault();
         setDragActive(true);
@@ -565,20 +565,20 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               {isComms ? (
-                <MessagesSquare className="w-5 h-5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                <MessagesSquare className="w-5 h-5 text-studio-accent-ink shrink-0" aria-hidden="true" />
               ) : (
-                <Wrench className="w-5 h-5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                <Wrench className="w-5 h-5 text-studio-accent-ink shrink-0" aria-hidden="true" />
               )}
-              <h1 className="text-xl font-bold text-[#1B2340]">
+              <h1 className="text-xl font-bold text-studio-ink">
                 {isComms ? 'Staff Communication Log' : 'Maintenance Log'}
               </h1>
             </div>
-            <p className="text-xs text-[#434E72]">
+            <p className="text-xs text-studio-ink-secondary">
               <span>{activeProperty.name}</span>
               <span aria-hidden="true"> · </span>
               <span>Noted automatically in Daily Briefing (07:15 · 12:15 · 16:15)</span>
               <span aria-hidden="true"> · </span>
-              <span className="font-semibold text-[#2F3B69]">All costs Ex-GST</span>
+              <span className="font-semibold text-studio-accent-ink">All costs Ex-GST</span>
             </p>
           </div>
 
@@ -588,7 +588,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                 href={safeSharePointHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Open in SharePoint</span>
@@ -599,12 +599,12 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
               type="button"
               disabled={Boolean(busyAction)}
               onClick={() => fileInputRef.current?.click()}
-              className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-50 text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-50 text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               {busyAction === 'upload' ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-studio-accent-ink" aria-hidden="true" />
               ) : (
-                <Upload className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                <Upload className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
               )}
               <span>Upload .xlsx / .csv</span>
             </button>
@@ -613,12 +613,12 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
               type="button"
               disabled={Boolean(busyAction)}
               onClick={() => void handleSyncSharePoint()}
-              className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-50 text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-50 text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               {busyAction === 'sync' ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-studio-accent-ink" aria-hidden="true" />
               ) : (
-                <RefreshCw className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                <RefreshCw className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
               )}
               <span>Sync SharePoint</span>
             </button>
@@ -629,7 +629,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                 setFormStaffMember(activeIdentity.name);
                 setShowAddForm((prev) => !prev);
               }}
-              className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#2F3B69] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-accent-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{showAddForm ? 'Close Form' : isComms ? 'Log Note' : 'Log Fault'}</span>
@@ -645,7 +645,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                       : `Review the Maintenance Log for ${activeProperty.name} (${summary?.openCount ?? 0} open items of ${summary?.totalEntries ?? 0} total, all costs Ex-GST) and prioritise urgent site/cabin repairs for today's Daily Briefing.`
                   )
                 }
-                className="h-9 px-3 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                className="h-9 px-3 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
               >
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Ask HBA AI</span>
@@ -656,7 +656,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
 
         {/* Drag & Drop Active Banner */}
         {dragActive && (
-          <div className="rounded-md border-2 border-dashed border-[#2F3B69] bg-[#ECEDF7]/60 px-4 py-4 text-center text-xs font-semibold text-[#1B2340]">
+          <div className="rounded-md border-2 border-dashed border-studio-accent bg-studio-accent-tint/60 px-4 py-4 text-center text-xs font-semibold text-studio-ink">
             Drop your latest{' '}
             <span className="font-mono">
               {summary?.sharePointFileName ?? (isComms ? 'Communication Log.xlsx' : 'Maintenance Log.xlsx')}
@@ -670,10 +670,10 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
           <div
             className={`rounded-md border px-4 py-3 text-xs flex items-start justify-between gap-3 ${
               notice.tone === 'success'
-                ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
                 : notice.tone === 'info'
-                ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF]'
-                : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/70 text-blue-800 dark:text-blue-300'
+                : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
             }`}
           >
             <div className="flex items-start gap-2">
@@ -695,18 +695,18 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
         )}
 
         {/* HBA AI Hub & BSCP Navigator Sync & Shared Linking Panel */}
-        <section className="bg-white border border-[#A7F3D0] rounded-md p-4 space-y-3 bg-gradient-to-r from-[#ECFDF5]/50 via-white to-[#EFF6FF]/40">
+        <section className="bg-studio-surface border border-emerald-200 dark:border-emerald-800/70 rounded-md p-4 space-y-3 bg-gradient-to-r from-emerald-50/50 dark:from-emerald-950/25 via-white to-blue-50/40 dark:to-blue-950/25">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-[#15803D] font-bold">
+              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold">
                 <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>HBA AI Hub &amp; BSCP Navigator Shared Linking Panel</span>
                 <span className="px-2 py-0.5 rounded bg-[#15803D] text-white text-[10px] font-semibold">
                   Active Sync
                 </span>
               </div>
-              <p className="text-[11px] text-[#434E72]">
-                Instantly sync or export <strong className="text-[#1B2340]">{isComms ? 'Office Communication' : 'Maintenance &amp; Fault Work Order'}</strong> data for sharing between <strong className="text-[#1B2340]">https://hba-ai-hub.ai.studio</strong> and <strong className="text-[#1B2340]">https://bscp-navigator.ai.studio</strong>.
+              <p className="text-[11px] text-studio-ink-secondary">
+                Instantly sync or export <strong className="text-studio-ink">{isComms ? 'Office Communication' : 'Maintenance &amp; Fault Work Order'}</strong> data for sharing between <strong className="text-studio-ink">https://hba-ai-hub.ai.studio</strong> and <strong className="text-studio-ink">https://bscp-navigator.ai.studio</strong>.
               </p>
             </div>
 
@@ -722,7 +722,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
               <button
                 type="button"
                 onClick={handleDownloadJsonBundle}
-                className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#2F3B69] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-accent-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Download JSON Bundle</span>
@@ -730,50 +730,50 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#E5E8F3] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E698E]">
+          <div className="pt-2 border-t border-studio-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-studio-ink-muted">
             <div className="flex items-center gap-2">
               <span>Linked Target:</span>
               <a
                 href="https://bscp-navigator.ai.studio/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-[#2F3B69] hover:underline"
+                className="font-mono text-studio-accent-ink hover:underline"
               >
                 https://bscp-navigator.ai.studio
               </a>
               <span>·</span>
               <span>Hub:</span>
-              <span className="font-mono text-[#15803D]">https://hba-ai-hub.ai.studio</span>
+              <span className="font-mono text-emerald-700 dark:text-emerald-400">https://hba-ai-hub.ai.studio</span>
             </div>
-            <div className="font-medium text-[#15803D]">
+            <div className="font-medium text-emerald-700 dark:text-emerald-400">
               Shared logs active · Push sync &amp; JSON exports ready
             </div>
           </div>
         </section>
 
         {/* Connected SharePoint Workbook Bar */}
-        <section className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-3">
+        <section className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2 text-[#1B2340]">
-                <FileSpreadsheet className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-2 text-studio-ink">
+                <FileSpreadsheet className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                 <span className="font-bold">
                   {summary?.sharePointFileName ||
                     (isComms ? 'BSCP Office Communication Log 1.xlsx' : 'BSCP Maintenance Log.xlsx')}
                 </span>
-                <span className="text-[#5E698E]" aria-hidden="true">
+                <span className="text-studio-ink-muted" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#5E698E] tabular-nums">
+                <span className="text-studio-ink-muted tabular-nums">
                   {summary?.lastSyncedAt
                     ? `Last updated ${formatDateTimeShort(summary.lastSyncedAt)}`
                     : summary?.lastSyncStatus || 'Linked to Dorset Council SharePoint'}
                 </span>
               </div>
-              <div className="text-[11px] text-[#5E698E] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <div className="text-[11px] text-studio-ink-muted flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span>
                   Active workbook files in Reports Directory:{' '}
-                  <strong className="font-mono text-[#1B2340]">
+                  <strong className="font-mono text-studio-ink">
                     {summary?.sourceReportNames && summary.sourceReportNames.length > 0
                       ? summary.sourceReportNames.join(', ')
                       : 'None uploaded yet (click Open in SharePoint → Download .xlsx → Upload .xlsx)'}
@@ -789,7 +789,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                   setLinkDraft(summary?.sharePointUrl ?? '');
                   setEditingLink((prev) => !prev);
                 }}
-                className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-xs font-semibold text-[#2F3B69] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted text-xs font-semibold text-studio-accent-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{editingLink ? 'Cancel' : 'Edit SharePoint Link'}</span>
@@ -798,12 +798,12 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                 type="button"
                 disabled={Boolean(busyAction) || (summary?.totalEntries ?? 0) === 0}
                 onClick={() => void handleRunAiSummary()}
-                className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] disabled:opacity-50 text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted disabled:opacity-50 text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 {busyAction === 'ai' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-studio-accent-ink" aria-hidden="true" />
                 ) : (
-                  <Sparkles className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                  <Sparkles className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                 )}
                 <span>AI Briefing Summary</span>
               </button>
@@ -816,7 +816,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                 e.preventDefault();
                 void handleSyncSharePoint(linkDraft);
               }}
-              className="pt-2.5 border-t border-[#E5E8F3] flex flex-wrap items-center gap-2"
+              className="pt-2.5 border-t border-studio-border flex flex-wrap items-center gap-2"
             >
               <label htmlFor={`sp-url-${logType}`} className="sr-only">
                 SharePoint workbook URL
@@ -828,12 +828,12 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                 value={linkDraft}
                 onChange={(e) => setLinkDraft(e.target.value)}
                 placeholder="https://dorsettasgovau-my.sharepoint.com/..."
-                className="flex-1 min-w-[240px] h-8 px-2.5 rounded border border-[#C2C8DF] bg-white font-mono text-xs text-[#1B2340]"
+                className="flex-1 min-w-[240px] h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface font-mono text-xs text-studio-ink"
               />
               <button
                 type="submit"
                 disabled={busyAction === 'sync'}
-                className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
+                className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
               >
                 {busyAction === 'sync' ? 'Saving & Syncing…' : 'Save & Sync Link'}
               </button>
@@ -841,11 +841,11 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
           )}
 
           {summary?.aiSummary && (
-            <div className="pt-2.5 border-t border-[#E5E8F3] text-xs text-[#1B2340] leading-relaxed">
-              <span className="font-semibold text-[#2F3B69]">AI Shift Handover Summary: </span>
+            <div className="pt-2.5 border-t border-studio-border text-xs text-studio-ink leading-relaxed">
+              <span className="font-semibold text-studio-accent-ink">AI Shift Handover Summary: </span>
               <span>{summary.aiSummary}</span>
               {summary.aiAnalyzedAt && (
-                <span className="text-[11px] text-[#5E698E] ml-2 tabular-nums">
+                <span className="text-[11px] text-studio-ink-muted ml-2 tabular-nums">
                   · Updated {formatDateTimeShort(summary.aiAnalyzedAt)}
                 </span>
               )}
@@ -857,10 +857,10 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
         {showAddForm && (
           <form
             onSubmit={handleCreateEntry}
-            className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-3"
+            className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-[#1B2340]">
+              <h2 className="text-sm font-bold text-studio-ink">
                 {isComms
                   ? 'Add Staff Communication / Handover Entry'
                   : 'Add Maintenance Fault / Work Order'}
@@ -869,7 +869,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                 type="button"
                 onClick={() => setShowAddForm(false)}
                 aria-label="Close entry form"
-                className="text-[#5E698E] hover:text-[#1B2340]"
+                className="text-studio-ink-muted hover:text-studio-ink"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -877,7 +877,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <div>
-                <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                   Date
                 </label>
                 <input
@@ -885,12 +885,12 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                   required
                   value={formDate}
                   onChange={(e) => setFormDate(e.target.value)}
-                  className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] font-mono tabular-nums"
+                  className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink font-mono tabular-nums"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                   {isComms ? 'Staff Member' : 'Reported By'}
                 </label>
                 <input
@@ -898,20 +898,20 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                   value={formStaffMember}
                   onChange={(e) => setFormStaffMember(e.target.value)}
                   placeholder={activeIdentity.name}
-                  className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                  className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                 />
               </div>
 
               {isComms ? (
                 <>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                    <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                       Channel / Type
                     </label>
                     <select
                       value={formChannel}
                       onChange={(e) => setFormChannel(e.target.value)}
-                      className="w-full h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                      className="w-full h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                     >
                       <option value="Office Handover">Office Handover</option>
                       <option value="Phone Message">Phone Message</option>
@@ -921,7 +921,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                    <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                       Guest / Site / Booking (optional)
                     </label>
                     <input
@@ -929,14 +929,14 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                       value={formGuestOrSite}
                       onChange={(e) => setFormGuestOrSite(e.target.value)}
                       placeholder="e.g. Cabin 4 or J. Smith"
-                      className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                      className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                     />
                   </div>
                 </>
               ) : (
                 <>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                    <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                       Site / Cabin / Area
                     </label>
                     <input
@@ -945,17 +945,17 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                       value={formLocation}
                       onChange={(e) => setFormLocation(e.target.value)}
                       placeholder="e.g. Site 42 / Amenities Block A"
-                      className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                      className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                    <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                       Category
                     </label>
                     <select
                       value={formMaintCategory}
                       onChange={(e) => setFormMaintCategory(e.target.value)}
-                      className="w-full h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                      className="w-full h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                     >
                       <option value="General Maintenance">General Maintenance</option>
                       <option value="Plumbing & Water">Plumbing &amp; Water</option>
@@ -971,7 +971,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                   {isComms ? 'Subject / Summary' : 'Fault / Work Order Title'}
                 </label>
                 <input
@@ -984,18 +984,18 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                       ? 'Brief handover headline for Daily Briefing'
                       : 'Brief maintenance issue description'
                   }
-                  className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                  className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                   Priority
                 </label>
                 <select
                   value={formPriority}
                   onChange={(e) => setFormPriority(e.target.value as 'High' | 'Medium' | 'Low')}
-                  className="w-full h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="High">High</option>
                   <option value="Medium">Medium</option>
@@ -1007,7 +1007,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
             {!isComms && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                  <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                     Assigned To / Contractor (optional)
                   </label>
                   <input
@@ -1015,11 +1015,11 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                     value={formAssignedTo}
                     onChange={(e) => setFormAssignedTo(e.target.value)}
                     placeholder="e.g. Grounds Team / Local Plumber"
-                    className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                    className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+                  <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                     Estimated Cost Ex-GST ($, optional)
                   </label>
                   <input
@@ -1029,14 +1029,14 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                     value={formCostExGst}
                     onChange={(e) => setFormCostExGst(e.target.value)}
                     placeholder="0.00"
-                    className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] font-mono tabular-nums"
+                    className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink font-mono tabular-nums"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#1B2340] mb-1">
+              <label className="block text-[11px] font-semibold text-studio-ink mb-1">
                 Details &amp; Action Required
               </label>
               <textarea
@@ -1048,7 +1048,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                     ? 'Full communication notes, callback number, or handover instructions...'
                     : 'Detailed fault notes, parts needed, or guest impact...'
                 }
-                className="w-full p-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                className="w-full p-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
               />
             </div>
 
@@ -1056,14 +1056,14 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="h-8 px-3 rounded border border-[#D9DDEC] bg-white text-xs font-medium text-[#434E72] whitespace-nowrap shrink-0"
+                className="h-8 px-3 rounded border border-studio-border bg-studio-surface text-xs font-medium text-studio-ink-secondary whitespace-nowrap shrink-0"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busyAction === 'create'}
-                className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
+                className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
               >
                 {busyAction === 'create' ? 'Saving…' : 'Save to Log & Daily Briefing'}
               </button>
@@ -1076,53 +1076,53 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
           aria-label={isComms ? 'Staff communication metrics' : 'Maintenance log metrics'}
           className="grid grid-cols-2 lg:grid-cols-4 gap-3"
         >
-          <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-            <div className="text-[11px] font-semibold text-[#5E698E]">Total Log Entries</div>
-            <div className="mt-1.5 text-2xl font-bold text-[#1B2340] tabular-nums">
+          <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+            <div className="text-[11px] font-semibold text-studio-ink-muted">Total Log Entries</div>
+            <div className="mt-1.5 text-2xl font-bold text-studio-ink tabular-nums">
               {summary?.totalEntries ?? 0}
             </div>
-            <div className="mt-1 text-[11px] text-[#5E698E] tabular-nums">
+            <div className="mt-1 text-[11px] text-studio-ink-muted tabular-nums">
               {sheets.length} worksheet{sheets.length === 1 ? '' : 's'} loaded
             </div>
           </article>
 
-          <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-            <div className="text-[11px] font-semibold text-[#5E698E]">
+          <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+            <div className="text-[11px] font-semibold text-studio-ink-muted">
               Open / Action Needed
             </div>
             <div
               className={`mt-1.5 text-2xl font-bold tabular-nums ${
-                (summary?.openCount ?? 0) > 0 ? 'text-[#B45309]' : 'text-[#1B2340]'
+                (summary?.openCount ?? 0) > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-studio-ink'
               }`}
             >
               {summary?.openCount ?? 0}
             </div>
-            <div className="mt-1 text-[11px] text-[#5E698E] tabular-nums">
+            <div className="mt-1 text-[11px] text-studio-ink-muted tabular-nums">
               {summary?.investigatedCount ?? 0} under investigation
             </div>
           </article>
 
-          <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-            <div className="text-[11px] font-semibold text-[#5E698E]">High Priority Open</div>
+          <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+            <div className="text-[11px] font-semibold text-studio-ink-muted">High Priority Open</div>
             <div
               className={`mt-1.5 text-2xl font-bold tabular-nums ${
-                (summary?.highPriorityOpenCount ?? 0) > 0 ? 'text-[#B91C1C]' : 'text-[#1B2340]'
+                (summary?.highPriorityOpenCount ?? 0) > 0 ? 'text-red-700 dark:text-red-400' : 'text-studio-ink'
               }`}
             >
               {summary?.highPriorityOpenCount ?? 0}
             </div>
-            <div className="mt-1 text-[11px] text-[#5E698E]">
+            <div className="mt-1 text-[11px] text-studio-ink-muted">
               Highlighted in Daily Briefing
             </div>
           </article>
 
-          <article className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3.5">
-            <div className="text-[11px] font-semibold text-[#5E698E]">
+          <article className="bg-studio-surface border border-studio-border rounded-md px-4 py-3.5">
+            <div className="text-[11px] font-semibold text-studio-ink-muted">
               {!isComms && maintSummary?.totalEstimatedCostExGst != null
                 ? 'Est. Cost (Ex-GST)'
                 : 'Completed / Done'}
             </div>
-            <div className="mt-1.5 text-2xl font-bold text-[#15803D] tabular-nums">
+            <div className="mt-1.5 text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
               {!isComms && maintSummary?.totalEstimatedCostExGst != null
                 ? `$${maintSummary.totalEstimatedCostExGst.toLocaleString(undefined, {
                     minimumFractionDigits: 2,
@@ -1130,7 +1130,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                   })}`
                 : summary?.doneCount ?? 0}
             </div>
-            <div className="mt-1 text-[11px] text-[#5E698E] tabular-nums">
+            <div className="mt-1 text-[11px] text-studio-ink-muted tabular-nums">
               {!isComms && maintSummary?.totalEstimatedCostExGst != null
                 ? `${summary?.doneCount ?? 0} completed · All figures Ex-GST`
                 : 'Resolved & archived'}
@@ -1139,17 +1139,17 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
         </section>
 
         {/* Main Workspace Card: Mode Switcher + Search/Filters + Entries or Raw Worksheets */}
-        <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#E5E8F3] flex flex-wrap items-center justify-between gap-3">
+        <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+          <div className="px-4 py-3 border-b border-studio-border flex flex-wrap items-center justify-between gap-3">
             {/* Segmented Mode Control */}
-            <div className="inline-flex items-center gap-1 p-1 bg-[#EEF0F7] rounded">
+            <div className="inline-flex items-center gap-1 p-1 bg-studio-muted rounded">
               <button
                 type="button"
                 onClick={() => setViewMode('structured')}
                 className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   viewMode === 'structured'
-                    ? 'bg-white text-[#2F3B69] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 Structured Log &amp; Triage ({summary?.totalEntries ?? 0})
@@ -1159,8 +1159,8 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                 onClick={() => setViewMode('sheets')}
                 className={`px-3 py-1.5 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   viewMode === 'sheets'
-                    ? 'bg-white text-[#2F3B69] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <Table2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1172,7 +1172,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative min-w-[200px]">
                   <Search
-                    className="w-3.5 h-3.5 text-[#5E698E] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-3.5 h-3.5 text-studio-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
                   />
                   <input
@@ -1184,11 +1184,11 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                         ? 'Search staff, guest, site, message…'
                         : 'Search site, cabin, fault, trade…'
                     }
-                    className="w-full h-8 pl-8 pr-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                    className="w-full h-8 pl-8 pr-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                   />
                 </div>
 
-                <div className="inline-flex items-center gap-1 p-0.5 bg-[#EEF0F7] rounded">
+                <div className="inline-flex items-center gap-1 p-0.5 bg-studio-muted rounded">
                   {(['All', 'Open', 'Investigated', 'Done'] as const).map((st) => (
                     <button
                       key={st}
@@ -1196,8 +1196,8 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                       onClick={() => setStatusFilter(st)}
                       className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         statusFilter === st
-                          ? 'bg-white text-[#2F3B69] shadow-xs'
-                          : 'text-[#434E72] hover:text-[#1B2340]'
+                          ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                          : 'text-studio-ink-secondary hover:text-studio-ink'
                       }`}
                     >
                       {st}
@@ -1211,7 +1211,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                   onChange={(e) =>
                     setPriorityFilter(e.target.value as 'All' | 'High' | 'Medium' | 'Low')
                   }
-                  className="h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                  className="h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="All">All Priorities</option>
                   <option value="High">High Priority</option>
@@ -1224,19 +1224,19 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
 
           {loading ? (
             <div className="p-6 space-y-3">
-              <div className="h-10 rounded bg-[#F4F5FA] animate-pulse" />
-              <div className="h-10 rounded bg-[#F4F5FA] animate-pulse" />
-              <div className="h-10 rounded bg-[#F4F5FA] animate-pulse" />
+              <div className="h-10 rounded bg-studio-canvas animate-pulse" />
+              <div className="h-10 rounded bg-studio-canvas animate-pulse" />
+              <div className="h-10 rounded bg-studio-canvas animate-pulse" />
             </div>
           ) : viewMode === 'sheets' ? (
             sheets.length === 0 ? (
               <div className="p-8 text-center space-y-3">
-                <div className="text-sm font-semibold text-[#1B2340]">
+                <div className="text-sm font-semibold text-studio-ink">
                   No Excel worksheet uploaded yet
                 </div>
-                <p className="text-xs text-[#5E698E] max-w-xl mx-auto leading-relaxed">
+                <p className="text-xs text-studio-ink-muted max-w-xl mx-auto leading-relaxed">
                   Open{' '}
-                  <strong className="text-[#1B2340]">
+                  <strong className="text-studio-ink">
                     {summary?.sharePointFileName ||
                       (isComms
                         ? 'BSCP Office Communication Log 1.xlsx'
@@ -1251,7 +1251,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                       href={safeSharePointHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                     >
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Open in SharePoint</span>
@@ -1260,9 +1260,9 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
-                    <Upload className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                    <Upload className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                     <span>Upload .xlsx File</span>
                   </button>
                 </div>
@@ -1270,7 +1270,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
             ) : (
               <div className="space-y-0">
                 {sheets.length > 1 && (
-                  <div className="px-4 py-2 bg-[#F8F9FC] border-b border-[#E5E8F3] flex items-center gap-1.5 overflow-x-auto">
+                  <div className="px-4 py-2 bg-studio-muted/60 border-b border-studio-border flex items-center gap-1.5 overflow-x-auto">
                     {sheets.map((sh, idx) => (
                       <button
                         key={`${sh.name}-${idx}`}
@@ -1278,8 +1278,8 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                         onClick={() => setActiveSheetIdx(idx)}
                         className={`px-3 py-1 rounded text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                           idx === activeSheetIdx
-                            ? 'bg-[#2F3B69] text-white'
-                            : 'bg-white border border-[#D9DDEC] text-[#434E72] hover:text-[#1B2340]'
+                            ? 'bg-studio-accent text-white'
+                            : 'bg-studio-surface border border-studio-border text-studio-ink-secondary hover:text-studio-ink'
                         }`}
                       >
                         {sh.name} ({sh.totalRows})
@@ -1291,29 +1291,29 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                 {activeSheet && (
                   <div className="overflow-x-auto max-h-[560px]">
                     <table className="w-full text-left border-collapse text-xs tabular-nums">
-                      <thead className="sticky top-0 bg-[#F8F9FC] border-b border-[#D9DDEC]">
+                      <thead className="sticky top-0 bg-studio-muted/60 border-b border-studio-border">
                         <tr>
-                          <th className="py-2.5 px-3 font-semibold text-[#5E698E] w-12">#</th>
+                          <th className="py-2.5 px-3 font-semibold text-studio-ink-muted w-12">#</th>
                           {activeSheet.headers.map((header, hIdx) => (
                             <th
                               key={`${header}-${hIdx}`}
-                              className="py-2.5 px-3 font-semibold text-[#1B2340] whitespace-nowrap"
+                              className="py-2.5 px-3 font-semibold text-studio-ink whitespace-nowrap"
                             >
                               {header || `Column ${hIdx + 1}`}
                             </th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E5E8F3]">
+                      <tbody className="divide-y divide-studio-border">
                         {activeSheet.rows.map((row, rIdx) => (
-                          <tr key={rIdx} className="hover:bg-[#F8F9FC] transition-colors">
-                            <td className="py-2 px-3 font-mono text-[11px] text-[#5E698E]">
+                          <tr key={rIdx} className="hover:bg-studio-surface-hover transition-colors">
+                            <td className="py-2 px-3 font-mono text-[11px] text-studio-ink-muted">
                               {rIdx + 1}
                             </td>
                             {activeSheet.headers.map((_, cIdx) => (
                               <td
                                 key={cIdx}
-                                className="py-2 px-3 text-[#1B2340] align-top max-w-xs break-words"
+                                className="py-2 px-3 text-studio-ink align-top max-w-xs break-words"
                               >
                                 {row[cIdx] ?? ''}
                               </td>
@@ -1328,14 +1328,14 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
             )
           ) : filteredEntries.length === 0 ? (
             <div className="p-8 text-center space-y-3">
-              <div className="text-sm font-semibold text-[#1B2340]">
+              <div className="text-sm font-semibold text-studio-ink">
                 {(summary?.totalEntries ?? 0) === 0
                   ? isComms
                     ? 'Ready for BSCP Office Communication Log 1.xlsx'
                     : 'Ready for BSCP Maintenance Log.xlsx'
                   : 'No entries match your current filter'}
               </div>
-              <p className="text-xs text-[#5E698E] max-w-xl mx-auto leading-relaxed">
+              <p className="text-xs text-studio-ink-muted max-w-xl mx-auto leading-relaxed">
                 {(summary?.totalEntries ?? 0) === 0 ? (
                   <>
                     Click <strong>Open in SharePoint</strong> above to open the official Dorset
@@ -1355,7 +1355,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                       href={safeSharePointHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                     >
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Open in SharePoint</span>
@@ -1364,9 +1364,9 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="h-9 px-3.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="h-9 px-3.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
-                    <Upload className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                    <Upload className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                     <span>Upload .xlsx / .csv</span>
                   </button>
                   <button
@@ -1375,7 +1375,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                       setFormStaffMember(activeIdentity.name);
                       setShowAddForm(true);
                     }}
-                    className="h-9 px-3.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#2F3B69] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="h-9 px-3.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-accent-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{isComms ? 'Log First Note' : 'Log First Fault'}</span>
@@ -1384,7 +1384,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
               )}
             </div>
           ) : (
-            <div className="divide-y divide-[#E5E8F3]">
+            <div className="divide-y divide-studio-border">
               {filteredEntries.map((entry) => {
                 const isEditing = editingEntryId === entry.id;
                 const isSaving = savingEntryId === entry.id;
@@ -1399,13 +1399,13 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                   <div
                     key={entry.id}
                     className={`px-4 py-3.5 transition-colors space-y-1.5 ${
-                      isDone ? 'bg-[#FAFBFD]' : 'bg-white hover:bg-[#FAFBFD]'
+                      isDone ? 'bg-studio-muted/40' : 'bg-studio-surface hover:bg-studio-surface-hover'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div
                         className={`text-sm font-semibold ${
-                          isDone ? 'line-through text-[#5E698E]' : 'text-[#1B2340]'
+                          isDone ? 'line-through text-studio-ink-muted' : 'text-studio-ink'
                         }`}
                       >
                         {titleText}
@@ -1416,24 +1416,24 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                         <span
                           className={`font-semibold ${
                             entry.priority === 'High'
-                              ? 'text-[#B91C1C]'
+                              ? 'text-red-700 dark:text-red-400'
                               : entry.priority === 'Medium'
-                              ? 'text-[#B45309]'
-                              : 'text-[#5E698E]'
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-studio-ink-muted'
                           }`}
                         >
                           {entry.priority} Priority
                         </span>
-                        <span className="text-[#5E698E]" aria-hidden="true">
+                        <span className="text-studio-ink-muted" aria-hidden="true">
                           ·
                         </span>
                         <span
                           className={`font-semibold ${
                             entry.resolutionStatus === 'Done'
-                              ? 'text-[#15803D]'
+                              ? 'text-emerald-700 dark:text-emerald-400'
                               : entry.resolutionStatus === 'Investigated'
-                              ? 'text-[#1D4ED8]'
-                              : 'text-[#434E72]'
+                              ? 'text-blue-700 dark:text-blue-400'
+                              : 'text-studio-ink-secondary'
                           }`}
                         >
                           {entry.resolutionStatus}
@@ -1442,14 +1442,14 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                     </div>
 
                     {bodyText && bodyText !== titleText && (
-                      <p className="text-xs text-[#434E72] leading-relaxed">{bodyText}</p>
+                      <p className="text-xs text-studio-ink-secondary leading-relaxed">{bodyText}</p>
                     )}
 
                     {/* Clean unboxed metadata row with typographic separators */}
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#5E698E] tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                       {commEntry ? (
                         <>
-                          <span className="font-mono text-[#1B2340]">
+                          <span className="font-mono text-studio-ink">
                             {commEntry.date}
                             {commEntry.time ? ` ${commEntry.time}` : ''}
                           </span>
@@ -1460,7 +1460,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                           {commEntry.guestOrSite && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-medium text-[#2F3B69]">
+                              <span className="font-medium text-studio-accent-ink">
                                 Regarding: {commEntry.guestOrSite}
                               </span>
                             </>
@@ -1468,11 +1468,11 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                         </>
                       ) : maintEntry ? (
                         <>
-                          <span className="font-mono text-[#1B2340]">
+                          <span className="font-mono text-studio-ink">
                             {maintEntry.dateReported}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-medium text-[#2F3B69]">
+                          <span className="font-medium text-studio-accent-ink">
                             {maintEntry.locationOrSite}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -1492,7 +1492,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                           {maintEntry.costExGst != null && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-mono font-semibold text-[#1B2340]">
+                              <span className="font-mono font-semibold text-studio-ink">
                                 ${maintEntry.costExGst.toFixed(2)} Ex-GST
                               </span>
                             </>
@@ -1510,11 +1510,11 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                     </div>
 
                     {entry.resolutionNotes && !isEditing && (
-                      <div className="text-xs text-[#1B2340] pt-1">
-                        <span className="font-semibold text-[#2F3B69]">Follow-up notes: </span>
+                      <div className="text-xs text-studio-ink pt-1">
+                        <span className="font-semibold text-studio-accent-ink">Follow-up notes: </span>
                         <span>{entry.resolutionNotes}</span>
                         {entry.updatedBy && (
-                          <span className="text-[11px] text-[#5E698E] ml-1.5 tabular-nums">
+                          <span className="text-[11px] text-studio-ink-muted ml-1.5 tabular-nums">
                             · {entry.updatedBy}
                             {entry.updatedAt ? ` (${formatDateTimeShort(entry.updatedAt)})` : ''}
                           </span>
@@ -1530,7 +1530,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                             type="button"
                             disabled={isSaving}
                             onClick={() => void handleQuickStatusUpdate(entry.id, 'Investigated')}
-                            className="h-7 px-2.5 rounded border border-[#BFDBFE] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50"
+                            className="h-7 px-2.5 rounded border border-blue-200 dark:border-blue-800/70 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-950/60 text-blue-700 dark:text-blue-400 text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50"
                           >
                             <SearchCheck className="w-3 h-3" aria-hidden="true" />
                             <span>Mark Investigated</span>
@@ -1541,7 +1541,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                             type="button"
                             disabled={isSaving}
                             onClick={() => void handleQuickStatusUpdate(entry.id, 'Done')}
-                            className="h-7 px-2.5 rounded border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50"
+                            className="h-7 px-2.5 rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50"
                           >
                             <Check className="w-3 h-3" aria-hidden="true" />
                             <span>Mark Done</span>
@@ -1551,7 +1551,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                             type="button"
                             disabled={isSaving}
                             onClick={() => void handleQuickStatusUpdate(entry.id, 'Open')}
-                            className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#434E72] text-[11px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
+                            className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary text-[11px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
                           >
                             Reopen
                           </button>
@@ -1564,16 +1564,16 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                             setEntryStatusDraft(entry.resolutionStatus);
                             setEntryNotesDraft(entry.resolutionNotes ?? '');
                           }}
-                          className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#2F3B69] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50"
+                          className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-accent-ink text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50"
                         >
                           <MessageSquarePlus className="w-3 h-3" aria-hidden="true" />
                           <span>{entry.resolutionNotes ? 'Edit Notes' : 'Add Notes'}</span>
                         </button>
                       </div>
                     ) : (
-                      <div className="pt-2 space-y-2 border-t border-[#E5E8F3]">
+                      <div className="pt-2 space-y-2 border-t border-studio-border">
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                          <span className="font-semibold text-[#1B2340]">Status:</span>
+                          <span className="font-semibold text-studio-ink">Status:</span>
                           {(['Open', 'Investigated', 'Done'] as OperationalResolutionStatus[]).map(
                             (opt) => (
                               <button
@@ -1582,8 +1582,8 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                                 onClick={() => setEntryStatusDraft(opt)}
                                 className={`px-2.5 py-1 rounded font-semibold border whitespace-nowrap shrink-0 ${
                                   entryStatusDraft === opt
-                                    ? 'bg-[#2F3B69] text-white border-[#2F3B69]'
-                                    : 'bg-white text-[#434E72] border-[#D9DDEC]'
+                                    ? 'bg-studio-accent text-white border-studio-accent'
+                                    : 'bg-studio-surface text-studio-ink-secondary border-studio-border'
                                 }`}
                               >
                                 {opt}
@@ -1596,13 +1596,13 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                           value={entryNotesDraft}
                           onChange={(e) => setEntryNotesDraft(e.target.value)}
                           placeholder="Add handover update, contractor response, or completion note..."
-                          className="w-full p-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                          className="w-full p-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                         />
                         <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => setEditingEntryId(null)}
-                            className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white text-[11px] font-medium text-[#434E72] whitespace-nowrap shrink-0"
+                            className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface text-[11px] font-medium text-studio-ink-secondary whitespace-nowrap shrink-0"
                           >
                             Cancel
                           </button>
@@ -1610,7 +1610,7 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
                             type="button"
                             disabled={isSaving}
                             onClick={() => void handleSaveEntryNotes(entry.id)}
-                            className="h-7 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-[11px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
+                            className="h-7 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-[11px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
                           >
                             {isSaving ? 'Saving…' : 'Save Update'}
                           </button>
@@ -1625,16 +1625,16 @@ export const OperationalSpreadsheetLogView: React.FC<OperationalSpreadsheetLogVi
         </section>
 
         {/* Footer Link back to Daily Briefing */}
-        <footer className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-[#5E698E]">
+        <footer className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-studio-ink-muted">
           <span>
             Open items in this log are automatically included in{' '}
-            <strong className="text-[#1B2340]">{activeProperty.shortCode}</strong>&apos;s Daily
+            <strong className="text-studio-ink">{activeProperty.shortCode}</strong>&apos;s Daily
             Briefing and HBA AI operational context.
           </span>
           <button
             type="button"
             onClick={() => onNavigateView('dashboard')}
-            className="font-semibold text-[#2F3B69] hover:underline whitespace-nowrap shrink-0"
+            className="font-semibold text-studio-accent-ink hover:underline whitespace-nowrap shrink-0"
           >
             View in Daily Briefing →
           </button>

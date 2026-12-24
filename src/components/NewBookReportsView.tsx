@@ -721,17 +721,17 @@ export const NewBookReportsView: React.FC = () => {
   // Fail-closed access state
   if (!canViewReports) {
     return (
-      <div className="flex-1 flex items-center justify-center p-6 bg-[#F4F5FA]">
-        <div className="max-w-md w-full bg-white border border-[#D9DDEC] rounded-md p-6 space-y-3">
-          <div className="flex items-center gap-2 text-[#B91C1C]">
+      <div className="flex-1 flex items-center justify-center p-6 bg-studio-canvas">
+        <div className="max-w-md w-full bg-studio-surface border border-studio-border rounded-md p-6 space-y-3">
+          <div className="flex items-center gap-2 text-red-700 dark:text-red-400">
             <ShieldAlert className="w-5 h-5 shrink-0" aria-hidden="true" />
             <h1 className="text-sm font-bold">NewBook &amp; Reports Access Restricted</h1>
           </div>
-          <p className="text-xs text-[#434E72] leading-relaxed">
+          <p className="text-xs text-studio-ink-secondary leading-relaxed">
             {denialReason ??
               'Your current HBA profile does not hold the reports.view capability for this property.'}
           </p>
-          <p className="text-xs text-[#5E698E]">
+          <p className="text-xs text-studio-ink-muted">
             Switch to an authorised property or profile with Reports access in the header bar.
           </p>
         </div>
@@ -742,9 +742,9 @@ export const NewBookReportsView: React.FC = () => {
   const renderReportContent = (expanded = false) => {
     if (!selectedReport) {
       return (
-        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-xs text-[#5E698E]">
-          <FileSpreadsheet className="w-8 h-8 text-[#9EA7C6] mb-2" aria-hidden="true" />
-          <p className="font-semibold text-[#1B2340]">No report selected</p>
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-xs text-studio-ink-muted">
+          <FileSpreadsheet className="w-8 h-8 text-studio-ink-muted mb-2" aria-hidden="true" />
+          <p className="font-semibold text-studio-ink">No report selected</p>
           <p className="mt-1 max-w-sm leading-relaxed">
             Export a report from NewBook on the left (CSV, TSV, TXT, HTML, JSON, or PDF), then drop it here or link your local NewBook reports folder.
           </p>
@@ -754,7 +754,7 @@ export const NewBookReportsView: React.FC = () => {
 
     if (loadingDetail) {
       return (
-        <div className="flex-1 flex items-center justify-center p-6 text-xs text-[#5E698E]">
+        <div className="flex-1 flex items-center justify-center p-6 text-xs text-studio-ink-muted">
           Loading report contents...
         </div>
       );
@@ -763,28 +763,28 @@ export const NewBookReportsView: React.FC = () => {
     return (
       <div className="flex-1 flex flex-col min-h-0">
         {/* Detail Header */}
-        <div className="px-4 py-3 border-b border-[#E5E8F3] bg-[#F8F9FC] space-y-2.5 shrink-0">
+        <div className="px-4 py-3 border-b border-studio-border bg-studio-muted/60 space-y-2.5 shrink-0">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-bold text-[#1B2340] truncate">
+                <h3 className="text-sm font-bold text-studio-ink truncate">
                   {selectedReport.title}
                 </h3>
-                <span className="font-mono text-[11px] text-[#5E698E]">
+                <span className="font-mono text-[11px] text-studio-ink-muted">
                   {selectedReport.id}
                 </span>
                 {selectedReport.isLatestVersion === false ? (
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/70">
                     Superseded
                   </span>
                 ) : selectedReport.aiEnabled ? (
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70">
                     Latest
                   </span>
                 ) : null}
               </div>
-              <div className="text-[11px] text-[#5E698E] mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums">
-                <span className="font-mono text-[#434E72]">{selectedReport.fileName}</span>
+              <div className="text-[11px] text-studio-ink-muted mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums">
+                <span className="font-mono text-studio-ink-secondary">{selectedReport.fileName}</span>
                 <span>Date: {selectedReport.reportDate}</span>
                 <span>{formatFileSize(selectedReport.sizeBytes)}</span>
                 {typeof selectedReport.rowCount === 'number' && (
@@ -798,7 +798,7 @@ export const NewBookReportsView: React.FC = () => {
                 )}
               </div>
               {selectedReport.isLatestVersion === false && (
-                <div className="mt-1.5 text-[11px] text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded px-2.5 py-1.5">
+                <div className="mt-1.5 text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded px-2.5 py-1.5">
                   Superseded by{' '}
                   <span className="font-mono font-semibold">
                     {selectedReport.supersededByFileName ?? 'a newer version'}
@@ -811,14 +811,14 @@ export const NewBookReportsView: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-1.5">
               {isSelectedPdf && (
-                <div className="inline-flex rounded border border-[#C2C8DF] bg-white p-0.5">
+                <div className="inline-flex rounded border border-studio-border-strong bg-studio-surface p-0.5">
                   <button
                     type="button"
                     onClick={() => setViewerTab('pdf')}
                     className={`h-7 px-2 rounded text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                       viewerTab === 'pdf'
-                        ? 'bg-[#2F3B69] text-white'
-                        : 'text-[#434E72] hover:text-[#1B2340]'
+                        ? 'bg-studio-accent text-white'
+                        : 'text-studio-ink-secondary hover:text-studio-ink'
                     }`}
                   >
                     <Eye className="w-3.5 h-3.5" aria-hidden="true" />
@@ -829,8 +829,8 @@ export const NewBookReportsView: React.FC = () => {
                     onClick={() => setViewerTab('raw')}
                     className={`h-7 px-2 rounded text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                       viewerTab === 'raw'
-                        ? 'bg-[#2F3B69] text-white'
-                        : 'text-[#434E72] hover:text-[#1B2340]'
+                        ? 'bg-studio-accent text-white'
+                        : 'text-studio-ink-secondary hover:text-studio-ink'
                     }`}
                   >
                     <FileText className="w-3.5 h-3.5" aria-hidden="true" />
@@ -840,14 +840,14 @@ export const NewBookReportsView: React.FC = () => {
               )}
 
               {hasTablePreview && !isSelectedPdf && (
-                <div className="inline-flex rounded border border-[#C2C8DF] bg-white p-0.5">
+                <div className="inline-flex rounded border border-studio-border-strong bg-studio-surface p-0.5">
                   <button
                     type="button"
                     onClick={() => setViewerTab('table')}
                     className={`h-7 px-2 rounded text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                       viewerTab === 'table'
-                        ? 'bg-[#2F3B69] text-white'
-                        : 'text-[#434E72] hover:text-[#1B2340]'
+                        ? 'bg-studio-accent text-white'
+                        : 'text-studio-ink-secondary hover:text-studio-ink'
                     }`}
                   >
                     <Table2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -858,8 +858,8 @@ export const NewBookReportsView: React.FC = () => {
                     onClick={() => setViewerTab('raw')}
                     className={`h-7 px-2 rounded text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                       viewerTab === 'raw'
-                        ? 'bg-[#2F3B69] text-white'
-                        : 'text-[#434E72] hover:text-[#1B2340]'
+                        ? 'bg-studio-accent text-white'
+                        : 'text-studio-ink-secondary hover:text-studio-ink'
                     }`}
                   >
                     <FileText className="w-3.5 h-3.5" aria-hidden="true" />
@@ -871,7 +871,7 @@ export const NewBookReportsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setReaderFullScreen((prev) => !prev)}
-                className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#1B2340] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 {expanded ? (
                   <>
@@ -889,7 +889,7 @@ export const NewBookReportsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleDownloadReport(selectedReport)}
-                className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#1B2340] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Download</span>
@@ -898,7 +898,7 @@ export const NewBookReportsView: React.FC = () => {
           </div>
 
           {/* Governance & AI Controls Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E5E8F3]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-studio-border">
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="report-category-select" className="sr-only">
                 Report category
@@ -910,7 +910,7 @@ export const NewBookReportsView: React.FC = () => {
                 onChange={(e) =>
                   void handleCategoryChange(selectedReport, e.target.value as ReportCategory)
                 }
-                className="h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                className="h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
               >
                 {REPORT_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -925,8 +925,8 @@ export const NewBookReportsView: React.FC = () => {
                 onClick={() => void handleToggleAi(selectedReport)}
                 className={`h-8 px-2.5 rounded border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                   selectedReport.aiEnabled
-                    ? 'border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D] hover:bg-[#DCFCE7]'
-                    : 'border-[#C2C8DF] bg-white text-[#5E698E] hover:bg-[#F4F5FA]'
+                    ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/60'
+                    : 'border-studio-border-strong bg-studio-surface text-studio-ink-muted hover:bg-studio-muted'
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -942,7 +942,7 @@ export const NewBookReportsView: React.FC = () => {
                   type="button"
                   disabled={copyingToKb}
                   onClick={() => void handleCopyToKnowledgeLibrary(selectedReport)}
-                  className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-accent-ink text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <BookPlus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{copyingToKb ? 'Copying...' : 'Copy to Knowledge'}</span>
@@ -961,7 +961,7 @@ export const NewBookReportsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(null)}
-                      className="h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#434E72] whitespace-nowrap shrink-0"
+                      className="h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink-secondary whitespace-nowrap shrink-0"
                     >
                       Cancel
                     </button>
@@ -970,7 +970,7 @@ export const NewBookReportsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteId(selectedReport.id)}
-                    className="h-8 px-2.5 rounded border border-[#FECACA] bg-white hover:bg-[#FEF2F2] text-[#B91C1C] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="h-8 px-2.5 rounded border border-red-200 dark:border-red-800/70 bg-studio-surface hover:bg-red-50 dark:hover:bg-red-950/50 text-red-700 dark:text-red-400 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Delete</span>
@@ -982,7 +982,7 @@ export const NewBookReportsView: React.FC = () => {
         </div>
 
         {/* Report Body (PDF Viewer, CSV Table, or Extracted/Raw Text) */}
-        <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-white">
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-studio-surface">
           {isSelectedPdf && selectedPdfUrl && viewerTab === 'pdf' ? (
             <PdfDocumentViewer
               fetchUrl={selectedPdfUrl}
@@ -995,28 +995,28 @@ export const NewBookReportsView: React.FC = () => {
               {hasTablePreview && viewerTab === 'table' && selectedReport.previewHeaders ? (
             <div className="min-w-full">
               <table className="w-full border-collapse text-xs text-left">
-                <thead className="sticky top-0 bg-[#EEF0F7] text-[#1B2340] border-b border-[#D9DDEC]">
+                <thead className="sticky top-0 bg-studio-muted text-studio-ink border-b border-studio-border">
                   <tr>
                     {selectedReport.previewHeaders.map((header, idx) => (
                       <th
                         key={`${header}-${idx}`}
-                        className="px-3 py-2 font-semibold whitespace-nowrap border-r border-[#D9DDEC] last:border-r-0"
+                        className="px-3 py-2 font-semibold whitespace-nowrap border-r border-studio-border last:border-r-0"
                       >
                         {header || `Column ${idx + 1}`}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E8F3] tabular-nums">
+                <tbody className="divide-y divide-studio-border tabular-nums">
                   {(selectedReport.previewRows ?? []).map((row, rowIdx) => (
                     <tr
                       key={rowIdx}
-                      className={rowIdx % 2 === 1 ? 'bg-[#F8F9FC]' : 'bg-white'}
+                      className={rowIdx % 2 === 1 ? 'bg-studio-muted/60' : 'bg-studio-surface'}
                     >
                       {selectedReport.previewHeaders!.map((_, colIdx) => (
                         <td
                           key={colIdx}
-                          className="px-3 py-1.5 text-[#1B2340] border-r border-[#EEF0F7] last:border-r-0 max-w-[280px] truncate"
+                          className="px-3 py-1.5 text-studio-ink border-r border-studio-border last:border-r-0 max-w-[280px] truncate"
                           title={row[colIdx] ?? ''}
                         >
                           {row[colIdx] ?? ''}
@@ -1029,7 +1029,7 @@ export const NewBookReportsView: React.FC = () => {
               {typeof selectedReport.rowCount === 'number' &&
                 selectedReport.previewRows &&
                 selectedReport.rowCount > selectedReport.previewRows.length && (
-                  <div className="px-4 py-2 text-[11px] text-[#5E698E] bg-[#F8F9FC] border-t border-[#E5E8F3]">
+                  <div className="px-4 py-2 text-[11px] text-studio-ink-muted bg-studio-muted/60 border-t border-studio-border">
                     Showing first {selectedReport.previewRows.length} of{' '}
                     {selectedReport.rowCount.toLocaleString()} rows in table preview. Switch to Raw
                     view or Download for the complete file.
@@ -1037,7 +1037,7 @@ export const NewBookReportsView: React.FC = () => {
                 )}
             </div>
           ) : (
-            <pre className="p-4 text-xs font-mono text-[#1B2340] whitespace-pre-wrap break-words leading-relaxed">
+            <pre className="p-4 text-xs font-mono text-studio-ink whitespace-pre-wrap break-words leading-relaxed">
               {selectedReport.contentText || 'No readable text extracted from this report.'}
             </pre>
           )}
@@ -1049,7 +1049,7 @@ export const NewBookReportsView: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F4F5FA]">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-studio-canvas">
       {/* Hidden File & Directory Inputs */}
       <input
         ref={fileInputRef}
@@ -1083,27 +1083,27 @@ export const NewBookReportsView: React.FC = () => {
       />
 
       {/* Top Workspace Header */}
-      <div className="px-4 sm:px-5 py-3 bg-white border-b border-[#D9DDEC] flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="px-4 sm:px-5 py-3 bg-studio-surface border-b border-studio-border flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-base font-bold text-[#1B2340]">
+            <h1 className="text-base font-bold text-studio-ink">
               NewBook Portal &amp; Reports Directory
             </h1>
-            <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[#ECEDF7] text-[#2F3B69]">
+            <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-studio-accent-tint text-studio-accent-ink">
               {activeProperty?.shortCode ?? activePropertyId}
             </span>
           </div>
-          <p className="text-xs text-[#5E698E] mt-0.5 tabular-nums">
-            Folder: <span className="font-mono text-[#1B2340]">{summary.directoryLabel}</span> ·{' '}
+          <p className="text-xs text-studio-ink-muted mt-0.5 tabular-nums">
+            Folder: <span className="font-mono text-studio-ink">{summary.directoryLabel}</span> ·{' '}
             {summary.totalFiles} report{summary.totalFiles === 1 ? '' : 's'} saved ·{' '}
-            <span className="text-[#15803D] font-medium">
+            <span className="text-emerald-700 dark:text-emerald-400 font-medium">
               {summary.latestActiveCount ?? summary.aiEnabledCount} latest active for Daily Briefing
             </span>
             {(summary.supersededCount ?? 0) > 0 && (
               <>
                 {' '}
                 ·{' '}
-                <span className="text-[#B45309] font-medium">
+                <span className="text-amber-700 dark:text-amber-400 font-medium">
                   {summary.supersededCount} superseded (excluded)
                 </span>
               </>
@@ -1113,15 +1113,15 @@ export const NewBookReportsView: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Layout Switcher */}
-          <div className="inline-flex rounded border border-[#C2C8DF] bg-[#EEF0F7] p-0.5">
+          <div className="inline-flex rounded border border-studio-border-strong bg-studio-muted p-0.5">
             <button
               type="button"
               onClick={() => setLayout('split')}
               aria-pressed={layout === 'split'}
               className={`h-7 px-2.5 rounded text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                 layout === 'split'
-                  ? 'bg-white text-[#2F3B69] font-semibold shadow-xs'
-                  : 'text-[#434E72] hover:text-[#1B2340]'
+                  ? 'bg-studio-surface text-studio-accent-ink font-semibold shadow-xs'
+                  : 'text-studio-ink-secondary hover:text-studio-ink'
               }`}
             >
               <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1133,8 +1133,8 @@ export const NewBookReportsView: React.FC = () => {
               aria-pressed={layout === 'portal'}
               className={`h-7 px-2.5 rounded text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                 layout === 'portal'
-                  ? 'bg-white text-[#2F3B69] font-semibold shadow-xs'
-                  : 'text-[#434E72] hover:text-[#1B2340]'
+                  ? 'bg-studio-surface text-studio-accent-ink font-semibold shadow-xs'
+                  : 'text-studio-ink-secondary hover:text-studio-ink'
               }`}
             >
               <PanelLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1146,8 +1146,8 @@ export const NewBookReportsView: React.FC = () => {
               aria-pressed={layout === 'reports'}
               className={`h-7 px-2.5 rounded text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                 layout === 'reports'
-                  ? 'bg-white text-[#2F3B69] font-semibold shadow-xs'
-                  : 'text-[#434E72] hover:text-[#1B2340]'
+                  ? 'bg-studio-surface text-studio-accent-ink font-semibold shadow-xs'
+                  : 'text-studio-ink-secondary hover:text-studio-ink'
               }`}
             >
               <PanelRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1160,7 +1160,7 @@ export const NewBookReportsView: React.FC = () => {
             href={portalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Open NewBook in New Tab</span>
@@ -1172,7 +1172,7 @@ export const NewBookReportsView: React.FC = () => {
       {(statusMessage || errorMessage) && (
         <div className="px-4 sm:px-5 pt-2.5 shrink-0 space-y-1.5">
           {statusMessage && (
-            <div className="px-3 py-2 rounded border border-[#BBF7D0] bg-[#F0FDF4] text-xs text-[#15803D] flex items-center justify-between gap-2">
+            <div className="px-3 py-2 rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-xs text-emerald-700 dark:text-emerald-400 flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{statusMessage}</span>
@@ -1181,14 +1181,14 @@ export const NewBookReportsView: React.FC = () => {
                 type="button"
                 onClick={() => setStatusMessage(null)}
                 aria-label="Dismiss notification"
-                className="text-[#15803D] hover:opacity-75"
+                className="text-emerald-700 dark:text-emerald-400 hover:opacity-75"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           )}
           {errorMessage && (
-            <div className="px-3 py-2 rounded border border-[#FECACA] bg-[#FEF2F2] text-xs text-[#B91C1C] flex items-center justify-between gap-2">
+            <div className="px-3 py-2 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 text-xs text-red-700 dark:text-red-400 flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{errorMessage}</span>
@@ -1197,7 +1197,7 @@ export const NewBookReportsView: React.FC = () => {
                 type="button"
                 onClick={() => setErrorMessage(null)}
                 aria-label="Dismiss error"
-                className="text-[#B91C1C] hover:opacity-75"
+                className="text-red-700 dark:text-red-400 hover:opacity-75"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -1216,15 +1216,15 @@ export const NewBookReportsView: React.FC = () => {
         {layout !== 'reports' && (
           <section
             aria-label="NewBook Launchpad and Export Workflow"
-            className={`flex flex-col min-h-[420px] bg-white border border-[#D9DDEC] rounded-md overflow-hidden ${
+            className={`flex flex-col min-h-[420px] bg-studio-surface border border-studio-border rounded-md overflow-hidden ${
               layout === 'split' ? 'xl:col-span-4' : 'col-span-1'
             }`}
           >
             {/* Portal Address Bar */}
-            <div className="px-3.5 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC] space-y-2 shrink-0">
+            <div className="px-3.5 py-2.5 bg-studio-muted/60 border-b border-studio-border space-y-2 shrink-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#1B2340]">
-                  <Globe className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-xs font-bold text-studio-ink">
+                  <Globe className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
                   <span>NewBook Launchpad</span>
                 </div>
                 <div className="flex items-center gap-1">
@@ -1235,8 +1235,8 @@ export const NewBookReportsView: React.FC = () => {
                       onClick={() => applyPortalUrl(preset.url)}
                       className={`h-6 px-2 rounded text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                         portalUrl.startsWith(preset.url)
-                          ? 'bg-[#2F3B69] text-white'
-                          : 'bg-white border border-[#C2C8DF] text-[#434E72] hover:bg-[#ECEDF7]'
+                          ? 'bg-studio-accent text-white'
+                          : 'bg-studio-surface border border-studio-border-strong text-studio-ink-secondary hover:bg-studio-muted'
                       }`}
                     >
                       {preset.label}
@@ -1262,11 +1262,11 @@ export const NewBookReportsView: React.FC = () => {
                   value={urlDraft}
                   onChange={(e) => setUrlDraft(e.target.value)}
                   placeholder="https://app.newbook.cloud"
-                  className="flex-1 min-w-0 h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs font-mono text-[#1B2340] focus:outline-none focus:border-[#2F3B69]"
+                  className="flex-1 min-w-0 h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs font-mono text-studio-ink focus:outline-none focus:border-studio-accent"
                 />
                 <button
                   type="submit"
-                  className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] text-xs font-semibold whitespace-nowrap shrink-0"
+                  className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-accent-ink text-xs font-semibold whitespace-nowrap shrink-0"
                 >
                   Save URL
                 </button>
@@ -1276,23 +1276,23 @@ export const NewBookReportsView: React.FC = () => {
                     onClick={() => setIframeKey((k) => k + 1)}
                     title="Reload embedded view"
                     aria-label="Reload embedded view"
-                    className="h-8 w-8 inline-flex items-center justify-center rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#434E72] shrink-0"
+                    className="h-8 w-8 inline-flex items-center justify-center rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink-secondary shrink-0"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 )}
               </form>
 
-              {urlError && <div className="text-[11px] text-[#B91C1C]">{urlError}</div>}
+              {urlError && <div className="text-[11px] text-red-700 dark:text-red-400">{urlError}</div>}
             </div>
 
             {showEmbeddedFrame ? (
-              <div className="flex-1 min-h-0 relative bg-[#F8F9FC]">
+              <div className="flex-1 min-h-0 relative bg-studio-muted/60">
                 <iframe
                   key={iframeKey}
                   src={portalUrl}
                   title="Custom Report Portal Frame"
-                  className="w-full h-full border-0 bg-white"
+                  className="w-full h-full border-0 bg-studio-surface"
                   referrerPolicy="no-referrer"
                   sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-downloads"
                 />
@@ -1300,12 +1300,12 @@ export const NewBookReportsView: React.FC = () => {
             ) : (
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {/* Primary NewBook Launch Card */}
-                <div className="p-4 rounded-md border border-[#D9DDEC] bg-[#F8F9FC] space-y-3">
+                <div className="p-4 rounded-md border border-studio-border bg-studio-muted/60 space-y-3">
                   <div className="space-y-1">
-                    <h2 className="text-sm font-bold text-[#1B2340]">
+                    <h2 className="text-sm font-bold text-studio-ink">
                       Sign in &amp; Export Reports in NewBook
                     </h2>
-                    <p className="text-xs text-[#434E72] leading-relaxed">
+                    <p className="text-xs text-studio-ink-secondary leading-relaxed">
                       NewBook&apos;s security policy (<span className="font-mono text-[11px]">login.newbook.cloud</span>) blocks embedding inside frames to protect your login credentials. Open NewBook in a secure browser tab alongside HBA instead.
                     </p>
                   </div>
@@ -1314,46 +1314,46 @@ export const NewBookReportsView: React.FC = () => {
                     href={portalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full h-10 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                    className="w-full h-10 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                   >
                     <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>Open NewBook Portal</span>
                   </a>
 
-                  <p className="text-[11px] text-[#5E698E] leading-relaxed">
+                  <p className="text-[11px] text-studio-ink-muted leading-relaxed">
                     <strong>Windows tip:</strong> Snap NewBook to the left (<span className="font-mono">Win + ←</span>) and HBA to the right (<span className="font-mono">Win + →</span>) to run reports and drop them straight into your directory.
                   </p>
                 </div>
 
                 {/* 3-Step Daily Report Workflow */}
                 <div className="space-y-2.5">
-                  <h3 className="text-xs font-bold text-[#1B2340]">
+                  <h3 className="text-xs font-bold text-studio-ink">
                     3-Step NewBook → HBA AI Workflow
                   </h3>
-                  <ol className="space-y-2 text-xs text-[#434E72]">
+                  <ol className="space-y-2 text-xs text-studio-ink-secondary">
                     <li className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded bg-[#ECEDF7] text-[#2F3B69] font-bold text-[11px] inline-flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-5 h-5 rounded bg-studio-accent-tint text-studio-accent-ink font-bold text-[11px] inline-flex items-center justify-center shrink-0 mt-0.5">
                         1
                       </span>
                       <span>
-                        <strong className="text-[#1B2340]">Produce your report in NewBook</strong> — Arrivals/Departures, In-House Guests, Occupancy, Maintenance, or Financial / EOD.
+                        <strong className="text-studio-ink">Produce your report in NewBook</strong> — Arrivals/Departures, In-House Guests, Occupancy, Maintenance, or Financial / EOD.
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded bg-[#ECEDF7] text-[#2F3B69] font-bold text-[11px] inline-flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-5 h-5 rounded bg-studio-accent-tint text-studio-accent-ink font-bold text-[11px] inline-flex items-center justify-center shrink-0 mt-0.5">
                         2
                       </span>
                       <span>
-                        <strong className="text-[#1B2340]">Export as CSV</strong> (recommended for instant table preview &amp; full AI analysis), or TXT, HTML, JSON, or PDF into your reports folder.
+                        <strong className="text-studio-ink">Export as CSV</strong> (recommended for instant table preview &amp; full AI analysis), or TXT, HTML, JSON, or PDF into your reports folder.
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="w-5 h-5 rounded bg-[#ECEDF7] text-[#2F3B69] font-bold text-[11px] inline-flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-5 h-5 rounded bg-studio-accent-tint text-studio-accent-ink font-bold text-[11px] inline-flex items-center justify-center shrink-0 mt-0.5">
                         3
                       </span>
                       <span>
-                        <strong className="text-[#1B2340]">Auto-sync or drop here</strong> — HBA saves files into{' '}
-                        <span className="font-mono text-[11px] text-[#1B2340]">
+                        <strong className="text-studio-ink">Auto-sync or drop here</strong> — HBA saves files into{' '}
+                        <span className="font-mono text-[11px] text-studio-ink">
                           {summary.directoryLabel}
                         </span>{' '}
                         and HBA AI reads &amp; cites them immediately.
@@ -1364,14 +1364,14 @@ export const NewBookReportsView: React.FC = () => {
 
                 {/* Local Folder Auto-Sync Card */}
                 {canManageReports && (
-                  <div className="p-3.5 rounded-md border border-[#D9DDEC] bg-white space-y-2.5">
+                  <div className="p-3.5 rounded-md border border-studio-border bg-studio-surface space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#1B2340]">
-                        <FolderSync className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-studio-ink">
+                        <FolderSync className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
                         <span>Local Export Folder Sync</span>
                       </div>
                       {linkedFolderName && (
-                        <span className="text-[11px] font-semibold text-[#15803D]">
+                        <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                           Linked
                         </span>
                       )}
@@ -1379,23 +1379,23 @@ export const NewBookReportsView: React.FC = () => {
 
                     {linkedFolderHandle && linkedFolderName ? (
                       <div className="space-y-2.5 text-xs">
-                        <div className="p-2 rounded bg-[#F8F9FC] border border-[#E5E8F3] space-y-0.5">
-                          <div className="font-semibold text-[#1B2340] truncate">
+                        <div className="p-2 rounded bg-studio-muted/60 border border-studio-border space-y-0.5">
+                          <div className="font-semibold text-studio-ink truncate">
                             Folder: <span className="font-mono">{linkedFolderName}</span>
                           </div>
                           {lastFolderSyncTime && (
-                            <div className="text-[11px] text-[#5E698E] tabular-nums">
+                            <div className="text-[11px] text-studio-ink-muted tabular-nums">
                               Last checked: {lastFolderSyncTime}
                             </div>
                           )}
                         </div>
 
-                        <label className="flex items-center gap-2 text-xs text-[#434E72] cursor-pointer select-none">
+                        <label className="flex items-center gap-2 text-xs text-studio-ink-secondary cursor-pointer select-none">
                           <input
                             type="checkbox"
                             checked={autoWatchFolder}
                             onChange={(e) => setAutoWatchFolder(e.target.checked)}
-                            className="rounded border-[#C2C8DF] text-[#2F3B69] focus:ring-[#2F3B69]"
+                            className="rounded border-studio-border-strong text-studio-accent-ink focus:ring-studio-accent"
                           />
                           <span>Auto-import new exports every 10 seconds</span>
                         </label>
@@ -1405,7 +1405,7 @@ export const NewBookReportsView: React.FC = () => {
                             type="button"
                             disabled={syncingFolder || uploading}
                             onClick={() => void handleLinkOrSyncLocalFolder()}
-                            className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                            className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                           >
                             <RefreshCw
                               className={`w-3.5 h-3.5 ${syncingFolder ? 'animate-spin' : ''}`}
@@ -1416,7 +1416,7 @@ export const NewBookReportsView: React.FC = () => {
                           <button
                             type="button"
                             onClick={handleUnlinkFolder}
-                            className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F4F5FA] text-xs text-[#434E72] whitespace-nowrap shrink-0"
+                            className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-xs text-studio-ink-secondary whitespace-nowrap shrink-0"
                           >
                             Unlink
                           </button>
@@ -1424,14 +1424,14 @@ export const NewBookReportsView: React.FC = () => {
                       </div>
                     ) : (
                       <div className="space-y-2.5">
-                        <p className="text-xs text-[#5E698E] leading-relaxed">
+                        <p className="text-xs text-studio-ink-muted leading-relaxed">
                           Link your Windows Downloads or NewBook exports folder once so newly saved reports sync straight into HBA automatically.
                         </p>
                         <button
                           type="button"
                           disabled={syncingFolder || uploading}
                           onClick={() => void handleLinkOrSyncLocalFolder()}
-                          className="w-full h-9 px-3 rounded border border-[#2F3B69] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                          className="w-full h-9 px-3 rounded border border-studio-accent bg-studio-surface hover:bg-studio-muted text-studio-accent-ink text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
                         >
                           <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Link Local Reports Folder</span>
@@ -1444,7 +1444,7 @@ export const NewBookReportsView: React.FC = () => {
             )}
 
             {/* Footer: Optional Embedded Frame Toggle for internal/frameable URLs */}
-            <div className="px-3.5 py-2 bg-[#F8F9FC] border-t border-[#D9DDEC] text-[11px] text-[#5E698E] flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="px-3.5 py-2 bg-studio-muted/60 border-t border-studio-border text-[11px] text-studio-ink-muted flex flex-wrap items-center justify-between gap-2 shrink-0">
               <span>
                 {showEmbeddedFrame
                   ? 'Note: login.newbook.cloud blocks framing; use Launchpad for NewBook.'
@@ -1453,7 +1453,7 @@ export const NewBookReportsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowEmbeddedFrame((prev) => !prev)}
-                className="font-semibold text-[#2F3B69] hover:underline whitespace-nowrap shrink-0"
+                className="font-semibold text-studio-accent-ink hover:underline whitespace-nowrap shrink-0"
               >
                 {showEmbeddedFrame ? 'Back to Launchpad' : 'Try embedded frame'}
               </button>
@@ -1482,19 +1482,19 @@ export const NewBookReportsView: React.FC = () => {
               const dropped = Array.from(e.dataTransfer.files ?? []);
               void ingestFiles(dropped, 'Drag & drop');
             }}
-            className={`relative flex flex-col min-h-[420px] bg-white border rounded-md overflow-hidden transition-colors ${
-              dragActive ? 'border-[#2F3B69] ring-2 ring-[#2F3B69]/20' : 'border-[#D9DDEC]'
+            className={`relative flex flex-col min-h-[420px] bg-studio-surface border rounded-md overflow-hidden transition-colors ${
+              dragActive ? 'border-studio-accent ring-2 ring-studio-accent/20' : 'border-studio-border'
             } ${layout === 'split' ? 'xl:col-span-8' : 'col-span-1'}`}
           >
             {/* Drag Overlay */}
             {dragActive && (
-              <div className="absolute inset-0 z-20 bg-[#2F3B69]/10 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
-                <div className="px-5 py-4 rounded-md bg-white border-2 border-dashed border-[#2F3B69] text-center shadow-sm">
-                  <Upload className="w-6 h-6 text-[#2F3B69] mx-auto mb-1" aria-hidden="true" />
-                  <div className="text-xs font-bold text-[#1B2340]">
+              <div className="absolute inset-0 z-20 bg-studio-accent-tint backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+                <div className="px-5 py-4 rounded-md bg-studio-surface border-2 border-dashed border-studio-accent text-center shadow-sm">
+                  <Upload className="w-6 h-6 text-studio-accent-ink mx-auto mb-1" aria-hidden="true" />
+                  <div className="text-xs font-bold text-studio-ink">
                     Drop NewBook reports to save into {activeProperty?.shortCode ?? activePropertyId}
                   </div>
-                  <div className="text-[11px] text-[#5E698E] mt-0.5">
+                  <div className="text-[11px] text-studio-ink-muted mt-0.5">
                     XLSX, XLS, CSV, TSV, DOCX, TXT, HTML, JSON, MD, XML, PDF
                   </div>
                 </div>
@@ -1502,10 +1502,10 @@ export const NewBookReportsView: React.FC = () => {
             )}
 
             {/* Directory Actions & Filters Bar */}
-            <div className="px-3 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC] space-y-2 shrink-0">
+            <div className="px-3 py-2.5 bg-studio-muted/60 border-b border-studio-border space-y-2 shrink-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#1B2340]">
-                  <FolderOpen className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-xs font-bold text-studio-ink">
+                  <FolderOpen className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
                   <span>Saved Reports Directory</span>
                 </div>
 
@@ -1516,7 +1516,7 @@ export const NewBookReportsView: React.FC = () => {
                         type="button"
                         disabled={uploading}
                         onClick={() => fileInputRef.current?.click()}
-                        className="h-8 px-2.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                        className="h-8 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                       >
                         <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{uploading ? 'Saving...' : 'Add Reports'}</span>
@@ -1526,7 +1526,7 @@ export const NewBookReportsView: React.FC = () => {
                         type="button"
                         disabled={syncingFolder || uploading}
                         onClick={() => void handleLinkOrSyncLocalFolder()}
-                        className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                        className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                         title={
                           linkedFolderName
                             ? `Sync new exports from "${linkedFolderName}"`
@@ -1552,7 +1552,7 @@ export const NewBookReportsView: React.FC = () => {
                     type="button"
                     disabled={scanning}
                     onClick={() => void handleRescanDirectory()}
-                    className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#1B2340] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                     title={`Scan ${summary.directoryLabel} on disk for newly dropped reports`}
                   >
                     <RefreshCw
@@ -1568,7 +1568,7 @@ export const NewBookReportsView: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 min-w-[160px]">
                   <Search
-                    className="w-3.5 h-3.5 text-[#5E698E] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-3.5 h-3.5 text-studio-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
                   />
                   <input
@@ -1576,7 +1576,7 @@ export const NewBookReportsView: React.FC = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search saved reports by name, date, or category..."
-                    className="w-full h-8 pl-8 pr-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] focus:outline-none focus:border-[#2F3B69]"
+                    className="w-full h-8 pl-8 pr-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink focus:outline-none focus:border-studio-accent"
                   />
                 </div>
                 <label htmlFor="reports-category-filter" className="sr-only">
@@ -1586,7 +1586,7 @@ export const NewBookReportsView: React.FC = () => {
                   id="reports-category-filter"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="h-8 px-2 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                  className="h-8 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="All">All categories</option>
                   {REPORT_CATEGORIES.map((cat) => (
@@ -1604,23 +1604,23 @@ export const NewBookReportsView: React.FC = () => {
               <div
                 className={`${
                   layout === 'reports' ? 'md:w-80' : 'md:w-64'
-                } shrink-0 border-b md:border-b-0 md:border-r border-[#E5E8F3] overflow-y-auto max-h-56 md:max-h-none bg-[#FAFBFD]`}
+                } shrink-0 border-b md:border-b-0 md:border-r border-studio-border overflow-y-auto max-h-56 md:max-h-none bg-studio-muted/40`}
               >
                 {loadingList ? (
-                  <div className="p-4 text-xs text-[#5E698E]">Loading directory...</div>
+                  <div className="p-4 text-xs text-studio-ink-muted">Loading directory...</div>
                 ) : reports.length === 0 ? (
-                  <div className="p-4 text-xs text-[#5E698E] space-y-2">
-                    <p className="font-semibold text-[#1B2340]">Directory is empty</p>
+                  <div className="p-4 text-xs text-studio-ink-muted space-y-2">
+                    <p className="font-semibold text-studio-ink">Directory is empty</p>
                     <p className="leading-relaxed">
                       Export reports from NewBook, then click <strong>Add Reports</strong>, drag
                       files here, or click <strong>Link Local Folder</strong>.
                     </p>
-                    <p className="text-[11px] font-mono text-[#5E698E] break-all">
+                    <p className="text-[11px] font-mono text-studio-ink-muted break-all">
                       {summary.directoryLabel}
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#E5E8F3]">
+                  <div className="divide-y divide-studio-border">
                     {reports.map((rep) => {
                       const isSelected = rep.id === selectedReportId;
                       return (
@@ -1633,16 +1633,16 @@ export const NewBookReportsView: React.FC = () => {
                           }}
                           className={`w-full text-left px-3 py-2.5 transition-colors ${
                             isSelected
-                              ? 'bg-[#ECEDF7] border-l-2 border-l-[#2F3B69]'
-                              : 'hover:bg-[#F4F5FA]'
+                              ? 'bg-studio-accent-tint border-l-2 border-l-[#2F3B69]'
+                              : 'hover:bg-studio-muted'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-1.5">
                             <span
                               className={`text-xs font-semibold line-clamp-1 ${
                                 rep.isLatestVersion === false
-                                  ? 'text-[#5E698E]'
-                                  : 'text-[#1B2340]'
+                                  ? 'text-studio-ink-muted'
+                                  : 'text-studio-ink'
                               }`}
                             >
                               {rep.title}
@@ -1650,32 +1650,32 @@ export const NewBookReportsView: React.FC = () => {
                             {rep.isLatestVersion === false ? (
                               <span
                                 title={`Superseded by ${rep.supersededByFileName ?? 'newer version'} — excluded from daily briefing`}
-                                className="text-[10px] font-semibold shrink-0 px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]"
+                                className="text-[10px] font-semibold shrink-0 px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/70"
                               >
                                 Superseded
                               </span>
                             ) : rep.aiEnabled ? (
                               <span
                                 title="Latest version in series — active for Daily Report Briefing & HBA AI"
-                                className="text-[10px] font-semibold shrink-0 px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]"
+                                className="text-[10px] font-semibold shrink-0 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70"
                               >
                                 Latest
                               </span>
                             ) : (
-                              <span className="text-[10px] font-semibold shrink-0 text-[#5E698E]">
+                              <span className="text-[10px] font-semibold shrink-0 text-studio-ink-muted">
                                 Paused
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#5E698E] mt-0.5 truncate">
+                          <div className="text-[11px] text-studio-ink-muted mt-0.5 truncate">
                             {rep.category} · {rep.reportDate}
                           </div>
-                          <div className="text-[10px] font-mono text-[#5E698E] mt-0.5 flex items-center justify-between gap-2 tabular-nums">
+                          <div className="text-[10px] font-mono text-studio-ink-muted mt-0.5 flex items-center justify-between gap-2 tabular-nums">
                             <span className="truncate">{rep.fileName}</span>
                             <span className="shrink-0">{formatFileSize(rep.sizeBytes)}</span>
                           </div>
                           {rep.isLatestVersion === false && rep.supersededByFileName && (
-                            <div className="text-[10px] text-[#B45309] mt-0.5 truncate">
+                            <div className="text-[10px] text-amber-700 dark:text-amber-400 mt-0.5 truncate">
                               Superseded by {rep.supersededByFileName}
                             </div>
                           )}
@@ -1698,12 +1698,12 @@ export const NewBookReportsView: React.FC = () => {
       {/* Full-Screen Report Reader Modal */}
       {readerFullScreen && selectedReport && (
         <div
-          className="fixed inset-0 z-50 bg-[#1B2340]/50 flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-50 bg-slate-950/65 flex items-center justify-center p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={`Full-screen report viewer: ${selectedReport.title}`}
         >
-          <div className="w-full h-full max-w-6xl bg-white rounded-md border border-[#D9DDEC] shadow-xl flex flex-col overflow-hidden">
+          <div className="w-full h-full max-w-6xl bg-studio-surface rounded-md border border-studio-border shadow-xl flex flex-col overflow-hidden">
             {renderReportContent(true)}
           </div>
         </div>

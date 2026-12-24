@@ -60,7 +60,7 @@ function renderStructuredLines(text: string): React.ReactNode {
     return parts.map((part, idx) => {
       if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
         return (
-          <strong key={`${keyPrefix}-${idx}`} className="font-semibold text-[#1B2340]">
+          <strong key={`${keyPrefix}-${idx}`} className="font-semibold text-studio-ink">
             {part.slice(2, -2)}
           </strong>
         );
@@ -72,7 +72,7 @@ function renderStructuredLines(text: string): React.ReactNode {
   const flushList = (keyIdx: number) => {
     if (listItems.length === 0) return;
     elements.push(
-      <ul key={`ul-${keyIdx}`} className="list-disc pl-5 space-y-1 my-1.5 text-sm text-[#273257]">
+      <ul key={`ul-${keyIdx}`} className="list-disc pl-5 space-y-1 my-1.5 text-sm text-studio-ink">
         {listItems.map((item, i) => (
           <li key={`li-${keyIdx}-${i}`}>{renderInline(item, `li-${keyIdx}-${i}`)}</li>
         ))}
@@ -116,10 +116,10 @@ function renderStructuredLines(text: string): React.ReactNode {
       elements.push(
         <div
           key={`tbl-${tableStart}`}
-          className="my-2.5 overflow-x-auto rounded border border-[#D9DDEC]"
+          className="my-2.5 overflow-x-auto rounded border border-studio-border"
         >
           <table className="w-full text-xs text-left border-collapse tabular-nums">
-            <thead className="bg-[#F4F5FA] text-[#1B2340] border-b border-[#D9DDEC]">
+            <thead className="bg-studio-canvas text-studio-ink border-b border-studio-border">
               <tr>
                 {headers.map((h, hIdx) => (
                   <th
@@ -131,13 +131,13 @@ function renderStructuredLines(text: string): React.ReactNode {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF0F7] bg-white">
+            <tbody className="divide-y divide-studio-border bg-studio-surface">
               {bodyRows.map((row, rIdx) => (
-                <tr key={`tr-${tableStart}-${rIdx}`} className="hover:bg-[#F8F9FC]">
+                <tr key={`tr-${tableStart}-${rIdx}`} className="hover:bg-studio-surface-hover">
                   {headers.map((_, cIdx) => (
                     <td
                       key={`td-${tableStart}-${rIdx}-${cIdx}`}
-                      className="px-2.5 py-1.5 text-[#273257] align-top"
+                      className="px-2.5 py-1.5 text-studio-ink align-top"
                     >
                       {renderInline(row[cIdx] ?? '', `td-${tableStart}-${rIdx}-${cIdx}`)}
                     </td>
@@ -168,7 +168,7 @@ function renderStructuredLines(text: string): React.ReactNode {
     if (/^#{1,3}\s+/.test(trimmed)) {
       const heading = trimmed.replace(/^#{1,3}\s+/, '');
       elements.push(
-        <h4 key={`h-${idx}`} className="text-sm font-bold text-[#1B2340] mt-2.5 mb-1">
+        <h4 key={`h-${idx}`} className="text-sm font-bold text-studio-ink mt-2.5 mb-1">
           {heading}
         </h4>
       );
@@ -178,7 +178,7 @@ function renderStructuredLines(text: string): React.ReactNode {
 
     if (/^(Situation|What matters|Recommended next step|Sources):?$/i.test(trimmed)) {
       elements.push(
-        <h4 key={`sec-${idx}`} className="text-xs font-bold text-[#2F3B69] mt-3 mb-1">
+        <h4 key={`sec-${idx}`} className="text-xs font-bold text-studio-accent-ink mt-3 mb-1">
           {trimmed.replace(/:$/, '')}
         </h4>
       );
@@ -187,7 +187,7 @@ function renderStructuredLines(text: string): React.ReactNode {
     }
 
     elements.push(
-      <p key={`p-${idx}`} className="text-sm leading-relaxed text-[#273257]">
+      <p key={`p-${idx}`} className="text-sm leading-relaxed text-studio-ink">
         {renderInline(rawLine, `p-${idx}`)}
       </p>
     );
@@ -245,27 +245,27 @@ export const MessageList: React.FC<MessageListProps> = ({
     return (
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-8">
         <div className="max-w-2xl mx-auto">
-          <div className="bg-white border border-[#D9DDEC] rounded-md p-5 sm:p-6">
+          <div className="bg-studio-surface border border-studio-border rounded-md p-5 sm:p-6">
             <div className="flex items-center gap-3.5">
               <HbaBrandMark emblemOnly size="lg" />
               <div className="min-w-0">
-                <div className="text-xs font-medium text-[#5E698E]">
+                <div className="text-xs font-medium text-studio-ink-muted">
                   {HBA_BRAND.fullName} · {HBA_BRAND.tagline}
                 </div>
-                <h2 className="text-base sm:text-lg font-bold text-[#1B2340] mt-0.5">
+                <h2 className="text-base sm:text-lg font-bold text-studio-ink mt-0.5">
                   HBA Operational Assistant &amp; Report Studio
                 </h2>
               </div>
             </div>
-            <p className="mt-3 text-sm text-[#434E72] leading-relaxed">
+            <p className="mt-3 text-sm text-studio-ink-secondary leading-relaxed">
               Ask questions across your authorised HBA property operations, attach reference files
               (PDF, Word, Excel, CSV, images — automatically saved into the Knowledge Library), and
               produce full downloadable reports in Microsoft Word (<code>.docx</code>), Excel
               Spreadsheet (<code>.xlsx</code>), or CSV formats with all financials Ex-GST.
             </p>
-            <div className="mt-4 pt-4 border-t border-[#E5E8F3] space-y-3">
+            <div className="mt-4 pt-4 border-t border-studio-border space-y-3">
               <div>
-                <div className="text-xs font-semibold text-[#5E698E] mb-2">
+                <div className="text-xs font-semibold text-studio-ink-muted mb-2">
                   Operational &amp; Hybrid Web Prompts
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -274,7 +274,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       key={prompt}
                       type="button"
                       onClick={() => onSendStarterPrompt(prompt)}
-                      className="text-left px-3 py-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] hover:border-[#BFC6E3] hover:text-[#2F3B69] text-xs font-medium text-[#1B2340] transition-colors"
+                      className="text-left px-3 py-2 rounded border border-studio-border bg-studio-muted/60 hover:bg-studio-muted hover:border-studio-border-strong hover:text-studio-accent-ink text-xs font-medium text-studio-ink transition-colors"
                     >
                       {prompt}
                     </button>
@@ -283,7 +283,7 @@ export const MessageList: React.FC<MessageListProps> = ({
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-[#5E698E] mb-2">
+                <div className="text-xs font-semibold text-studio-ink-muted mb-2">
                   Generate Full Word (.docx) &amp; Spreadsheet (.xlsx) Reports
                 </div>
                 <div className="grid grid-cols-1 gap-2">
@@ -292,7 +292,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                       key={prompt}
                       type="button"
                       onClick={() => onSendStarterPrompt(prompt)}
-                      className="text-left px-3 py-2 rounded border border-[#C2C8DF] bg-[#F4F5FA] hover:bg-[#ECEDF7] hover:border-[#2F3B69] text-xs font-medium text-[#1B2340] transition-colors"
+                      className="text-left px-3 py-2 rounded border border-studio-border-strong bg-studio-canvas hover:bg-studio-muted hover:border-studio-accent text-xs font-medium text-studio-ink transition-colors"
                     >
                       {prompt}
                     </button>
@@ -324,27 +324,27 @@ export const MessageList: React.FC<MessageListProps> = ({
               key={msg.id}
               className={`rounded-md border p-3.5 sm:p-4 ${
                 isUser
-                  ? 'bg-[#ECEDF7] border-[#BFC6E3] ml-4 sm:ml-12'
-                  : 'bg-white border-[#D9DDEC] mr-0 sm:mr-6'
+                  ? 'bg-studio-accent-tint border-studio-border-strong ml-4 sm:ml-12'
+                  : 'bg-studio-surface border-studio-border mr-0 sm:mr-6'
               }`}
             >
               {/* Clean unboxed metadata header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E698E] mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-studio-ink-muted mb-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-semibold text-[#1B2340]">
+                  <span className="font-semibold text-studio-ink">
                     {isUser ? 'Operator' : 'HBA AI'}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1">
                     {msg.modality === 'voice' && (
-                      <Mic className="w-3 h-3 text-[#2F3B69]" aria-hidden="true" />
+                      <Mic className="w-3 h-3 text-studio-accent-ink" aria-hidden="true" />
                     )}
                     {msg.modality === 'voice' ? 'Voice transcript' : 'Text'}
                   </span>
                   {isUser && msg.requestedReportFormat && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-[#2F3B69]">
+                      <span className="font-semibold text-studio-accent-ink">
                         Requested .{msg.requestedReportFormat} report
                       </span>
                     </>
@@ -355,10 +355,10 @@ export const MessageList: React.FC<MessageListProps> = ({
                       <span
                         className={`font-semibold ${
                           msg.classification === 'Access Denied'
-                            ? 'text-[#B91C1C]'
+                            ? 'text-red-700 dark:text-red-400'
                             : msg.classification === 'Unsupported / Policy Gap'
-                            ? 'text-[#B45309]'
-                            : 'text-[#2F3B69]'
+                            ? 'text-amber-700 dark:text-amber-400'
+                            : 'text-studio-accent-ink'
                         }`}
                       >
                         {msg.classification}
@@ -369,7 +369,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                     <>
                       <span aria-hidden="true">·</span>
                       <span
-                        className="inline-flex items-center gap-1 font-medium text-[#2F3B69]"
+                        className="inline-flex items-center gap-1 font-medium text-studio-accent-ink"
                         title={msg.agentModelId ? `Model: ${msg.agentModelId}` : undefined}
                       >
                         <Bot className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -394,19 +394,19 @@ export const MessageList: React.FC<MessageListProps> = ({
                   {msg.isInterrupted && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="text-[#B45309] font-medium">Interrupted by speaker</span>
+                      <span className="text-amber-700 dark:text-amber-400 font-medium">Interrupted by speaker</span>
                     </>
                   )}
                 </div>
-                <time className="font-mono tabular-nums text-[#5E698E]">{msg.timestamp}</time>
+                <time className="font-mono tabular-nums text-studio-ink-muted">{msg.timestamp}</time>
               </div>
 
               {/* Attached Reference Files on Operator Message */}
               {isUser && hasAttachments && msg.attachments && (
-                <div className="mb-2.5 rounded border border-[#C2C8DF] bg-white px-3 py-2 space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#434E72]">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B2340]">
-                      <Paperclip className="w-3 h-3 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                <div className="mb-2.5 rounded border border-studio-border-strong bg-studio-surface px-3 py-2 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-studio-ink-secondary">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-studio-ink">
+                      <Paperclip className="w-3 h-3 text-studio-accent-ink shrink-0" aria-hidden="true" />
                       <span className="tabular-nums">
                         Attached Reference Files ({msg.attachments.length}) · Saved to Knowledge Library
                       </span>
@@ -415,30 +415,30 @@ export const MessageList: React.FC<MessageListProps> = ({
                       <button
                         type="button"
                         onClick={onOpenKnowledgeLibrary}
-                        className="font-semibold text-[#2F3B69] hover:underline whitespace-nowrap shrink-0"
+                        className="font-semibold text-studio-accent-ink hover:underline whitespace-nowrap shrink-0"
                       >
                         Open Knowledge Library
                       </button>
                     )}
                   </div>
-                  <ul className="divide-y divide-[#EEF0F7]">
+                  <ul className="divide-y divide-studio-border">
                     {msg.attachments.map((att) => (
                       <li
                         key={`${msg.id}-${att.sourceId}`}
                         className="py-1 flex flex-wrap items-center justify-between gap-2 text-xs"
                       >
-                        <div className="min-w-0 flex flex-wrap items-center gap-1.5 text-[#1B2340]">
+                        <div className="min-w-0 flex flex-wrap items-center gap-1.5 text-studio-ink">
                           <span className="font-medium truncate max-w-[260px]">{att.fileName}</span>
-                          <span className="text-[#5E698E]" aria-hidden="true">
+                          <span className="text-studio-ink-muted" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-mono text-[11px] text-[#5E698E] tabular-nums">
+                          <span className="font-mono text-[11px] text-studio-ink-muted tabular-nums">
                             {formatBytes(att.sizeBytes)}
                           </span>
-                          <span className="text-[#5E698E]" aria-hidden="true">
+                          <span className="text-studio-ink-muted" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-mono text-[11px] text-[#15803D]">
+                          <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
                             [{att.citationId}]
                           </span>
                         </div>
@@ -453,7 +453,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                               )
                             }
                             disabled={busyActionKey === `att-${att.sourceId}`}
-                            className="text-[11px] font-semibold text-[#2F3B69] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                            className="text-[11px] font-semibold text-studio-accent-ink hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                           >
                             <Download className="w-3 h-3" aria-hidden="true" />
                             <span>Download</span>
@@ -467,18 +467,18 @@ export const MessageList: React.FC<MessageListProps> = ({
 
               {/* Live Autonomous Research Steps */}
               {!isUser && msg.agentSteps && msg.agentSteps.length > 0 && (
-                <div className="mb-3 rounded border border-[#D9DDEC] bg-[#F8F9FC] px-3 py-2 text-[11px] text-[#434E72] space-y-1">
-                  <div className="flex items-center gap-1.5 font-semibold text-[#1B2340]">
+                <div className="mb-3 rounded border border-studio-border bg-studio-muted/60 px-3 py-2 text-[11px] text-studio-ink-secondary space-y-1">
+                  <div className="flex items-center gap-1.5 font-semibold text-studio-ink">
                     {msg.isStreaming ? (
-                      <Loader2 className="w-3 h-3 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                      <Loader2 className="w-3 h-3 animate-spin text-studio-accent-ink" aria-hidden="true" />
                     ) : (
-                      <Bot className="w-3 h-3 text-[#2F3B69]" aria-hidden="true" />
+                      <Bot className="w-3 h-3 text-studio-accent-ink" aria-hidden="true" />
                     )}
                     <span>
                       {msg.isStreaming ? 'Agent research & report progress' : 'Agent execution steps'}
                     </span>
                   </div>
-                  <ul className="space-y-0.5 pl-4 list-disc text-[#434E72]">
+                  <ul className="space-y-0.5 pl-4 list-disc text-studio-ink-secondary">
                     {msg.agentSteps.map((step, idx) => (
                       <li key={`${msg.id}-step-${idx}`} className="leading-snug">
                         {step}
@@ -490,7 +490,7 @@ export const MessageList: React.FC<MessageListProps> = ({
 
               {/* Message Body */}
               {msg.error ? (
-                <div className="rounded border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C] flex items-start justify-between gap-3">
+                <div className="rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-400 flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{msg.error}</span>
@@ -498,7 +498,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                   <button
                     type="button"
                     onClick={() => onRetryMessage(msg.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#FECACA] bg-white text-[#B91C1C] font-semibold hover:bg-[#FEF2F2] shrink-0 whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-red-200 dark:border-red-800/70 bg-studio-surface text-red-700 dark:text-red-400 font-semibold hover:bg-red-50 dark:hover:bg-red-950/50 shrink-0 whitespace-nowrap"
                   >
                     <RefreshCw className="w-3 h-3" aria-hidden="true" />
                     <span>Retry</span>
@@ -509,14 +509,14 @@ export const MessageList: React.FC<MessageListProps> = ({
                   {msg.content ? (
                     renderStructuredLines(msg.content)
                   ) : msg.isStreaming ? (
-                    <div className="text-sm text-[#5E698E]">
+                    <div className="text-sm text-studio-ink-muted">
                       {msg.agentId === 'deep-research' || msg.agentId === 'deep-research-max'
                         ? 'Running autonomous multi-step research...'
                         : 'Preparing operational response...'}
                     </div>
                   ) : null}
                   {msg.isStreaming && msg.content && (
-                    <span className="inline-block text-xs font-medium text-[#2F3B69] pt-1">
+                    <span className="inline-block text-xs font-medium text-studio-accent-ink pt-1">
                       Streaming response...
                     </span>
                   )}
@@ -525,22 +525,22 @@ export const MessageList: React.FC<MessageListProps> = ({
 
               {/* Generated Downloadable Report Artifact Card (.docx, .xlsx, .csv, .html) */}
               {!isUser && msg.generatedReport && (
-                <div className="mt-3.5 rounded border border-[#BFC6E3] bg-[#F8F9FC] p-3.5 space-y-2.5">
+                <div className="mt-3.5 rounded border border-studio-border-strong bg-studio-muted/60 p-3.5 space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[11px] font-semibold text-[#2F3B69]">
+                      <div className="text-[11px] font-semibold text-studio-accent-ink">
                         Downloadable Operational Report Ready · All Financials Ex-GST
                       </div>
-                      <h4 className="text-sm font-bold text-[#1B2340] mt-0.5">
+                      <h4 className="text-sm font-bold text-studio-ink mt-0.5">
                         {msg.generatedReport.title}
                       </h4>
                       {msg.generatedReport.subtitle && (
-                        <div className="text-xs text-[#434E72] mt-0.5">
+                        <div className="text-xs text-studio-ink-secondary mt-0.5">
                           {msg.generatedReport.subtitle}
                         </div>
                       )}
                     </div>
-                    <div className="text-[11px] text-[#5E698E] font-mono tabular-nums shrink-0">
+                    <div className="text-[11px] text-studio-ink-muted font-mono tabular-nums shrink-0">
                       {msg.generatedReport.sectionCount} sections · {msg.generatedReport.tableCount}{' '}
                       tables · {msg.generatedReport.rowCount} rows
                     </div>
@@ -555,7 +555,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                           onDownloadReport(msg.generatedReport!, 'docx')
                         )
                       }
-                      className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                     >
                       {busyActionKey === `dl-${msg.id}-docx` ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
@@ -573,7 +573,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                           onDownloadReport(msg.generatedReport!, 'xlsx')
                         )
                       }
-                      className="h-8 px-3 rounded border border-[#15803D] bg-white hover:bg-[#F0FDF4] disabled:opacity-60 text-[#15803D] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      className="h-8 px-3 rounded border border-emerald-600 dark:border-emerald-500 bg-studio-surface hover:bg-emerald-50 dark:hover:bg-emerald-950/50 disabled:opacity-60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                     >
                       {busyActionKey === `dl-${msg.id}-xlsx` ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
@@ -591,9 +591,9 @@ export const MessageList: React.FC<MessageListProps> = ({
                           onDownloadReport(msg.generatedReport!, 'csv')
                         )
                       }
-                      className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-60 text-[#1B2340] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-60 text-studio-ink text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                      <Download className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
                       <span>Download CSV (.csv)</span>
                     </button>
 
@@ -605,9 +605,9 @@ export const MessageList: React.FC<MessageListProps> = ({
                           onDownloadReport(msg.generatedReport!, 'html')
                         )
                       }
-                      className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-60 text-[#434E72] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-60 text-studio-ink-secondary text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#5E698E] shrink-0" aria-hidden="true" />
+                      <Download className="w-3.5 h-3.5 text-studio-ink-muted shrink-0" aria-hidden="true" />
                       <span>Printable HTML</span>
                     </button>
                   </div>
@@ -616,12 +616,12 @@ export const MessageList: React.FC<MessageListProps> = ({
 
               {/* Read-Only Action Boundary Notice */}
               {!isUser && msg.proposedAction && (
-                <div className="mt-3 p-2.5 rounded border border-[#FDE68A] bg-[#FFFBEB] text-xs text-[#92400E]">
-                  <div className="flex items-center gap-1.5 font-semibold text-[#B45309]">
+                <div className="mt-3 p-2.5 rounded border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-300">
+                  <div className="flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-400">
                     <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{msg.proposedAction.executionStatus}</span>
                   </div>
-                  <p className="mt-1 text-[#78350F]">
+                  <p className="mt-1 text-amber-900 dark:text-amber-200">
                     HBA AI cannot modify operational records, complete tasks, or send external
                     messages. Future execution requires: {msg.proposedAction.requiredBackendFlow}
                   </p>
@@ -630,11 +630,11 @@ export const MessageList: React.FC<MessageListProps> = ({
 
               {/* Grounded Sources Section (Internal HBA Knowledge + External Web) */}
               {!isUser && (hasInternalCitations || hasWebSources) && (
-                <div className="mt-3 pt-2.5 border-t border-[#E5E8F3] space-y-2.5">
+                <div className="mt-3 pt-2.5 border-t border-studio-border space-y-2.5">
                   {hasInternalCitations && msg.citations && (
                     <div>
-                      <div className="text-[11px] font-semibold text-[#5E698E] flex items-center gap-1.5 mb-1.5">
-                        <BookCheck className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                      <div className="text-[11px] font-semibold text-studio-ink-muted flex items-center gap-1.5 mb-1.5">
+                        <BookCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                         <span className="tabular-nums">
                           Knowledge &amp; Reference Sources ({msg.citations.length})
                         </span>
@@ -645,9 +645,9 @@ export const MessageList: React.FC<MessageListProps> = ({
                             <button
                               type="button"
                               onClick={() => onSelectCitation(cit)}
-                              className="text-left text-xs text-[#2F3B69] hover:underline font-medium inline-flex items-baseline gap-1.5"
+                              className="text-left text-xs text-studio-accent-ink hover:underline font-medium inline-flex items-baseline gap-1.5"
                             >
-                              <span className="font-mono text-[11px] text-[#5E698E]">
+                              <span className="font-mono text-[11px] text-studio-ink-muted">
                                 [{cit.citationId}]
                               </span>
                               <span>
@@ -662,8 +662,8 @@ export const MessageList: React.FC<MessageListProps> = ({
 
                   {hasWebSources && msg.webSources && (
                     <div>
-                      <div className="text-[11px] font-semibold text-[#5E698E] flex items-center gap-1.5 mb-1.5">
-                        <Globe className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                      <div className="text-[11px] font-semibold text-studio-ink-muted flex items-center gap-1.5 mb-1.5">
+                        <Globe className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                         <span className="tabular-nums">
                           External Web Sources ({msg.webSources.length})
                         </span>
@@ -675,17 +675,17 @@ export const MessageList: React.FC<MessageListProps> = ({
                               href={src.uri}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-xs text-[#2F3B69] hover:underline font-medium inline-flex items-center gap-1.5 max-w-full"
+                              className="text-xs text-studio-accent-ink hover:underline font-medium inline-flex items-center gap-1.5 max-w-full"
                             >
-                              <span className="font-mono text-[11px] text-[#5E698E] shrink-0">
+                              <span className="font-mono text-[11px] text-studio-ink-muted shrink-0">
                                 [{src.id}]
                               </span>
                               <span className="truncate">{src.title}</span>
-                              <span className="text-[11px] text-[#5E698E] shrink-0">
+                              <span className="text-[11px] text-studio-ink-muted shrink-0">
                                 · {src.domain}
                               </span>
                               <ExternalLink
-                                className="w-3 h-3 text-[#5E698E] shrink-0"
+                                className="w-3 h-3 text-studio-ink-muted shrink-0"
                                 aria-hidden="true"
                               />
                             </a>
@@ -703,8 +703,8 @@ export const MessageList: React.FC<MessageListProps> = ({
                 !msg.error &&
                 msg.content.trim().length > 0 &&
                 msg.classification !== 'Access Denied' && (
-                  <div className="mt-3 pt-2.5 border-t border-[#E5E8F3] flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#5E698E]">
+                  <div className="mt-3 pt-2.5 border-t border-studio-border flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-studio-ink-muted">
                       <span className="font-medium">Export as report:</span>
                       <button
                         type="button"
@@ -714,7 +714,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                             onExportMessageReport(msg, 'docx', 'instant')
                           )
                         }
-                        className="px-2 py-1 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] hover:text-[#1B2340] disabled:opacity-50 font-semibold text-[#2F3B69] inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
+                        className="px-2 py-1 rounded border border-studio-border bg-studio-muted/60 hover:bg-studio-muted hover:text-studio-ink disabled:opacity-50 font-semibold text-studio-accent-ink inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
                       >
                         {busyActionKey === `exp-${msg.id}-docx` ? (
                           <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
@@ -732,7 +732,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                             onExportMessageReport(msg, 'xlsx', 'instant')
                           )
                         }
-                        className="px-2 py-1 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] hover:text-[#1B2340] disabled:opacity-50 font-semibold text-[#15803D] inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
+                        className="px-2 py-1 rounded border border-studio-border bg-studio-muted/60 hover:bg-studio-muted hover:text-studio-ink disabled:opacity-50 font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
                       >
                         {busyActionKey === `exp-${msg.id}-xlsx` ? (
                           <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
@@ -750,7 +750,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                             onExportMessageReport(msg, 'csv', 'instant')
                           )
                         }
-                        className="px-2 py-1 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] hover:text-[#1B2340] disabled:opacity-50 font-medium text-[#434E72] inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
+                        className="px-2 py-1 rounded border border-studio-border bg-studio-muted/60 hover:bg-studio-muted hover:text-studio-ink disabled:opacity-50 font-medium text-studio-ink-secondary inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
                       >
                         {busyActionKey === `exp-${msg.id}-csv` ? (
                           <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
@@ -770,12 +770,12 @@ export const MessageList: React.FC<MessageListProps> = ({
                             )
                           }
                           title="Compile an expanded AI multi-table executive report (.docx + .xlsx + .csv) grounded in live operational data"
-                          className="px-2 py-1 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-50 font-semibold text-[#1B2340] inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
+                          className="px-2 py-1 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-50 font-semibold text-studio-ink inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
                         >
                           {busyActionKey === `exp-${msg.id}-aifull` ? (
-                            <Loader2 className="w-3 h-3 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                            <Loader2 className="w-3 h-3 animate-spin text-studio-accent-ink" aria-hidden="true" />
                           ) : (
-                            <Bot className="w-3 h-3 text-[#2F3B69]" aria-hidden="true" />
+                            <Bot className="w-3 h-3 text-studio-accent-ink" aria-hidden="true" />
                           )}
                           <span>Compile Full AI Report</span>
                         </button>
@@ -785,7 +785,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                 )}
 
               {msgReportError && (
-                <div className="mt-2 rounded border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-xs text-[#B91C1C]">
+                <div className="mt-2 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 px-2.5 py-1.5 text-xs text-red-700 dark:text-red-400">
                   {msgReportError}
                 </div>
               )}

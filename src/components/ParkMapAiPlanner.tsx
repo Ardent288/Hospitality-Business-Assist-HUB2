@@ -260,7 +260,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
   const renderActionBadge = (act: AiMapProposedAction) => {
     if (act.actionType === 'create_note') {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#EEF2FF] text-[#3730A3] text-[10px] font-bold">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 text-[10px] font-bold">
           <ClipboardList className="w-3 h-3" aria-hidden="true" />
           Works Note
         </span>
@@ -268,7 +268,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
     }
     if (act.actionType === 'focus_feature') {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#334155] text-[10px] font-bold">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-studio-muted text-studio-ink-secondary text-[10px] font-bold">
           <Crosshair className="w-3 h-3" aria-hidden="true" />
           Locate Site
         </span>
@@ -276,7 +276,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
     }
     if (act.geometryType === 'area') {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[10px] font-bold">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 text-[10px] font-bold">
           <Pentagon className="w-3 h-3" aria-hidden="true" />
           Area Zone ({act.polygon.length} pts)
         </span>
@@ -284,14 +284,14 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
     }
     if (act.geometryType === 'line') {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#E0F2FE] text-[#0369A1] text-[10px] font-bold">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 text-[10px] font-bold">
           <Route className="w-3 h-3" aria-hidden="true" />
           Line / Path ({act.polygon.length} pts)
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold">
+      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 text-[10px] font-bold">
         <MapPin className="w-3 h-3" aria-hidden="true" />
         Job Pin
       </span>
@@ -301,17 +301,17 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
   return (
     <aside
       aria-label="AI Works Planner"
-      className="w-full lg:w-[400px] xl:w-[430px] shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-[#D9DDEC] flex flex-col min-h-[460px] lg:min-h-0 lg:h-full z-20 shadow-sm"
+      className="w-full lg:w-[400px] xl:w-[430px] shrink-0 bg-studio-surface border-t lg:border-t-0 lg:border-l border-studio-border flex flex-col min-h-[460px] lg:min-h-0 lg:h-full z-20 shadow-sm"
     >
       {/* Panel Header */}
-      <div className="px-3.5 py-2.5 bg-[#1B2340] text-white flex items-center justify-between gap-2 shrink-0">
+      <div className="px-3.5 py-2.5 bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <Sparkles className="w-4 h-4 text-[#FBBF24] shrink-0" aria-hidden="true" />
           <div className="min-w-0">
             <h2 className="text-xs font-bold tracking-tight truncate">
               AI Park Works Planner
             </h2>
-            <p className="text-[10px] text-[#C2C8DF] truncate">
+            <p className="text-[10px] text-studio-ink-muted truncate">
               Add mapped jobs, trench lines, zones &amp; printable plans
             </p>
           </div>
@@ -326,7 +326,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
                 setApplyErrors({});
               }}
               title="Clear planner conversation"
-              className="p-1.5 rounded text-[#C2C8DF] hover:text-white hover:bg-white/10 transition-colors"
+              className="p-1.5 rounded text-studio-ink-muted hover:text-white hover:bg-white/10 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -335,7 +335,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close AI Works Planner"
-            className="p-1.5 rounded text-[#C2C8DF] hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded text-studio-ink-muted hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -343,21 +343,21 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
       </div>
 
       {/* Selected Site Context Bar */}
-      <div className="px-3.5 py-2 bg-[#F8F9FC] border-b border-[#E5E8F3] text-[11px] flex items-center justify-between gap-2 shrink-0">
+      <div className="px-3.5 py-2 bg-studio-muted/60 border-b border-studio-border text-[11px] flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0 flex items-center gap-1.5">
-          <Wrench className="w-3.5 h-3.5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+          <Wrench className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
           {selectedFeature ? (
-            <span className="truncate text-[#1B2340]">
+            <span className="truncate text-studio-ink">
               <strong className="font-semibold">Selected:</strong> {selectedFeature.code} ·{' '}
               {selectedFeature.label}
             </span>
           ) : (
-            <span className="text-[#5E698E] truncate">
+            <span className="text-studio-ink-muted truncate">
               Park-wide context · Click any site on the map to target it
             </span>
           )}
         </div>
-        <span className="text-[10px] font-mono text-[#5E698E] shrink-0">
+        <span className="text-[10px] font-mono text-studio-ink-muted shrink-0">
           {customFeatures.length} jobs · {notes.length} notes
         </span>
       </div>
@@ -365,15 +365,15 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
       {/* Conversation & Proposed Actions Feed */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 bg-[#FAFBFD]"
+        className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 bg-studio-muted/40"
       >
         {turns.length === 0 && (
           <div className="space-y-3">
-            <div className="bg-white border border-[#D9DDEC] rounded-md p-3 space-y-1.5">
-              <div className="text-xs font-semibold text-[#1B2340]">
+            <div className="bg-studio-surface border border-studio-border rounded-md p-3 space-y-1.5">
+              <div className="text-xs font-semibold text-studio-ink">
                 Plan works directly onto the Bridport map
               </div>
-              <p className="text-[11px] text-[#434E72] leading-relaxed">
+              <p className="text-[11px] text-studio-ink-secondary leading-relaxed">
                 Describe maintenance jobs, utility lines, exclusion zones, or multi-day schedules.
                 I ground every job to real Bridport site coordinates, flag today’s guest occupancy
                 conflicts, add approved items to the map, and prepare plans for PDF &amp; printing.
@@ -381,7 +381,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#5E698E]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-studio-ink-muted">
                 Quick Planning Prompts
               </div>
               {starterPrompts.map((p, i) => (
@@ -389,7 +389,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
                   key={i}
                   type="button"
                   onClick={() => void submitPrompt(p)}
-                  className="w-full text-left px-2.5 py-2 rounded border border-[#D9DDEC] bg-white hover:border-[#2F3B69] hover:bg-[#F4F6FC] text-[11px] text-[#1B2340] leading-snug transition-colors"
+                  className="w-full text-left px-2.5 py-2 rounded border border-studio-border bg-studio-surface hover:border-studio-accent hover:bg-studio-surface-hover text-[11px] text-studio-ink leading-snug transition-colors"
                 >
                   {p}
                 </button>
@@ -402,7 +402,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
           if (turn.role === 'user') {
             return (
               <div key={turn.id} className="flex justify-end">
-                <div className="max-w-[88%] rounded-md px-3 py-2 bg-[#2F3B69] text-white text-xs leading-relaxed whitespace-pre-wrap">
+                <div className="max-w-[88%] rounded-md px-3 py-2 bg-studio-accent text-white text-xs leading-relaxed whitespace-pre-wrap">
                   {turn.text}
                 </div>
               </div>
@@ -419,8 +419,8 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
               <div
                 className={`rounded-md border px-3 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
                   turn.error
-                    ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
-                    : 'bg-white border-[#D9DDEC] text-[#1B2340]'
+                    ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
+                    : 'bg-studio-surface border-studio-border text-studio-ink'
                 }`}
               >
                 {turn.text}
@@ -428,9 +428,9 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
 
               {/* Printable Plan Summary Card */}
               {turn.planSummary && (
-                <div className="rounded-md border border-[#C7D2FE] bg-[#EEF2FF]/70 p-2.5 space-y-2">
+                <div className="rounded-md border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/35 p-2.5 space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E3A8A]">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-blue-900 dark:text-blue-300">
                       <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>{turn.planTitle || 'Prepared Work Plan'}</span>
                     </div>
@@ -442,13 +442,13 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
                           turn.planSummary || ''
                         )
                       }
-                      className="h-6 px-2 rounded bg-[#2F3B69] hover:bg-[#1B2340] text-white text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
+                      className="h-6 px-2 rounded bg-studio-accent hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
                     >
                       <Printer className="w-3 h-3" aria-hidden="true" />
                       <span>Send to PDF / Print</span>
                     </button>
                   </div>
-                  <p className="text-[11px] text-[#1E293B] leading-relaxed whitespace-pre-wrap">
+                  <p className="text-[11px] text-studio-ink leading-relaxed whitespace-pre-wrap">
                     {turn.planSummary}
                   </p>
                 </div>
@@ -458,7 +458,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
               {turn.proposedActions && turn.proposedActions.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5E698E]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-studio-ink-muted">
                       Proposed Map Actions ({turn.proposedActions.length})
                     </span>
                     {unappliedWritable.length > 1 && (
@@ -489,8 +489,8 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
                         key={act.id}
                         className={`rounded-md border p-2.5 space-y-1.5 text-xs ${
                           isApplied
-                            ? 'bg-[#ECFDF5] border-[#A7F3D0]'
-                            : 'bg-white border-[#D9DDEC]'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70'
+                            : 'bg-studio-surface border-studio-border'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -499,16 +499,16 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
                             <span
                               className={`text-[10px] font-bold ${
                                 act.priority === 'Urgent'
-                                  ? 'text-[#B91C1C]'
+                                  ? 'text-red-700 dark:text-red-400'
                                   : act.priority === 'High'
-                                  ? 'text-[#C2410C]'
-                                  : 'text-[#434E72]'
+                                  ? 'text-orange-700 dark:text-orange-400'
+                                  : 'text-studio-ink-secondary'
                               }`}
                             >
                               {act.priority}
                             </span>
                             {act.actionType === 'create_feature' && act.startDate && (
-                              <span className="text-[10px] font-mono text-[#5E698E]">
+                              <span className="text-[10px] font-mono text-studio-ink-muted">
                                 {act.startDate}
                                 {act.endDate && act.endDate !== act.startDate
                                   ? ` → ${act.endDate}`
@@ -516,36 +516,36 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
                               </span>
                             )}
                             {act.actionType === 'create_note' && act.targetDate && (
-                              <span className="text-[10px] font-mono text-[#5E698E]">
+                              <span className="text-[10px] font-mono text-studio-ink-muted">
                                 Target {act.targetDate}
                               </span>
                             )}
                           </div>
                         </div>
 
-                        <div className="font-semibold text-[#1B2340] leading-snug">
+                        <div className="font-semibold text-studio-ink leading-snug">
                           {titleText || 'Planned Map Item'}
                         </div>
 
                         {(act.notes || act.noteBody) && (
-                          <p className="text-[11px] text-[#434E72] leading-snug">
+                          <p className="text-[11px] text-studio-ink-secondary leading-snug">
                             {act.actionType === 'create_note' ? act.noteBody : act.notes}
                           </p>
                         )}
 
                         {act.rationale && (
-                          <div className="text-[10px] text-[#5E698E] italic">{act.rationale}</div>
+                          <div className="text-[10px] text-studio-ink-muted italic">{act.rationale}</div>
                         )}
 
                         {act.occupancyWarning && (
-                          <div className="flex items-start gap-1.5 px-2 py-1 rounded bg-[#FFF7ED] border border-[#FED7AA] text-[10px] text-[#9A3412]">
+                          <div className="flex items-start gap-1.5 px-2 py-1 rounded bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800/70 text-[10px] text-orange-800 dark:text-orange-300">
                             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                             <span>{act.occupancyWarning}</span>
                           </div>
                         )}
 
                         {errMsg && (
-                          <div className="text-[10px] text-[#B91C1C] font-medium">{errMsg}</div>
+                          <div className="text-[10px] text-red-700 dark:text-red-400 font-medium">{errMsg}</div>
                         )}
 
                         <div className="pt-1 flex flex-wrap items-center gap-1.5">
@@ -560,7 +560,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
                                   act.featureId || undefined
                                 )
                               }
-                              className="h-6 px-2 rounded border border-[#C2C8DF] bg-white hover:bg-[#F4F5FA] text-[#1B2340] text-[10px] font-semibold inline-flex items-center gap-1 transition-colors"
+                              className="h-6 px-2 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink text-[10px] font-semibold inline-flex items-center gap-1 transition-colors"
                             >
                               <Crosshair className="w-3 h-3" aria-hidden="true" />
                               <span>Show on Map</span>
@@ -575,7 +575,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
                               className={`h-6 px-2.5 rounded text-[10px] font-semibold inline-flex items-center gap-1 transition-colors ${
                                 isApplied
                                   ? 'bg-[#15803D] text-white cursor-default'
-                                  : 'bg-[#2F3B69] hover:bg-[#1B2340] text-white disabled:opacity-60'
+                                  : 'bg-studio-accent hover:bg-slate-800 dark:hover:bg-slate-700 text-white disabled:opacity-60'
                               }`}
                             >
                               {isApplying ? (
@@ -607,8 +607,8 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
         })}
 
         {busy && (
-          <div className="flex items-center gap-2 text-xs text-[#434E72] px-2 py-1.5">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs text-studio-ink-secondary px-2 py-1.5">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-studio-accent-ink" aria-hidden="true" />
             <span>Planning works against Bridport site coordinates &amp; occupancy…</span>
           </div>
         )}
@@ -620,7 +620,7 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
           e.preventDefault();
           void submitPrompt();
         }}
-        className="p-3 border-t border-[#D9DDEC] bg-white space-y-2 shrink-0"
+        className="p-3 border-t border-studio-border bg-studio-surface space-y-2 shrink-0"
       >
         <textarea
           rows={2}
@@ -633,16 +633,16 @@ export const ParkMapAiPlanner: React.FC<ParkMapAiPlannerProps> = ({
             }
           }}
           placeholder="Describe a job, trench line, works zone, or schedule (e.g. 'Add urgent plumbing job at Site 74 tomorrow')…"
-          className="w-full px-2.5 py-2 rounded border border-[#C2C8DF] text-xs text-[#1B2340] placeholder:text-[#7B84A6] focus:outline-none focus:border-[#2F3B69] resize-none"
+          className="w-full px-2.5 py-2 rounded border border-studio-border-strong text-xs text-studio-ink placeholder:text-studio-ink-muted focus:outline-none focus:border-studio-accent resize-none"
         />
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] text-[#5E698E]">
+          <span className="text-[10px] text-studio-ink-muted">
             Press Enter to plan · Shift+Enter for new line
           </span>
           <button
             type="submit"
             disabled={busy || !input.trim()}
-            className="h-7 px-3 rounded bg-[#2F3B69] hover:bg-[#1B2340] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+            className="h-7 px-3 rounded bg-studio-accent hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
             {busy ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

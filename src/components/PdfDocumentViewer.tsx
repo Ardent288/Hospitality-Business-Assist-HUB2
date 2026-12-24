@@ -98,14 +98,14 @@ const PdfPageCanvas: React.FC<PdfPageCanvasProps> = ({
   return (
     <div className="flex flex-col items-center">
       {showPageBadge && (
-        <div className="self-center mb-1.5 text-[11px] font-mono text-[#5E698E] tabular-nums">
+        <div className="self-center mb-1.5 text-[11px] font-mono text-studio-ink-muted tabular-nums">
           Page {pageNumber} of {totalPages}
         </div>
       )}
-      <div className="relative bg-white shadow-sm border border-[#D9DDEC] rounded-xs overflow-hidden">
+      <div className="relative bg-studio-surface shadow-sm border border-studio-border rounded-xs overflow-hidden">
         {rendering && (
-          <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
-            <Loader2 className="w-4 h-4 text-[#2F3B69] animate-spin" aria-hidden="true" />
+          <div className="absolute inset-0 bg-studio-surface/70 flex items-center justify-center z-10">
+            <Loader2 className="w-4 h-4 text-studio-accent-ink animate-spin" aria-hidden="true" />
           </div>
         )}
         <canvas ref={canvasRef} className="block" />
@@ -245,16 +245,16 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
       : Array.from({ length: numPages }, (_, i) => i + 1);
 
   return (
-    <div className={`flex flex-col min-h-0 bg-[#EEF0F7] ${className}`}>
+    <div className={`flex flex-col min-h-0 bg-studio-muted ${className}`}>
       {/* PDF Viewer Toolbar */}
-      <div className="px-3 py-2 bg-[#F8F9FC] border-b border-[#D9DDEC] flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
+      <div className="px-3 py-2 bg-studio-muted/60 border-b border-studio-border flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
         <div className="flex items-center gap-1.5 min-w-0">
-          <FileText className="w-3.5 h-3.5 text-[#2F3B69] shrink-0" aria-hidden="true" />
-          <span className="font-semibold text-[#1B2340] truncate max-w-[200px]">
+          <FileText className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
+          <span className="font-semibold text-studio-ink truncate max-w-[200px]">
             {fileName ?? 'PDF Document'}
           </span>
           {numPages > 0 && (
-            <span className="text-[11px] font-mono text-[#5E698E] tabular-nums shrink-0">
+            <span className="text-[11px] font-mono text-studio-ink-muted tabular-nums shrink-0">
               ({numPages} {numPages === 1 ? 'page' : 'pages'})
             </span>
           )}
@@ -263,15 +263,15 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
         <div className="flex flex-wrap items-center gap-1.5">
           {/* Page mode switcher for multi-page PDFs */}
           {numPages > 1 && (
-            <div className="inline-flex rounded border border-[#C2C8DF] bg-white p-0.5">
+            <div className="inline-flex rounded border border-studio-border-strong bg-studio-surface p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('all')}
                 title="Scroll all pages"
                 className={`h-6 px-2 rounded text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   viewMode === 'all'
-                    ? 'bg-[#2F3B69] text-white'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-accent text-white'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <Layers className="w-3 h-3" aria-hidden="true" />
@@ -283,8 +283,8 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
                 title="View one page at a time"
                 className={`h-6 px-2 rounded text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   viewMode === 'single'
-                    ? 'bg-[#2F3B69] text-white'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-accent text-white'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <Square className="w-3 h-3" aria-hidden="true" />
@@ -301,11 +301,11 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
-                className="h-7 w-7 inline-flex items-center justify-center rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#1B2340] disabled:opacity-40"
+                className="h-7 w-7 inline-flex items-center justify-center rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink disabled:opacity-40"
               >
                 <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
-              <span className="text-[11px] font-mono text-[#1B2340] px-1 tabular-nums whitespace-nowrap">
+              <span className="text-[11px] font-mono text-studio-ink px-1 tabular-nums whitespace-nowrap">
                 {currentPage} / {numPages}
               </span>
               <button
@@ -313,7 +313,7 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
                 disabled={currentPage >= numPages}
                 onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
                 aria-label="Next page"
-                className="h-7 w-7 inline-flex items-center justify-center rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#1B2340] disabled:opacity-40"
+                className="h-7 w-7 inline-flex items-center justify-center rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink disabled:opacity-40"
               >
                 <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -326,7 +326,7 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
               type="button"
               onClick={handleZoomOut}
               aria-label="Zoom out"
-              className="h-7 w-7 inline-flex items-center justify-center rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#1B2340]"
+              className="h-7 w-7 inline-flex items-center justify-center rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink"
             >
               <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -336,8 +336,8 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
               title="Fit PDF width to panel"
               className={`h-7 px-2 rounded border text-[11px] font-mono tabular-nums whitespace-nowrap shrink-0 ${
                 fitWidth
-                  ? 'border-[#2F3B69] bg-[#ECEDF7] text-[#2F3B69] font-semibold'
-                  : 'border-[#C2C8DF] bg-white text-[#1B2340] hover:bg-[#ECEDF7]'
+                  ? 'border-studio-accent bg-studio-accent-tint text-studio-accent-ink font-semibold'
+                  : 'border-studio-border-strong bg-studio-surface text-studio-ink hover:bg-studio-muted'
               }`}
             >
               {fitWidth ? 'Fit' : `${Math.round(computedScale * 100)}%`}
@@ -346,7 +346,7 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
               type="button"
               onClick={handleZoomIn}
               aria-label="Zoom in"
-              className="h-7 w-7 inline-flex items-center justify-center rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#1B2340]"
+              className="h-7 w-7 inline-flex items-center justify-center rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink"
             >
               <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -356,7 +356,7 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
                 onClick={() => setFitWidth(true)}
                 aria-label="Reset zoom to fit width"
                 title="Fit width"
-                className="h-7 w-7 inline-flex items-center justify-center rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#434E72]"
+                className="h-7 w-7 inline-flex items-center justify-center rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-ink-secondary"
               >
                 <Maximize className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -367,7 +367,7 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
             <button
               type="button"
               onClick={onDownload}
-              className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-accent-ink text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>PDF</span>
@@ -382,21 +382,21 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
         className="flex-1 min-h-0 overflow-auto p-4 space-y-4"
       >
         {loading && (
-          <div className="flex flex-col items-center justify-center py-12 text-xs text-[#434E72] gap-2">
-            <Loader2 className="w-5 h-5 text-[#2F3B69] animate-spin" aria-hidden="true" />
+          <div className="flex flex-col items-center justify-center py-12 text-xs text-studio-ink-secondary gap-2">
+            <Loader2 className="w-5 h-5 text-studio-accent-ink animate-spin" aria-hidden="true" />
             <span>Rendering PDF document...</span>
           </div>
         )}
 
         {!loading && error && (
-          <div className="max-w-md mx-auto p-4 rounded border border-[#FECACA] bg-[#FEF2F2] text-xs text-[#B91C1C] space-y-2 text-center">
+          <div className="max-w-md mx-auto p-4 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 text-xs text-red-700 dark:text-red-400 space-y-2 text-center">
             <div className="font-semibold">Unable to display PDF preview</div>
             <p>{error}</p>
             {onDownload && (
               <button
                 type="button"
                 onClick={onDownload}
-                className="h-8 px-3 rounded bg-[#2F3B69] text-white font-semibold inline-flex items-center gap-1.5"
+                className="h-8 px-3 rounded bg-studio-accent text-white font-semibold inline-flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Download original PDF</span>

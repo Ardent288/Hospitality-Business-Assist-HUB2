@@ -45,6 +45,8 @@ import { HubHistoryView } from '../hub/HubHistoryView';
 import { HubModulePlaceholder } from '../hub/HubModulePlaceholder';
 import { HubReportsCombinedView } from '../hub/HubReportsCombinedView';
 import { HubViewHost, type HubSelectionState } from '../hub/HubViewHost';
+import { STUDIO_NAV_COLLAPSED_STORAGE_KEY } from '../theme/studioTokens';
+import { StudioCard, StudioErrorBanner, StudioLoadingState } from './studio';
 
 function formatTime(): string {
   return new Date().toLocaleTimeString([], {
@@ -114,9 +116,31 @@ export const HbaAiShell: React.FC = () => {
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [reportOutputMode, setReportOutputMode] = useState<AssistantReportOutputMode>('auto');
 
-  // Mobile drawers
+  // Navigation rail collapse & mobile drawers
+  const [navCollapsed, setNavCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(STUDIO_NAV_COLLAPSED_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileSourcesOpen, setMobileSourcesOpen] = useState(false);
+
+  const handleToggleNavCollapsed = useCallback(() => {
+    setNavCollapsed((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(STUDIO_NAV_COLLAPSED_STORAGE_KEY, String(next));
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
+      return next;
+    });
+  }, []);
 
   // Citations, Web Grounding & evidence state
   const [activeClassification, setActiveClassification] =
@@ -1091,7 +1115,7 @@ export const HbaAiShell: React.FC = () => {
   }, [voiceResponseEnabled]);
 
   return (
-    <div className="flex flex-col h-dvh w-full overflow-hidden bg-[#F4F5FA]">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-studio-canvas text-studio-ink">
       <AppUpdateBanner />
       <OfflineIndicator />
       <HbaHeader
@@ -1102,6 +1126,8 @@ export const HbaAiShell: React.FC = () => {
         onGoBack={handleHistoryBack}
         onGoForward={handleHistoryForward}
         voiceResponseEnabled={voiceResponseEnabled}
+        navCollapsed={navCollapsed}
+        onToggleNavCollapsed={handleToggleNavCollapsed}
         onOpenNavDrawer={() => setMobileNavOpen(true)}
         onOpenSourcesDrawer={() => setMobileSourcesOpen(true)}
         sourcesCount={activeCitations.length + activeWebSources.length}
@@ -1122,82 +1148,76 @@ export const HbaAiShell: React.FC = () => {
             void sendTextTurn(prompt);
           }}
           onNewConversation={handleNewConversation}
+          collapsed={navCollapsed}
           mobileOpen={mobileNavOpen}
           onCloseMobile={() => setMobileNavOpen(false)}
         />
 
-        <main className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
+        <main className="flex-1 flex min-w-0 min-h-0 overflow-hidden bg-studio-canvas">
           {!authReady ? (
-            <div className="flex-1 flex items-center justify-center p-6 bg-[#F4F5FA]">
-              <div className="bg-white border border-[#D9DDEC] rounded-md px-6 py-5 flex items-center gap-3.5 text-xs text-[#434E72]">
-                <div className="w-5 h-5 rounded-full border-2 border-[#2F3B69] border-t-transparent animate-spin shrink-0" />
-                <div>
-                  <div className="font-bold text-[#1B2340]">Restoring your signed-in session…</div>
-                  <div className="text-[11px] text-[#5E698E] mt-0.5">
-                    Connecting to HBA Admin Hub &amp; cloud workspace
-                  </div>
-                </div>
-              </div>
+            <div className="flex-1 flex items-center justify-center p-6 bg-studio-canvas">
+              <StudioLoadingState
+                title="Restoring your signed-in session…"
+                detail="Connecting to HBA Hub & cloud workspace"
+              />
             </div>
           ) : !firebaseUser && activeView !== 'status' ? (
-            <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex items-center justify-center bg-[#F4F5FA]">
-              <div className="w-full max-w-lg bg-white border border-[#D9DDEC] rounded-md p-6 sm:p-8 space-y-5">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-md bg-[#2F3B69] text-[#FAFAFF] flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+            <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex items-center justify-center bg-studio-canvas">
+              <StudioCard className="w-full max-w-lg" padding="lg">
+                <div className="space-y-5">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-11 h-11 rounded-lg bg-studio-accent text-white flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h1 className="text-lg font-bold text-studio-ink">
+                        Sign in to HBA Hub
+                      </h1>
+                      <p className="text-xs text-studio-ink-secondary mt-1 leading-relaxed">
+                        HBA Hub operates exclusively on live daily reports (07:00, 12:00 &amp;
+                        16:00 Gmail deliveries with automatic +15m Briefing updates &amp; Google
+                        Drive), your Google Drive Knowledge Library, and authorized staff accounts.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h1 className="text-lg font-bold text-[#1B2340]">
-                      Sign in to HBA Admin Hub
-                    </h1>
-                    <p className="text-xs text-[#434E72] mt-1 leading-relaxed">
-                      HBA Admin Hub operates exclusively on live daily reports (07:00, 12:00 &amp;
-                      16:00 Gmail deliveries with automatic +15m Briefing updates &amp; Google
-                      Drive), your Google Drive Knowledge Library, and authorized staff accounts.
-                    </p>
+
+                  {authError && <StudioErrorBanner message={authError} />}
+
+                  <div className="flex flex-col gap-2.5 pt-1">
+                    <GoogleSignInButton
+                      onClick={() => void signInWithGoogle()}
+                      disabled={authBusy}
+                      label={
+                        authBusy
+                          ? 'Signing in…'
+                          : 'Sign in with Google (Gmail & Drive)'
+                      }
+                    />
+                    <button
+                      type="button"
+                      disabled={authBusy}
+                      onClick={() => void signInBasicGoogle()}
+                      className="w-full h-9 px-3.5 rounded-md border border-studio-border bg-studio-muted/60 hover:bg-studio-muted text-studio-ink text-xs font-semibold transition-colors disabled:opacity-50"
+                    >
+                      Basic Google Sign-In (Profile Only)
+                    </button>
+                  </div>
+
+                  <div className="pt-3 border-t border-studio-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-studio-ink-muted">
+                    <span>
+                      Need access? Ask an HBA Administrator to add your email in Settings → User
+                      Setup.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigateToView('status')}
+                      className="font-semibold text-studio-accent-ink hover:underline"
+                    >
+                      View System Status
+                    </button>
                   </div>
                 </div>
-
-                {authError && (
-                  <div
-                    role="alert"
-                    className="rounded border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]"
-                  >
-                    {authError}
-                  </div>
-                )}
-
-                <div className="flex flex-col gap-2.5 pt-1">
-                  <GoogleSignInButton
-                    onClick={() => void signInWithGoogle()}
-                    disabled={authBusy}
-                    label={
-                      authBusy
-                        ? 'Signing in…'
-                        : 'Sign in with Google (Gmail & Drive)'
-                    }
-                  />
-                  <button
-                    type="button"
-                    disabled={authBusy}
-                    onClick={() => void signInBasicGoogle()}
-                    className="w-full h-9 px-3.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[#1B2340] text-xs font-semibold transition-colors disabled:opacity-50"
-                  >
-                    Basic Google Sign-In (Profile Only)
-                  </button>
-                </div>
-
-                <div className="pt-3 border-t border-[#E5E8F3] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E698E]">
-                  <span>Need access? Ask an HBA Administrator to add your email in Settings → User Setup.</span>
-                  <button
-                    type="button"
-                    onClick={() => navigateToView('status')}
-                    className="font-semibold text-[#2F3B69] hover:underline"
-                  >
-                    View System Status
-                  </button>
-                </div>
-              </div>
+              </StudioCard>
             </div>
           ) : (
             <>

@@ -293,28 +293,28 @@ function isHighPriority(priority: ParkWorksPriority): boolean {
 function statusTextClass(status: string): string {
   switch (status) {
     case 'Completed':
-      return 'text-[#15803D]';
+      return 'text-emerald-700 dark:text-emerald-400';
     case 'In Progress':
-      return 'text-[#1D4ED8]';
+      return 'text-blue-700 dark:text-blue-400';
     case 'On Hold':
-      return 'text-[#B45309]';
+      return 'text-amber-700 dark:text-amber-400';
     case 'Planned':
-      return 'text-[#2F3B69]';
+      return 'text-studio-accent-ink';
     default:
-      return 'text-[#434E72]';
+      return 'text-studio-ink-secondary';
   }
 }
 
 function priorityTextClass(priority: ParkWorksPriority): string {
   switch (priority) {
     case 'Urgent':
-      return 'text-[#B91C1C] font-bold';
+      return 'text-red-700 dark:text-red-400 font-bold';
     case 'High':
-      return 'text-[#C2410C] font-semibold';
+      return 'text-orange-700 dark:text-orange-400 font-semibold';
     case 'Medium':
-      return 'text-[#2F3B69] font-medium';
+      return 'text-studio-accent-ink font-medium';
     default:
-      return 'text-[#5E698E]';
+      return 'text-studio-ink-muted';
   }
 }
 
@@ -361,18 +361,18 @@ function operationalMarkerColors(
   }
   switch (occ.primaryStatus) {
     case 'turnover':
-      return { bg: '#7E22CE', border: '#F3E8FF', text: '#FFFFFF', ring: 'ring-2 ring-[#D8B4FE]' };
+      return { bg: '#7E22CE', border: '#F3E8FF', text: '#FFFFFF', ring: 'ring-2 ring-purple-300 dark:ring-purple-700' };
     case 'arriving-pending':
-      return { bg: '#EA580C', border: '#FFEDD5', text: '#FFFFFF', ring: 'ring-2 ring-[#FDBA74]' };
+      return { bg: '#EA580C', border: '#FFEDD5', text: '#FFFFFF', ring: 'ring-2 ring-orange-300 dark:ring-orange-700' };
     case 'arriving-checked-in':
-      return { bg: '#DC2626', border: '#FEE2E2', text: '#FFFFFF', ring: 'ring-2 ring-[#FCA5A5]' };
+      return { bg: '#DC2626', border: '#FEE2E2', text: '#FFFFFF', ring: 'ring-2 ring-red-300 dark:ring-red-700' };
     case 'departing-due':
-      return { bg: '#64748B', border: '#F1F5F9', text: '#FFFFFF', ring: 'ring-2 ring-[#CBD5E1]' };
+      return { bg: '#64748B', border: '#F1F5F9', text: '#FFFFFF', ring: 'ring-2 ring-studio-border-strong' };
     case 'departing-checked-out':
-      return { bg: '#475569', border: '#E2E8F0', text: '#FFFFFF', ring: 'ring-1 ring-[#CBD5E1]' };
+      return { bg: '#475569', border: '#E2E8F0', text: '#FFFFFF', ring: 'ring-1 ring-studio-border-strong' };
     case 'occupied':
     default:
-      return { bg: '#DC2626', border: '#FEE2E2', text: '#FFFFFF', ring: 'ring-1 ring-[#FCA5A5]' };
+      return { bg: '#DC2626', border: '#FEE2E2', text: '#FFFFFF', ring: 'ring-1 ring-red-300 dark:ring-red-700' };
   }
 }
 
@@ -384,30 +384,30 @@ function operationalPanelClasses(occ: SiteOperationalStatus): {
   switch (occ.primaryStatus) {
     case 'turnover':
       return {
-        box: 'bg-[#FAF5FF] border-[#E9D5FF]',
-        title: 'text-[#7E22CE]',
-        subtle: 'text-[#7E22CE]/80',
+        box: 'bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800/70',
+        title: 'text-purple-700 dark:text-purple-400',
+        subtle: 'text-purple-700/80 dark:text-purple-400/80',
       };
     case 'arriving-pending':
       return {
-        box: 'bg-[#FFF7ED] border-[#FED7AA]',
-        title: 'text-[#C2410C]',
-        subtle: 'text-[#C2410C]/80',
+        box: 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800/70',
+        title: 'text-orange-700 dark:text-orange-400',
+        subtle: 'text-orange-700/80 dark:text-orange-400/80',
       };
     case 'departing-due':
     case 'departing-checked-out':
       return {
-        box: 'bg-[#F8FAFC] border-[#CBD5E1]',
-        title: 'text-[#475569]',
-        subtle: 'text-[#64748B]',
+        box: 'bg-studio-muted/60 border-studio-border-strong',
+        title: 'text-studio-ink-secondary',
+        subtle: 'text-studio-ink-muted',
       };
     case 'arriving-checked-in':
     case 'occupied':
     default:
       return {
-        box: 'bg-[#FEF2F2] border-[#FECACA]',
-        title: 'text-[#B91C1C]',
-        subtle: 'text-[#B91C1C]/80',
+        box: 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70',
+        title: 'text-red-700 dark:text-red-400',
+        subtle: 'text-red-700/80 dark:text-red-400/80',
       };
   }
 }
@@ -577,9 +577,9 @@ const MapsStatusOverlay: React.FC = () => {
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
     return (
       <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/85 p-6 text-center">
-        <div className="max-w-md bg-white border border-[#FECACA] rounded-md p-5 space-y-2">
-          <p className="text-sm font-bold text-[#B91C1C]">Google Maps failed to load</p>
-          <p className="text-xs text-[#434E72]">
+        <div className="max-w-md bg-studio-surface border border-red-200 dark:border-red-800/70 rounded-md p-5 space-y-2">
+          <p className="text-sm font-bold text-red-700 dark:text-red-400">Google Maps failed to load</p>
+          <p className="text-xs text-studio-ink-secondary">
             Please verify your Google Maps Platform API key or network connection and reload.
           </p>
         </div>
@@ -3929,13 +3929,13 @@ ${parkFoldersXml.join('\n')}
 
   if (!canView) {
     return (
-      <div className="flex-1 overflow-y-auto p-6 bg-[#F4F5FA]">
-        <div className="max-w-xl mx-auto bg-white border border-[#D9DDEC] rounded-md p-6 space-y-2">
-          <div className="flex items-center gap-2 text-[#1B2340] font-semibold text-sm">
-            <ShieldAlert className="w-4 h-4 text-[#B91C1C]" aria-hidden="true" />
+      <div className="flex-1 overflow-y-auto p-6 bg-studio-canvas">
+        <div className="max-w-xl mx-auto bg-studio-surface border border-studio-border rounded-md p-6 space-y-2">
+          <div className="flex items-center gap-2 text-studio-ink font-semibold text-sm">
+            <ShieldAlert className="w-4 h-4 text-red-700 dark:text-red-400" aria-hidden="true" />
             <span>Park Planning Map Restricted</span>
           </div>
-          <p className="text-xs text-[#434E72]">
+          <p className="text-xs text-studio-ink-secondary">
             {denialReason ??
               'You do not have permission to view the Park Planning Map for this property.'}
           </p>
@@ -3945,39 +3945,39 @@ ${parkFoldersXml.join('\n')}
   }
 
   return (
-    <div className="flex-1 flex flex-col w-full max-w-full min-w-0 min-h-0 bg-[#F4F5FA] overflow-y-auto overflow-x-hidden lg:overflow-hidden">
+    <div className="flex-1 flex flex-col w-full max-w-full min-w-0 min-h-0 bg-studio-canvas overflow-y-auto overflow-x-hidden lg:overflow-hidden">
       {/* Top Workspace Header */}
-      <div className="bg-white border-b border-[#D9DDEC] px-3 sm:px-5 py-2.5 sm:py-3 shrink-0">
+      <div className="bg-studio-surface border-b border-studio-border px-3 sm:px-5 py-2.5 sm:py-3 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
-              <h1 className="text-sm sm:text-base font-bold text-[#1B2340] tracking-tight truncate">
+              <MapPin className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
+              <h1 className="text-sm sm:text-base font-bold text-studio-ink tracking-tight truncate">
                 Park Planning &amp; Works Map — Bridport Seaside Caravan Park
               </h1>
             </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-[#5E698E]">
-              <span className="font-mono tabular-nums text-[#1B2340]">
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-studio-ink-muted">
+              <span className="font-mono tabular-nums text-studio-ink">
                 {counts.allTotal} features ({counts.customTotal} custom · {counts.areaTotal} areas)
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[#C2410C] font-semibold">
+              <span className="font-mono tabular-nums text-orange-700 dark:text-orange-400 font-semibold">
                 {counts.priorityOpen} priority
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[#15803D] font-semibold">
+              <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">
                 {counts.doneTotal} done
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[#DC2626] font-semibold">
+              <span className="font-mono tabular-nums text-red-600 dark:text-red-400 font-semibold">
                 {operationalOverlay.counts.shortStayOccupiedTotal} short-stay occupied
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[#EA580C] font-semibold">
+              <span className="font-mono tabular-nums text-orange-600 dark:text-orange-400 font-semibold">
                 {operationalOverlay.counts.arrivingTotal} arriving
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[#475569] font-semibold">
+              <span className="font-mono tabular-nums text-studio-ink-secondary font-semibold">
                 {operationalOverlay.counts.departingTotal} departing
               </span>
             </div>
@@ -3987,7 +3987,7 @@ ${parkFoldersXml.join('\n')}
             <div
               role="tablist"
               aria-label="Park Planning Map sections"
-              className="inline-flex items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC] max-w-full overflow-x-auto"
+              className="inline-flex items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border max-w-full overflow-x-auto"
             >
               <button
                 type="button"
@@ -3996,8 +3996,8 @@ ${parkFoldersXml.join('\n')}
                 onClick={() => setActiveTab('map')}
                 className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'map'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -4010,8 +4010,8 @@ ${parkFoldersXml.join('\n')}
                 onClick={() => setActiveTab('list')}
                 className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'list'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <ListChecks className="w-3.5 h-3.5" aria-hidden="true" />
@@ -4024,11 +4024,11 @@ ${parkFoldersXml.join('\n')}
                 onClick={() => setActiveTab('annual-sites')}
                 className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'annual-sites'
-                    ? 'bg-white text-[#92400E] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-amber-800 dark:text-amber-300 shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
-                <Home className="w-3.5 h-3.5 text-[#B45309]" aria-hidden="true" />
+                <Home className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                 <span>Annual Sites ({counts.annual})</span>
               </button>
               <button
@@ -4038,8 +4038,8 @@ ${parkFoldersXml.join('\n')}
                 onClick={() => setActiveTab('notes')}
                 className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'notes'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <ClipboardList className="w-3.5 h-3.5" aria-hidden="true" />
@@ -4052,8 +4052,8 @@ ${parkFoldersXml.join('\n')}
                 onClick={() => setActiveTab('graphic')}
                 className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'graphic'
-                    ? 'bg-white text-[#1B2340] shadow-xs'
-                    : 'text-[#434E72] hover:text-[#1B2340]'
+                    ? 'bg-studio-surface text-studio-ink shadow-xs'
+                    : 'text-studio-ink-secondary hover:text-studio-ink'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -4067,7 +4067,7 @@ ${parkFoldersXml.join('\n')}
               className={`h-8 px-2.5 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                 placementMode === 'create-point'
                   ? 'bg-[#D97706] hover:bg-[#B45309] text-white'
-                  : 'bg-[#2F3B69] hover:bg-[#242E54] text-white'
+                  : 'bg-studio-accent hover:bg-studio-accent-hover text-white'
               }`}
             >
               <MapPinPlus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -4109,7 +4109,7 @@ ${parkFoldersXml.join('\n')}
               className={`h-8 px-2.5 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                 aiPlannerOpen
                   ? 'bg-[#7C3AED] hover:bg-[#6D28D9] text-white shadow-xs'
-                  : 'bg-[#1B2340] hover:bg-[#2F3B69] text-white'
+                  : 'bg-slate-900 dark:bg-slate-800 hover:bg-studio-accent text-white'
               }`}
               title="Open AI Works Planner to add jobs, lines, zones, and work plans"
             >
@@ -4120,40 +4120,40 @@ ${parkFoldersXml.join('\n')}
             <button
               type="button"
               onClick={() => setExportModalOpen(true)}
-              className="h-8 px-2.5 rounded border border-[#2F3B69] bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              className="h-8 px-2.5 rounded border border-studio-accent bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               title="Download high-resolution PDF map or print with plans and notes"
             >
-              <Printer className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+              <Printer className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
               <span>PDF / Print</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportCampAndPoweredGeoJson}
-              className="h-8 px-2.5 rounded border border-[#0284C7] bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[#0369A1] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              className="h-8 px-2.5 rounded border border-[#0284C7] bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-950/60 text-sky-700 dark:text-sky-400 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               title={`Download GeoJSON with all ${counts.powered} powered sites and ${counts.camp} camp sites (retaining site numbers, colours & SVG badge icons)`}
             >
-              <Download className="w-3.5 h-3.5 text-[#0284C7]" aria-hidden="true" />
+              <Download className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
               <span>Sites GeoJSON ({counts.powered + counts.camp})</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportCurrentMapGeoJson}
-              className="h-8 px-2.5 rounded border border-[#0F766E] bg-[#F0FDFA] hover:bg-[#CCFBF1] text-[#0F766E] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              className="h-8 px-2.5 rounded border border-[#0F766E] bg-teal-50 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-950/60 text-teal-700 dark:text-teal-400 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               title="Download GeoJSON file of the current map view (currently filtered features, active plumbing mains & visible custom layers)"
             >
-              <Download className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
+              <Download className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>Map GeoJSON</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportAllKml}
-              className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               title="Download KML file with all mapped park features, custom points & areas, and notes"
             >
-              <Download className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+              <Download className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
               <span>KML</span>
             </button>
           </div>
@@ -4166,10 +4166,10 @@ ${parkFoldersXml.join('\n')}
           role="status"
           className={`px-5 py-2 border-b text-xs flex items-center justify-between gap-3 shrink-0 ${
             notice?.tone === 'error' || syncError
-              ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+              ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
               : notice?.tone === 'info'
-              ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]'
-              : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
+              ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-400'
+              : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -4194,14 +4194,14 @@ ${parkFoldersXml.join('\n')}
           {/* Main Google Map Column */}
           <div className="w-full max-w-full min-w-0 flex flex-col relative overflow-x-hidden lg:flex-1 lg:min-h-0 lg:overflow-hidden">
             {/* Map Controls Toolbar (Row 1: Search, Category, Date Schedule, View Controls) */}
-            <div className="w-full max-w-full min-w-0 bg-[#F8F9FC] border-b border-[#E5E8F3] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-10">
+            <div className="w-full max-w-full min-w-0 bg-studio-muted/60 border-b border-studio-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-10">
               <div className="flex flex-wrap items-center gap-1.5 text-xs w-full lg:w-auto">
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Find site, guest, area, work item…"
-                  className="h-7 flex-1 min-w-[150px] lg:flex-none lg:w-48 px-2.5 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340] placeholder:text-[#7B84A6] focus:outline-none focus:border-[#2F3B69]"
+                  className="h-7 flex-1 min-w-[150px] lg:flex-none lg:w-48 px-2.5 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink placeholder:text-studio-ink-muted focus:outline-none focus:border-studio-accent"
                 />
                 <button
                   type="button"
@@ -4209,8 +4209,8 @@ ${parkFoldersXml.join('\n')}
                   disabled={locatingUser}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     userLocation
-                      ? 'bg-[#EFF6FF] border-[#3B82F6] text-[#1D4ED8]'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      ? 'bg-blue-50 dark:bg-blue-950/40 border-[#3B82F6] text-blue-700 dark:text-blue-400'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                   title={
                     userLocation
@@ -4228,7 +4228,7 @@ ${parkFoldersXml.join('\n')}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     followUser
                       ? 'bg-[#0284C7] border-[#0284C7] text-white shadow-xs'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                   title="Continuously center the map on your live GPS position as you move"
                 >
@@ -4240,8 +4240,8 @@ ${parkFoldersXml.join('\n')}
                   onClick={() => setMobileFiltersOpen((v) => !v)}
                   className={`lg:hidden h-7 px-2.5 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     mobileFiltersOpen
-                      ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      ? 'bg-studio-accent border-studio-accent text-white'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
@@ -4256,7 +4256,7 @@ ${parkFoldersXml.join('\n')}
                   aria-label="Filter feature category"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340]"
+                  className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="All">All Features ({counts.allTotal})</option>
                   <option value="None">No Features (Layers Only)</option>
@@ -4277,7 +4277,7 @@ ${parkFoldersXml.join('\n')}
                   aria-label="Filter park precinct"
                   value={precinctFilter}
                   onChange={(e) => setPrecinctFilter(e.target.value)}
-                  className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340] max-w-[155px]"
+                  className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink max-w-[155px]"
                 >
                   <option value="All">All Precincts</option>
                   {precinctOptions.map((p) => (
@@ -4288,20 +4288,20 @@ ${parkFoldersXml.join('\n')}
                 </select>
 
                 {/* Automatic Date Visibility Picker */}
-                <div className="inline-flex items-center gap-1 px-2 h-7 rounded border border-[#D9DDEC] bg-white">
-                  <Calendar className="w-3 h-3 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                <div className="inline-flex items-center gap-1 px-2 h-7 rounded border border-studio-border bg-studio-surface">
+                  <Calendar className="w-3 h-3 text-studio-accent-ink shrink-0" aria-hidden="true" />
                   <input
                     type="date"
                     aria-label="Map visibility date"
                     value={mapViewDate}
                     onChange={(e) => setMapViewDate(e.target.value || todayIso)}
-                    className="font-mono text-[11px] text-[#1B2340] bg-transparent focus:outline-none"
+                    className="font-mono text-[11px] text-studio-ink bg-transparent focus:outline-none"
                   />
                   {mapViewDate !== todayIso && (
                     <button
                       type="button"
                       onClick={() => setMapViewDate(todayIso)}
-                      className="text-[10px] font-semibold text-[#2F3B69] hover:underline ml-0.5"
+                      className="text-[10px] font-semibold text-studio-accent-ink hover:underline ml-0.5"
                     >
                       Today
                     </button>
@@ -4313,10 +4313,10 @@ ${parkFoldersXml.join('\n')}
                   onClick={() => setShowAllDatesOnMap((v) => !v)}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     showAllDatesOnMap
-                      ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
+                      ? 'bg-studio-accent border-studio-accent text-white'
                       : counts.hiddenByDateCount > 0
-                      ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E] hover:bg-[#FEF3C7]'
-                      : 'bg-white border-[#D9DDEC] text-[#434E72] hover:bg-[#ECEDF7]'
+                      ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60'
+                      : 'bg-studio-surface border-studio-border text-studio-ink-secondary hover:bg-studio-muted'
                   }`}
                   title="Features with Start/Finish dates automatically show only on their assigned dates. Toggle to preview all dates."
                 >
@@ -4335,7 +4335,7 @@ ${parkFoldersXml.join('\n')}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     showPriorityOnly
                       ? 'bg-[#C2410C] border-[#C2410C] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                 >
                   <Flag className="w-3 h-3" aria-hidden="true" />
@@ -4347,7 +4347,7 @@ ${parkFoldersXml.join('\n')}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     showWorksOnly
                       ? 'bg-[#D97706] border-[#D97706] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                 >
                   <Wrench className="w-3 h-3" aria-hidden="true" />
@@ -4358,8 +4358,8 @@ ${parkFoldersXml.join('\n')}
                   onClick={() => setHideDoneOnMap((v) => !v)}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     hideDoneOnMap
-                      ? 'bg-[#15803D] border-[#15803D] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      ? 'bg-[#15803D] border-emerald-600 dark:border-emerald-500 text-white'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                 >
                   <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
@@ -4376,7 +4376,7 @@ ${parkFoldersXml.join('\n')}
                 <div
                   role="group"
                   aria-label="Google Maps view type"
-                  className="inline-flex items-center p-0.5 rounded bg-white border border-[#D9DDEC]"
+                  className="inline-flex items-center p-0.5 rounded bg-studio-surface border border-studio-border"
                 >
                   {(
                     [
@@ -4391,8 +4391,8 @@ ${parkFoldersXml.join('\n')}
                       onClick={() => setMapTypeId(opt.id)}
                       className={`h-6 px-2 rounded text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         mapTypeId === opt.id
-                          ? 'bg-[#2F3B69] text-white'
-                          : 'text-[#434E72] hover:text-[#1B2340]'
+                          ? 'bg-studio-accent text-white'
+                          : 'text-studio-ink-secondary hover:text-studio-ink'
                       }`}
                     >
                       {opt.label}
@@ -4405,8 +4405,8 @@ ${parkFoldersXml.join('\n')}
                   onClick={() => setShowAllSiteNumbers((v) => !v)}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     showAllSiteNumbers
-                      ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      ? 'bg-studio-accent border-studio-accent text-white'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                 >
                   {showAllSiteNumbers ? (
@@ -4423,7 +4423,7 @@ ${parkFoldersXml.join('\n')}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     showPlumbingLayer
                       ? 'bg-[#0369A1] border-[#0369A1] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                   title="Toggle collated 100mm water mains, branch pipes, stop valves (SV), gate valves (GV/FC) & shutoff zones"
                 >
@@ -4444,7 +4444,7 @@ ${parkFoldersXml.join('\n')}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     showCustomLayersBar
                       ? 'bg-[#3730A3] border-[#3730A3] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                   title="Upload & manage custom KML, KMZ, GeoJSON, GPX, PNG, and JPEG map layers"
                 >
@@ -4466,7 +4466,7 @@ ${parkFoldersXml.join('\n')}
                   className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
                     showGraphicOverlay
                       ? 'bg-[#0F766E] border-[#0F766E] text-white'
-                      : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                      : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -4474,7 +4474,7 @@ ${parkFoldersXml.join('\n')}
                 </button>
 
                 {showGraphicOverlay && (
-                  <label className="inline-flex items-center gap-1 px-2 h-7 rounded bg-white border border-[#D9DDEC] text-[11px] text-[#434E72]">
+                  <label className="inline-flex items-center gap-1 px-2 h-7 rounded bg-studio-surface border border-studio-border text-[11px] text-studio-ink-secondary">
                     <input
                       type="range"
                       aria-label="Overlay opacity"
@@ -4490,7 +4490,7 @@ ${parkFoldersXml.join('\n')}
                 <button
                   type="button"
                   onClick={() => setFitParkSeq((s) => s + 1)}
-                  className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[#1B2340] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                  className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-studio-ink text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                   title="Fit entire Bridport Seaside Caravan Park"
                 >
                   <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
@@ -4500,15 +4500,15 @@ ${parkFoldersXml.join('\n')}
             </div>
 
             {/* Live Guests (Short Stay) & Today Arrivals/Departures Operational Bar */}
-            <div className="w-full max-w-full min-w-0 bg-white border-b border-[#D9DDEC] px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] shrink-0 z-10">
+            <div className="w-full max-w-full min-w-0 bg-studio-surface border-b border-studio-border px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] shrink-0 z-10">
               <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
                 <button
                   type="button"
                   onClick={() => setShowLiveOccupancyLayer((v) => !v)}
                   className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
                     showLiveOccupancyLayer
-                      ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                      : 'bg-[#F8F9FC] border-[#D9DDEC] text-[#434E72] hover:bg-[#ECEDF7]'
+                      ? 'bg-studio-accent border-studio-accent text-white'
+                      : 'bg-studio-muted/60 border-studio-border text-studio-ink-secondary hover:bg-studio-muted'
                   }`}
                   title="Highlight current short-stay occupied sites (Guests tab) and arrivals/departures (Today tab) on the map"
                 >
@@ -4524,8 +4524,8 @@ ${parkFoldersXml.join('\n')}
                   }}
                   className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
                     operationalFilter === 'occupied'
-                      ? 'bg-[#DC2626] border-[#DC2626] text-white'
-                      : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C] hover:bg-[#FEE2E2]'
+                      ? 'bg-[#DC2626] border-red-600 dark:border-red-500 text-white'
+                      : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950/60'
                   }`}
                 >
                   <span>Occupied Short Stay</span>
@@ -4547,7 +4547,7 @@ ${parkFoldersXml.join('\n')}
                   className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
                     operationalFilter === 'arriving'
                       ? 'bg-[#EA580C] border-[#EA580C] text-white'
-                      : 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C] hover:bg-[#FFEDD5]'
+                      : 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800/70 text-orange-700 dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-950/60'
                   }`}
                 >
                   <ArrowDownLeft className="w-3 h-3" aria-hidden="true" />
@@ -4571,7 +4571,7 @@ ${parkFoldersXml.join('\n')}
                   className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
                     operationalFilter === 'departing'
                       ? 'bg-[#64748B] border-[#64748B] text-white'
-                      : 'bg-[#F1F5F9] border-[#CBD5E1] text-[#475569] hover:bg-[#E2E8F0]'
+                      : 'bg-studio-muted border-studio-border-strong text-studio-ink-secondary hover:bg-studio-muted'
                   }`}
                 >
                   <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
@@ -4596,7 +4596,7 @@ ${parkFoldersXml.join('\n')}
                     className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
                       operationalFilter === 'turnover'
                         ? 'bg-[#7E22CE] border-[#7E22CE] text-white'
-                        : 'bg-[#FAF5FF] border-[#E9D5FF] text-[#7E22CE] hover:bg-[#F3E8FF]'
+                        : 'bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800/70 text-purple-700 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-950/60'
                     }`}
                   >
                     <ArrowLeftRight className="w-3 h-3" aria-hidden="true" />
@@ -4608,19 +4608,19 @@ ${parkFoldersXml.join('\n')}
                   <button
                     type="button"
                     onClick={() => setOperationalFilter('all')}
-                    className="h-6 px-1.5 text-[#5E698E] hover:text-[#1B2340] font-semibold"
+                    className="h-6 px-1.5 text-studio-ink-muted hover:text-studio-ink font-semibold"
                   >
                     Clear filter
                   </button>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-[#5E698E] min-w-0 max-w-full">
+              <div className="flex flex-wrap items-center gap-2 text-studio-ink-muted min-w-0 max-w-full">
                 {unmappedTotalCount > 0 && (
                   <button
                     type="button"
                     onClick={() => setShowUnmappedModal((v) => !v)}
-                    className="h-6 px-2 rounded border border-[#FDE68A] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] font-semibold whitespace-nowrap"
+                    className="h-6 px-2 rounded border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-semibold whitespace-nowrap"
                   >
                     {unmappedTotalCount} unmapped site{unmappedTotalCount === 1 ? '' : 's'}
                   </button>
@@ -4634,7 +4634,7 @@ ${parkFoldersXml.join('\n')}
                   type="button"
                   disabled={isUpdatingOperational}
                   onClick={() => void handleManualSyncOperational()}
-                  className="h-6 px-2 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] disabled:opacity-50 text-[#2F3B69] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="h-6 px-2 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted disabled:opacity-50 text-studio-accent-ink font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                   title="Sync latest emailed/uploaded daily reports and refresh live site occupancy"
                 >
                   <RefreshCw
@@ -4673,9 +4673,9 @@ ${parkFoldersXml.join('\n')}
 
             {/* Collated & Editable Plumbing Mains Layer Control Sub-Bar */}
             {showPlumbingLayer && (
-              <div className="w-full max-w-full min-w-0 bg-[#F0F9FF] border-b border-[#BAE6FD] px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] shrink-0 z-10">
+              <div className="w-full max-w-full min-w-0 bg-sky-50 dark:bg-sky-950/40 border-b border-sky-200 dark:border-sky-800/70 px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] shrink-0 z-10">
                 <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
-                  <span className="inline-flex items-center gap-1 font-bold text-[#0369A1] pr-1 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 font-bold text-sky-700 dark:text-sky-400 pr-1 whitespace-nowrap">
                     <Droplets className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Plumbing Mains ({plumbingStats.totalMainMeters}m)</span>
                   </span>
@@ -4685,8 +4685,8 @@ ${parkFoldersXml.join('\n')}
                     onClick={() => setPlumbingShowMain((v) => !v)}
                     className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                       plumbingShowMain
-                        ? 'bg-[#FFF7ED] border-[#F97316] text-[#9A3412]'
-                        : 'bg-white border-[#CBD5E1] text-[#64748B]'
+                        ? 'bg-orange-50 dark:bg-orange-950/40 border-[#F97316] text-orange-800 dark:text-orange-300'
+                        : 'bg-studio-surface border-studio-border-strong text-studio-ink-muted'
                     }`}
                   >
                     <span className="w-3 h-1 rounded-full bg-[#F97316] inline-block" />
@@ -4699,7 +4699,7 @@ ${parkFoldersXml.join('\n')}
                     className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                       plumbingShowValves
                         ? 'bg-[#0369A1] border-[#0369A1] text-white'
-                        : 'bg-white border-[#CBD5E1] text-[#64748B]'
+                        : 'bg-studio-surface border-studio-border-strong text-studio-ink-muted'
                     }`}
                   >
                     <span>
@@ -4712,8 +4712,8 @@ ${parkFoldersXml.join('\n')}
                     onClick={() => setPlumbingShowBranches((v) => !v)}
                     className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                       plumbingShowBranches
-                        ? 'bg-[#ECFEFF] border-[#0891B2] text-[#155E75]'
-                        : 'bg-white border-[#CBD5E1] text-[#64748B]'
+                        ? 'bg-cyan-50 dark:bg-cyan-950/40 border-[#0891B2] text-cyan-800 dark:text-cyan-300'
+                        : 'bg-studio-surface border-studio-border-strong text-studio-ink-muted'
                     }`}
                   >
                     <span>Branches</span>
@@ -4724,8 +4724,8 @@ ${parkFoldersXml.join('\n')}
                     onClick={() => setPlumbingShowZones((v) => !v)}
                     className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                       plumbingShowZones
-                        ? 'bg-[#EEF2FF] border-[#4F46E5] text-[#3730A3]'
-                        : 'bg-white border-[#CBD5E1] text-[#64748B]'
+                        ? 'bg-indigo-50 dark:bg-indigo-950/40 border-[#4F46E5] text-indigo-800 dark:text-indigo-300'
+                        : 'bg-studio-surface border-studio-border-strong text-studio-ink-muted'
                     }`}
                   >
                     <span>Shutoff Zones ({plumbingStats.zoneCount})</span>
@@ -4736,15 +4736,15 @@ ${parkFoldersXml.join('\n')}
                     onClick={() => setPlumbingShowFire((v) => !v)}
                     className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                       plumbingShowFire
-                        ? 'bg-[#FEF2F2] border-[#DC2626] text-[#B91C1C]'
-                        : 'bg-white border-[#CBD5E1] text-[#64748B]'
+                        ? 'bg-red-50 dark:bg-red-950/40 border-red-600 dark:border-red-500 text-red-700 dark:text-red-400'
+                        : 'bg-studio-surface border-studio-border-strong text-studio-ink-muted'
                     }`}
                   >
                     <Flame className="w-3 h-3" aria-hidden="true" />
                     <span>FH/FHR ({plumbingStats.fireCount})</span>
                   </button>
 
-                  <span className="h-4 w-px bg-[#BAE6FD] mx-0.5 hidden sm:inline-block" />
+                  <span className="h-4 w-px bg-sky-200 dark:bg-sky-900/60 mx-0.5 hidden sm:inline-block" />
 
                   <button
                     type="button"
@@ -4752,7 +4752,7 @@ ${parkFoldersXml.join('\n')}
                     className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                       placementMode === 'plumbing-place-valve'
                         ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                        : 'bg-white border-[#0284C7] text-[#0369A1] hover:bg-[#E0F2FE]'
+                        : 'bg-studio-surface border-[#0284C7] text-sky-700 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-950/60'
                     }`}
                     title="Click on the map to add a new valve, tap, or fire hydrant"
                   >
@@ -4766,7 +4766,7 @@ ${parkFoldersXml.join('\n')}
                     className={`h-6 px-2 rounded border font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                       placementMode === 'plumbing-draw-pipe' && plumbingEditorDraft?.mode === 'create'
                         ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                        : 'bg-white border-[#0284C7] text-[#0369A1] hover:bg-[#E0F2FE]'
+                        : 'bg-studio-surface border-[#0284C7] text-sky-700 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-950/60'
                     }`}
                     title="Click along the map to draw a new water main or reticulation branch"
                   >
@@ -4778,7 +4778,7 @@ ${parkFoldersXml.join('\n')}
                     <button
                       type="button"
                       onClick={() => setShowRemovedPlumbingPanel((v) => !v)}
-                      className="h-6 px-2 rounded border border-[#F59E0B] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                      className="h-6 px-2 rounded border border-[#F59E0B] bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                       title="View or restore removed built-in plumbing assets"
                     >
                       <RotateCcw className="w-3 h-3" aria-hidden="true" />
@@ -4801,7 +4801,7 @@ ${parkFoldersXml.join('\n')}
                       onChange={(e) => setPlumbingSiteLookup(e.target.value)}
                       placeholder="Find shutoff for site #…"
                       aria-label="Find water shutoff valve by site number"
-                      className="h-6 w-36 px-2 rounded border border-[#7DD3FC] bg-white text-[11px] text-[#1B2340] placeholder:text-[#64748B] focus:outline-none focus:border-[#0369A1]"
+                      className="h-6 w-36 px-2 rounded border border-sky-300 dark:border-sky-700 bg-studio-surface text-[11px] text-studio-ink placeholder:text-[#64748B] focus:outline-none focus:border-[#0369A1]"
                     />
                     <button
                       type="submit"
@@ -4814,7 +4814,7 @@ ${parkFoldersXml.join('\n')}
                   <button
                     type="button"
                     onClick={() => setShowPlumbingPdfModal(true)}
-                    className="h-6 px-2 rounded border border-[#7DD3FC] bg-white hover:bg-[#E0F2FE] text-[#0369A1] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                    className="h-6 px-2 rounded border border-sky-300 dark:border-sky-700 bg-studio-surface hover:bg-sky-100 dark:hover:bg-sky-950/60 text-sky-700 dark:text-sky-400 font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                     title="View original 12-sheet scanned park plumbing maps"
                   >
                     <FileText className="w-3 h-3" aria-hidden="true" />
@@ -4826,7 +4826,7 @@ ${parkFoldersXml.join('\n')}
 
             {/* Unmapped Sites Expandable Strip */}
             {showUnmappedModal && unmappedTotalCount > 0 && (
-              <div className="bg-[#FFFBEB] border-b border-[#FDE68A] px-4 py-2 text-xs text-[#92400E] space-y-1.5 shrink-0 z-10">
+              <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/70 px-4 py-2 text-xs text-amber-800 dark:text-amber-300 space-y-1.5 shrink-0 z-10">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold">
                     Sites from Guests / Today reports not yet matched to a GPS pin ({unmappedTotalCount})
@@ -4850,7 +4850,7 @@ ${parkFoldersXml.join('\n')}
                     return (
                       <span
                         key={`ua-${a.id}`}
-                        className="px-2 py-0.5 rounded bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] font-medium"
+                        className="px-2 py-0.5 rounded bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800/70 text-orange-700 dark:text-orange-400 font-medium"
                       >
                         Arriving: {a.site || 'Unassigned'} ({a.guestName}
                         {dateLabel ? ` · ${dateLabel}` : ''})
@@ -4867,7 +4867,7 @@ ${parkFoldersXml.join('\n')}
                     return (
                       <span
                         key={`ud-${d.id}`}
-                        className="px-2 py-0.5 rounded bg-[#F1F5F9] border border-[#CBD5E1] text-[#475569] font-medium"
+                        className="px-2 py-0.5 rounded bg-studio-muted border border-studio-border-strong text-studio-ink-secondary font-medium"
                       >
                         Departing: {d.site || 'Unassigned'} ({d.guestName}
                         {dateLabel ? ` · ${dateLabel}` : ''})
@@ -4881,7 +4881,7 @@ ${parkFoldersXml.join('\n')}
                     return (
                       <span
                         key={`ug-${g.id}`}
-                        className="px-2 py-0.5 rounded bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] font-medium"
+                        className="px-2 py-0.5 rounded bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400 font-medium"
                       >
                         Occupied: {g.site || 'Unassigned'} ({g.name}
                         {dateLabel ? ` · ${dateLabel}` : ''})
@@ -4894,19 +4894,19 @@ ${parkFoldersXml.join('\n')}
 
             {/* Placement / Area / Line / Plumbing / KML Drawing Mode Banner */}
             {placementMode !== 'none' && (
-              <div className="bg-[#FFFBEB] border-b border-[#FDE68A] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#92400E] shrink-0 z-10">
+              <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/70 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-300 shrink-0 z-10">
                 <div className="flex items-center gap-2 font-semibold">
                   {placementMode === 'draw-area' || placementMode === 'kml-draw-polygon' ? (
-                    <Pentagon className="w-4 h-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                    <Pentagon className="w-4 h-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                   ) : placementMode === 'draw-line' ||
                     placementMode === 'plumbing-draw-pipe' ||
                     placementMode === 'kml-draw-line' ? (
-                    <Route className="w-4 h-4 shrink-0 text-[#0284C7]" aria-hidden="true" />
+                    <Route className="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                   ) : placementMode === 'plumbing-place-valve' ||
                     placementMode === 'plumbing-reposition-valve' ? (
-                    <Droplets className="w-4 h-4 shrink-0 text-[#0369A1]" aria-hidden="true" />
+                    <Droplets className="w-4 h-4 shrink-0 text-sky-700 dark:text-sky-400" aria-hidden="true" />
                   ) : (
-                    <MapPinPlus className="w-4 h-4 shrink-0 text-[#D97706]" aria-hidden="true" />
+                    <MapPinPlus className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   )}
                   <span>
                     {placementMode === 'draw-area'
@@ -4978,7 +4978,7 @@ ${parkFoldersXml.join('\n')}
                         type="button"
                         disabled={draftPolygonPoints.length === 0}
                         onClick={() => setDraftPolygonPoints((prev) => prev.slice(0, -1))}
-                        className="h-6 px-2 rounded border border-[#F59E0B] bg-white disabled:opacity-40 text-[#92400E] text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-[#FEF3C7]"
+                        className="h-6 px-2 rounded border border-[#F59E0B] bg-studio-surface disabled:opacity-40 text-amber-800 dark:text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-amber-100 dark:hover:bg-amber-950/60"
                       >
                         <Undo2 className="w-3 h-3" aria-hidden="true" />
                         <span>Undo</span>
@@ -4987,7 +4987,7 @@ ${parkFoldersXml.join('\n')}
                         type="button"
                         disabled={draftPolygonPoints.length === 0}
                         onClick={() => setDraftPolygonPoints([])}
-                        className="h-6 px-2 rounded border border-[#F59E0B] bg-white disabled:opacity-40 text-[#92400E] text-[11px] font-semibold hover:bg-[#FEF3C7]"
+                        className="h-6 px-2 rounded border border-[#F59E0B] bg-studio-surface disabled:opacity-40 text-amber-800 dark:text-amber-300 text-[11px] font-semibold hover:bg-amber-100 dark:hover:bg-amber-950/60"
                       >
                         Clear
                       </button>
@@ -5007,7 +5007,7 @@ ${parkFoldersXml.join('\n')}
                         type="button"
                         disabled={draftLinePoints.length === 0}
                         onClick={() => setDraftLinePoints((prev) => prev.slice(0, -1))}
-                        className="h-6 px-2 rounded border border-[#F59E0B] bg-white disabled:opacity-40 text-[#92400E] text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-[#FEF3C7]"
+                        className="h-6 px-2 rounded border border-[#F59E0B] bg-studio-surface disabled:opacity-40 text-amber-800 dark:text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-amber-100 dark:hover:bg-amber-950/60"
                       >
                         <Undo2 className="w-3 h-3" aria-hidden="true" />
                         <span>Undo</span>
@@ -5016,7 +5016,7 @@ ${parkFoldersXml.join('\n')}
                         type="button"
                         disabled={draftLinePoints.length === 0}
                         onClick={() => setDraftLinePoints([])}
-                        className="h-6 px-2 rounded border border-[#F59E0B] bg-white disabled:opacity-40 text-[#92400E] text-[11px] font-semibold hover:bg-[#FEF3C7]"
+                        className="h-6 px-2 rounded border border-[#F59E0B] bg-studio-surface disabled:opacity-40 text-amber-800 dark:text-amber-300 text-[11px] font-semibold hover:bg-amber-100 dark:hover:bg-amber-950/60"
                       >
                         Clear
                       </button>
@@ -5040,7 +5040,7 @@ ${parkFoldersXml.join('\n')}
                             prev ? { ...prev, points: prev.points.slice(0, -1) } : prev
                           )
                         }
-                        className="h-6 px-2 rounded border border-[#F59E0B] bg-white disabled:opacity-40 text-[#92400E] text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-[#FEF3C7]"
+                        className="h-6 px-2 rounded border border-[#F59E0B] bg-studio-surface disabled:opacity-40 text-amber-800 dark:text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-amber-100 dark:hover:bg-amber-950/60"
                       >
                         <Undo2 className="w-3 h-3" aria-hidden="true" />
                         <span>Undo</span>
@@ -5053,7 +5053,7 @@ ${parkFoldersXml.join('\n')}
                             prev ? { ...prev, points: [] } : prev
                           )
                         }
-                        className="h-6 px-2 rounded border border-[#F59E0B] bg-white disabled:opacity-40 text-[#92400E] text-[11px] font-semibold hover:bg-[#FEF3C7]"
+                        className="h-6 px-2 rounded border border-[#F59E0B] bg-studio-surface disabled:opacity-40 text-amber-800 dark:text-amber-300 text-[11px] font-semibold hover:bg-amber-100 dark:hover:bg-amber-950/60"
                       >
                         Clear
                       </button>
@@ -5070,7 +5070,7 @@ ${parkFoldersXml.join('\n')}
                             prev ? { ...prev, points: prev.points.slice(0, -1) } : prev
                           )
                         }
-                        className="h-6 px-2 rounded border border-[#F59E0B] bg-white disabled:opacity-40 text-[#92400E] text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-[#FEF3C7]"
+                        className="h-6 px-2 rounded border border-[#F59E0B] bg-studio-surface disabled:opacity-40 text-amber-800 dark:text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-amber-100 dark:hover:bg-amber-950/60"
                       >
                         <Undo2 className="w-3 h-3" aria-hidden="true" />
                         <span>Undo</span>
@@ -5083,7 +5083,7 @@ ${parkFoldersXml.join('\n')}
                             prev ? { ...prev, points: [] } : prev
                           )
                         }
-                        className="h-6 px-2 rounded border border-[#F59E0B] bg-white disabled:opacity-40 text-[#92400E] text-[11px] font-semibold hover:bg-[#FEF3C7]"
+                        className="h-6 px-2 rounded border border-[#F59E0B] bg-studio-surface disabled:opacity-40 text-amber-800 dark:text-amber-300 text-[11px] font-semibold hover:bg-amber-100 dark:hover:bg-amber-950/60"
                       >
                         Clear
                       </button>
@@ -5098,7 +5098,7 @@ ${parkFoldersXml.join('\n')}
                           BRIDPORT_PARK_CENTER.lng
                         )
                       }
-                      className="h-6 px-2 rounded border border-[#F59E0B] bg-white text-[#92400E] text-[11px] font-semibold hover:bg-[#FEF3C7] whitespace-nowrap"
+                      className="h-6 px-2 rounded border border-[#F59E0B] bg-studio-surface text-amber-800 dark:text-amber-300 text-[11px] font-semibold hover:bg-amber-100 dark:hover:bg-amber-950/60 whitespace-nowrap"
                     >
                       Enter GPS Manually
                     </button>
@@ -5615,7 +5615,7 @@ ${parkFoldersXml.join('\n')}
                         zIndex={700}
                         title="Feature location preview"
                       >
-                        <div className="px-2 py-0.5 rounded bg-[#D97706] border-2 border-white text-white font-mono font-bold text-[11px] shadow-lg ring-2 ring-[#FDE68A]">
+                        <div className="px-2 py-0.5 rounded bg-[#D97706] border-2 border-white text-white font-mono font-bold text-[11px] shadow-lg ring-2 ring-amber-200 dark:ring-amber-800">
                           {featureCodeDraft.trim() || 'NEW'}
                         </div>
                       </AdvancedMarker>
@@ -5629,11 +5629,11 @@ ${parkFoldersXml.join('\n')}
                         pixelOffset={INFO_WINDOW_PIXEL_OFFSET}
                         shouldFocus={false}
                       >
-                        <div className="min-w-[215px] max-w-[270px] text-[#1B2340] p-0.5 space-y-1">
+                        <div className="min-w-[215px] max-w-[270px] text-studio-ink p-0.5 space-y-1">
                           <div className="font-bold text-xs leading-snug">
                             {selectedFeature.label}
                           </div>
-                          <div className="text-[11px] text-[#5E698E]">
+                          <div className="text-[11px] text-studio-ink-muted">
                             {selectedFeature.categoryOrType}
                             {selectedFeature.geometryType === 'area'
                               ? ` · Area (${Math.round(
@@ -5667,10 +5667,10 @@ ${parkFoldersXml.join('\n')}
                                   });
                                   const textColor =
                                     entry.role === 'arriving'
-                                      ? 'text-[#C2410C]'
+                                      ? 'text-orange-700 dark:text-orange-400'
                                       : entry.role === 'departing'
-                                      ? 'text-[#475569]'
-                                      : 'text-[#1B2340]';
+                                      ? 'text-studio-ink-secondary'
+                                      : 'text-studio-ink';
                                   return (
                                     <div key={entry.id} className={`text-[10px] font-normal ${textColor}`}>
                                       <div className="font-medium truncate">{entry.guestName}</div>
@@ -5680,7 +5680,7 @@ ${parkFoldersXml.join('\n')}
                                         </div>
                                       )}
                                       {entry.note && (
-                                        <div className="text-[9.5px] text-[#434E72] line-clamp-2">
+                                        <div className="text-[9.5px] text-studio-ink-secondary line-clamp-2">
                                           {entry.note}
                                         </div>
                                       )}
@@ -5691,11 +5691,11 @@ ${parkFoldersXml.join('\n')}
                             );
                           })()}
                           {(selectedFeature.startDate || selectedFeature.endDate) && (
-                            <div className="text-[10px] font-mono text-[#2F3B69]">
+                            <div className="text-[10px] font-mono text-studio-accent-ink">
                               Dates: {formatFeatureScheduleLabel(selectedFeature.startDate, selectedFeature.endDate)}
                             </div>
                           )}
-                          <div className="text-[10px] font-mono tabular-nums text-[#5E698E]">
+                          <div className="text-[10px] font-mono tabular-nums text-studio-ink-muted">
                             {selectedFeature.dms}
                           </div>
                         </div>
@@ -5729,8 +5729,8 @@ ${parkFoldersXml.join('\n')}
                     disabled={locatingUser}
                     className={`h-8 px-2.5 rounded border shadow-md text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                       userLocation
-                        ? 'bg-white border-[#3B82F6] text-[#1D4ED8]'
-                        : 'bg-white/95 border-[#D9DDEC] text-[#1B2340] hover:bg-white'
+                        ? 'bg-studio-surface border-[#3B82F6] text-blue-700 dark:text-blue-400'
+                        : 'bg-studio-surface/95 border-studio-border text-studio-ink hover:bg-white'
                     }`}
                   >
                     <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
@@ -5749,7 +5749,7 @@ ${parkFoldersXml.join('\n')}
                     className={`h-8 px-2.5 rounded border shadow-md text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                       followUser
                         ? 'bg-[#0284C7] border-[#0284C7] text-white'
-                        : 'bg-white/95 border-[#D9DDEC] text-[#1B2340] hover:bg-white'
+                        : 'bg-studio-surface/95 border-studio-border text-studio-ink hover:bg-white'
                     }`}
                   >
                     <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
@@ -5761,7 +5761,7 @@ ${parkFoldersXml.join('\n')}
                       onClick={handleStopLocation}
                       title="Stop live GPS tracking"
                       aria-label="Stop live GPS tracking"
-                      className="h-8 w-8 rounded border border-[#D9DDEC] bg-white/95 hover:bg-white text-[#5E698E] hover:text-[#1B2340] shadow-md inline-flex items-center justify-center"
+                      className="h-8 w-8 rounded border border-studio-border bg-studio-surface/95 hover:bg-white text-studio-ink-muted hover:text-studio-ink shadow-md inline-flex items-center justify-center"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -5771,37 +5771,37 @@ ${parkFoldersXml.join('\n')}
             </div>
 
             {/* Compact Map Legend Footer */}
-            <div className="bg-white border-t border-[#D9DDEC] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E698E] shrink-0">
+            <div className="bg-studio-surface border-t border-studio-border px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-studio-ink-muted shrink-0">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-2.5 h-2.5 rounded-xs bg-[#DC2626] inline-block" />
                   Occupied Short Stay
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#EA580C] ring-1 ring-[#FDBA74] inline-block" />
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#EA580C] ring-1 ring-orange-300 dark:ring-orange-700 inline-block" />
                   Arriving
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#64748B] ring-1 ring-[#CBD5E1] inline-block" />
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#64748B] ring-1 ring-studio-border-strong inline-block" />
                   Departing
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-2.5 h-2.5 rounded-xs bg-[#7E22CE] inline-block" />
                   Turnover
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-2.5 h-2.5 rounded-xs bg-[#F59E0B]/40 border border-[#D97706] inline-block" />
                   Works Point / Area
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-3.5 h-1 rounded-xs bg-[#0284C7] inline-block" />
                   Works Line
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#B45309] border border-[#FEF3C7] inline-block" />
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#B45309] border border-amber-200 dark:border-amber-800/70 inline-block" />
                   Annual Site
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-studio-ink">
                   <span className="w-2.5 h-2.5 rounded-xs bg-[#15803D] inline-block" />
                   Works Done
                 </span>
@@ -5814,10 +5814,10 @@ ${parkFoldersXml.join('\n')}
           </div>
 
           {/* Right Works, Scheduling & Live Stay Inspector Sidebar */}
-          <div className="w-full lg:w-[410px] bg-white border-t lg:border-t-0 lg:border-l border-[#D9DDEC] flex flex-col shrink-0 lg:overflow-hidden">
+          <div className="w-full lg:w-[410px] bg-studio-surface border-t lg:border-t-0 lg:border-l border-studio-border flex flex-col shrink-0 lg:overflow-hidden">
             <div className="flex flex-col lg:flex-1 lg:overflow-y-auto lg:min-h-0">
               {customLayersManagerOpen && (
-                <div className="p-3 border-b border-[#D9DDEC] bg-[#FAFBFD]">
+                <div className="p-3 border-b border-studio-border bg-studio-muted/40">
                   <ParkMapLayersManagerCard
                     layers={customLayers}
                     canEdit={Boolean(firebaseUser)}
@@ -5858,7 +5858,7 @@ ${parkFoldersXml.join('\n')}
                 </div>
               )}
               {vectorFeatureDraft && !showFeatureForm && (
-                <div className="p-3 border-b border-[#D9DDEC] bg-[#FAFBFD]">
+                <div className="p-3 border-b border-studio-border bg-studio-muted/40">
                   <ParkMapVectorFeatureEditorCard
                     draft={vectorFeatureDraft}
                     saving={savingVectorFeature}
@@ -5899,7 +5899,7 @@ ${parkFoldersXml.join('\n')}
                 </div>
               )}
               {selectedCustomLayerFeature && !vectorFeatureDraft && !showFeatureForm && (
-                <div className="p-3 border-b border-[#D9DDEC] bg-[#FAFBFD]">
+                <div className="p-3 border-b border-studio-border bg-studio-muted/40">
                   <ParkMapVectorFeatureInspectorCard
                     selection={selectedCustomLayerFeature}
                     canEdit={Boolean(firebaseUser)}
@@ -5992,10 +5992,10 @@ ${parkFoldersXml.join('\n')}
               {showFeatureForm ? (
                 <form
                   onSubmit={(e) => void handleSaveInspectorFeature(e)}
-                  className="p-4 border-b border-[#D9DDEC] space-y-3 text-xs"
+                  className="p-4 border-b border-studio-border space-y-3 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-bold text-[#1B2340]">
+                    <h2 className="text-sm font-bold text-studio-ink">
                       {editingTarget
                         ? editingTarget.kind === 'custom'
                           ? 'Edit Works Feature'
@@ -6016,7 +6016,7 @@ ${parkFoldersXml.join('\n')}
                         setDraftLinePoints([]);
                         setPlacementMode('none');
                       }}
-                      className="text-[#5E698E] hover:text-[#1B2340]"
+                      className="text-studio-ink-muted hover:text-studio-ink"
                       aria-label="Close feature form"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
@@ -6025,10 +6025,10 @@ ${parkFoldersXml.join('\n')}
 
                   {/* Point vs Line vs Area Geometry Toggle (Custom features only) */}
                   {editingTarget?.kind !== 'park' && (
-                    <div className="bg-[#F8F9FC] border border-[#D9DDEC] rounded p-2 space-y-2">
+                    <div className="bg-studio-muted/60 border border-studio-border rounded p-2 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-[#434E72]">Feature Geometry</span>
-                        <div className="inline-flex p-0.5 rounded bg-white border border-[#D9DDEC]">
+                        <span className="font-semibold text-studio-ink-secondary">Feature Geometry</span>
+                        <div className="inline-flex p-0.5 rounded bg-studio-surface border border-studio-border">
                           <button
                             type="button"
                             onClick={() => {
@@ -6039,8 +6039,8 @@ ${parkFoldersXml.join('\n')}
                             }}
                             className={`h-6 px-2 rounded text-[11px] font-semibold inline-flex items-center gap-1 ${
                               featureGeometryDraft === 'point'
-                                ? 'bg-[#2F3B69] text-white'
-                                : 'text-[#434E72]'
+                                ? 'bg-studio-accent text-white'
+                                : 'text-studio-ink-secondary'
                             }`}
                           >
                             <MapPin className="w-3 h-3" aria-hidden="true" />
@@ -6062,7 +6062,7 @@ ${parkFoldersXml.join('\n')}
                             className={`h-6 px-2 rounded text-[11px] font-semibold inline-flex items-center gap-1 ${
                               featureGeometryDraft === 'line'
                                 ? 'bg-[#0284C7] text-white'
-                                : 'text-[#434E72]'
+                                : 'text-studio-ink-secondary'
                             }`}
                           >
                             <Route className="w-3 h-3" aria-hidden="true" />
@@ -6084,7 +6084,7 @@ ${parkFoldersXml.join('\n')}
                             className={`h-6 px-2 rounded text-[11px] font-semibold inline-flex items-center gap-1 ${
                               featureGeometryDraft === 'area'
                                 ? 'bg-[#0F766E] text-white'
-                                : 'text-[#434E72]'
+                                : 'text-studio-ink-secondary'
                             }`}
                           >
                             <Pentagon className="w-3 h-3" aria-hidden="true" />
@@ -6094,8 +6094,8 @@ ${parkFoldersXml.join('\n')}
                       </div>
 
                       {featureGeometryDraft === 'area' && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E5E8F3] text-[11px]">
-                          <span className="text-[#0F766E] font-medium font-mono tabular-nums">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-studio-border text-[11px]">
+                          <span className="text-teal-700 dark:text-teal-400 font-medium font-mono tabular-nums">
                             {draftPolygonPoints.length >= 3
                               ? `${draftPolygonPoints.length} corners · ~${draftAreaSqM.toLocaleString()} m²`
                               : 'No area outline yet (min 3 corners)'}
@@ -6110,12 +6110,12 @@ ${parkFoldersXml.join('\n')}
                                 'Redrawing area — click corners on the map, then click Finish Area.'
                               );
                             }}
-                            className="font-semibold text-[#2F3B69] hover:underline"
+                            className="font-semibold text-studio-accent-ink hover:underline"
                           >
                             {draftPolygonPoints.length >= 3 ? 'Redraw on Map' : 'Draw on Map'}
                           </button>
                           {draftPolygonPoints.length >= 3 && (
-                            <div className="w-full text-[10px] text-[#5E698E]">
+                            <div className="w-full text-[10px] text-studio-ink-muted">
                               Tip: Drag any corner handle directly on the map to adjust this area.
                             </div>
                           )}
@@ -6123,8 +6123,8 @@ ${parkFoldersXml.join('\n')}
                       )}
 
                       {featureGeometryDraft === 'line' && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E5E8F3] text-[11px]">
-                          <span className="text-[#0284C7] font-medium font-mono tabular-nums">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-studio-border text-[11px]">
+                          <span className="text-sky-600 dark:text-sky-400 font-medium font-mono tabular-nums">
                             {draftLinePoints.length >= 2
                               ? `${draftLinePoints.length} vertices · ~${draftLineLengthMeters.toLocaleString()} m`
                               : 'No line path yet (min 2 points)'}
@@ -6139,12 +6139,12 @@ ${parkFoldersXml.join('\n')}
                                 'Redrawing line — click points along the path, then click Finish Line.'
                               );
                             }}
-                            className="font-semibold text-[#2F3B69] hover:underline"
+                            className="font-semibold text-studio-accent-ink hover:underline"
                           >
                             {draftLinePoints.length >= 2 ? 'Redraw on Map' : 'Draw on Map'}
                           </button>
                           {draftLinePoints.length >= 2 && (
-                            <div className="w-full text-[10px] text-[#5E698E]">
+                            <div className="w-full text-[10px] text-studio-ink-muted">
                               Tip: Drag any vertex handle directly on the map to adjust this line.
                             </div>
                           )}
@@ -6155,7 +6155,7 @@ ${parkFoldersXml.join('\n')}
 
                   <div className="grid grid-cols-3 gap-2">
                     <label className="space-y-1">
-                      <span className="font-semibold text-[#434E72]">Short Code</span>
+                      <span className="font-semibold text-studio-ink-secondary">Short Code</span>
                       <input
                         type="text"
                         required
@@ -6169,11 +6169,11 @@ ${parkFoldersXml.join('\n')}
                             ? 'LN-01'
                             : 'WK-01'
                         }
-                        className="w-full h-8 px-2 rounded border border-[#D9DDEC] font-mono text-[#1B2340]"
+                        className="w-full h-8 px-2 rounded border border-studio-border font-mono text-studio-ink"
                       />
                     </label>
                     <label className="col-span-2 space-y-1">
-                      <span className="font-semibold text-[#434E72]">Feature Name</span>
+                      <span className="font-semibold text-studio-ink-secondary">Feature Name</span>
                       <input
                         type="text"
                         required
@@ -6187,20 +6187,20 @@ ${parkFoldersXml.join('\n')}
                             ? 'e.g. Water Main / Trench Line — Ent 2 to 4'
                             : 'e.g. Stormwater Drain Pit — Ent 4'
                         }
-                        className="w-full h-8 px-2 rounded border border-[#D9DDEC] text-[#1B2340]"
+                        className="w-full h-8 px-2 rounded border border-studio-border text-studio-ink"
                       />
                     </label>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2">
                     <label className="space-y-1">
-                      <span className="font-semibold text-[#434E72]">
+                      <span className="font-semibold text-studio-ink-secondary">
                         {editingTarget?.kind === 'park' ? 'Category' : 'Type'}
                       </span>
                       <select
                         value={featureTypeDraft}
                         onChange={(e) => setFeatureTypeDraft(e.target.value)}
-                        className="w-full h-8 px-1.5 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                        className="w-full h-8 px-1.5 rounded border border-studio-border bg-studio-surface text-studio-ink"
                       >
                         {(editingTarget?.kind === 'park'
                           ? PARK_FEATURE_CATEGORIES
@@ -6213,13 +6213,13 @@ ${parkFoldersXml.join('\n')}
                       </select>
                     </label>
                     <label className="space-y-1">
-                      <span className="font-semibold text-[#434E72]">Status</span>
+                      <span className="font-semibold text-studio-ink-secondary">Status</span>
                       <select
                         value={featureStatusDraft}
                         onChange={(e) =>
                           setFeatureStatusDraft(e.target.value as ParkBaseFeatureStatus)
                         }
-                        className="w-full h-8 px-1.5 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                        className="w-full h-8 px-1.5 rounded border border-studio-border bg-studio-surface text-studio-ink"
                       >
                         {(editingTarget?.kind === 'park'
                           ? PARK_BASE_FEATURE_STATUSES
@@ -6232,13 +6232,13 @@ ${parkFoldersXml.join('\n')}
                       </select>
                     </label>
                     <label className="space-y-1">
-                      <span className="font-semibold text-[#434E72]">Priority</span>
+                      <span className="font-semibold text-studio-ink-secondary">Priority</span>
                       <select
                         value={featurePriorityDraft}
                         onChange={(e) =>
                           setFeaturePriorityDraft(e.target.value as ParkWorksPriority)
                         }
-                        className="w-full h-8 px-1.5 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                        className="w-full h-8 px-1.5 rounded border border-studio-border bg-studio-surface text-studio-ink"
                       >
                         {PARK_WORKS_PRIORITIES.map((p) => (
                           <option key={p} value={p}>
@@ -6250,17 +6250,17 @@ ${parkFoldersXml.join('\n')}
                   </div>
 
                   {/* Start & Finish Date Visibility Scheduling */}
-                  <div className="bg-[#F8F9FC] border border-[#D9DDEC] rounded p-2.5 space-y-2">
+                  <div className="bg-studio-muted/60 border border-studio-border rounded p-2.5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#434E72] inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                      <span className="font-semibold text-studio-ink-secondary inline-flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                         <span>Visibility Dates</span>
                       </span>
-                      <span className="text-[10px] text-[#5E698E]">
+                      <span className="text-[10px] text-studio-ink-muted">
                         {featureNoDatesDraft ? 'Always shown' : 'Auto-shown on assigned dates'}
                       </span>
                     </div>
-                    <label className="flex items-center gap-2 text-[11px] font-semibold text-[#1B2340] cursor-pointer">
+                    <label className="flex items-center gap-2 text-[11px] font-semibold text-studio-ink cursor-pointer">
                       <input
                         type="checkbox"
                         checked={featureNoDatesDraft}
@@ -6281,7 +6281,7 @@ ${parkFoldersXml.join('\n')}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <label className="space-y-0.5">
-                        <span className="text-[10px] font-semibold text-[#5E698E]">Start Date</span>
+                        <span className="text-[10px] font-semibold text-studio-ink-muted">Start Date</span>
                         <input
                           type="date"
                           disabled={featureNoDatesDraft}
@@ -6290,11 +6290,11 @@ ${parkFoldersXml.join('\n')}
                             setFeatureStartDateDraft(e.target.value);
                             if (e.target.value) setFeatureNoDatesDraft(false);
                           }}
-                          className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white disabled:bg-[#EEF0F7] disabled:text-[#8E97B5] font-mono text-[11px]"
+                          className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink disabled:bg-studio-muted disabled:text-studio-ink-muted font-mono text-[11px]"
                         />
                       </label>
                       <label className="space-y-0.5">
-                        <span className="text-[10px] font-semibold text-[#5E698E]">Finish Date</span>
+                        <span className="text-[10px] font-semibold text-studio-ink-muted">Finish Date</span>
                         <input
                           type="date"
                           disabled={featureNoDatesDraft}
@@ -6303,18 +6303,18 @@ ${parkFoldersXml.join('\n')}
                             setFeatureEndDateDraft(e.target.value);
                             if (e.target.value) setFeatureNoDatesDraft(false);
                           }}
-                          className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white disabled:bg-[#EEF0F7] disabled:text-[#8E97B5] font-mono text-[11px]"
+                          className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink disabled:bg-studio-muted disabled:text-studio-ink-muted font-mono text-[11px]"
                         />
                       </label>
                     </div>
                   </div>
 
                   <label className="block space-y-1">
-                    <span className="font-semibold text-[#434E72]">Precinct</span>
+                    <span className="font-semibold text-studio-ink-secondary">Precinct</span>
                     <select
                       value={featurePrecinctDraft}
                       onChange={(e) => setFeaturePrecinctDraft(e.target.value)}
-                      className="w-full h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                      className="w-full h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
                     >
                       <option value="Park-wide">Park-wide</option>
                       {precinctOptions.map((p) => (
@@ -6326,13 +6326,13 @@ ${parkFoldersXml.join('\n')}
                   </label>
 
                   {featureGeometryDraft === 'point' && (
-                    <div className="bg-[#F8F9FC] border border-[#D9DDEC] rounded p-2.5 space-y-2">
+                    <div className="bg-studio-muted/60 border border-studio-border rounded p-2.5 space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[#434E72]">GPS Coordinates</span>
+                        <span className="font-semibold text-studio-ink-secondary">GPS Coordinates</span>
                         <button
                           type="button"
                           onClick={() => setPlacementMode('reposition')}
-                          className="text-[11px] font-semibold text-[#2F3B69] hover:underline"
+                          className="text-[11px] font-semibold text-studio-accent-ink hover:underline"
                         >
                           Pick on Map
                         </button>
@@ -6352,7 +6352,7 @@ ${parkFoldersXml.join('\n')}
                             }
                           }}
                           placeholder="Latitude"
-                          className="h-7 px-2 rounded border border-[#D9DDEC] bg-white font-mono text-[11px] tabular-nums"
+                          className="h-7 px-2 rounded border border-studio-border bg-studio-surface font-mono text-[11px] tabular-nums"
                         />
                         <input
                           type="number"
@@ -6368,21 +6368,21 @@ ${parkFoldersXml.join('\n')}
                             }
                           }}
                           placeholder="Longitude"
-                          className="h-7 px-2 rounded border border-[#D9DDEC] bg-white font-mono text-[11px] tabular-nums"
+                          className="h-7 px-2 rounded border border-studio-border bg-studio-surface font-mono text-[11px] tabular-nums"
                         />
                       </div>
                     </div>
                   )}
 
                   <label className="block space-y-1">
-                    <span className="font-semibold text-[#434E72]">Scope / Planning Notes</span>
+                    <span className="font-semibold text-studio-ink-secondary">Scope / Planning Notes</span>
                     <textarea
                       rows={3}
                       maxLength={4000}
                       value={featureNotesDraft}
                       onChange={(e) => setFeatureNotesDraft(e.target.value)}
                       placeholder="Describe planned works, materials, access considerations, or contractors…"
-                      className="w-full p-2 rounded border border-[#D9DDEC] text-[#1B2340] resize-y"
+                      className="w-full p-2 rounded border border-studio-border text-studio-ink resize-y"
                     />
                   </label>
 
@@ -6390,7 +6390,7 @@ ${parkFoldersXml.join('\n')}
                     <button
                       type="submit"
                       disabled={savingFeature}
-                      className="flex-1 h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#242E54] disabled:opacity-50 text-white font-semibold transition-colors"
+                      className="flex-1 h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white font-semibold transition-colors"
                     >
                       {savingFeature
                         ? 'Saving…'
@@ -6412,18 +6412,18 @@ ${parkFoldersXml.join('\n')}
                         setDraftLinePoints([]);
                         setPlacementMode('none');
                       }}
-                      className="h-8 px-3 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#434E72] font-semibold"
+                      className="h-8 px-3 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary font-semibold"
                     >
                       Cancel
                     </button>
                   </div>
                 </form>
               ) : selectedFeature ? (
-                <div className="p-4 border-b border-[#D9DDEC] space-y-3">
+                <div className="p-4 border-b border-studio-border space-y-3">
                   {/* Selected Feature Header */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[11px] text-[#5E698E] truncate">
+                      <div className="text-[11px] text-studio-ink-muted truncate">
                         {selectedFeature.categoryOrType}
                         {selectedFeature.geometryType === 'area'
                           ? ` · Area (${Math.round(
@@ -6436,25 +6436,25 @@ ${parkFoldersXml.join('\n')}
                           : ''}{' '}
                         · {selectedFeature.precinct}
                       </div>
-                      <h2 className="text-base font-bold text-[#1B2340] leading-snug mt-0.5 break-words">
+                      <h2 className="text-base font-bold text-studio-ink leading-snug mt-0.5 break-words">
                         {selectedFeature.label}
                       </h2>
                       <div className="mt-0.5 text-[11px] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className={`font-semibold ${statusTextClass(selectedFeature.status)}`}>
                           {selectedFeature.status}
                         </span>
-                        <span aria-hidden="true" className="text-[#C2C8DF]">·</span>
+                        <span aria-hidden="true" className="text-studio-ink-muted">·</span>
                         <span className={priorityTextClass(selectedFeature.priority)}>
                           {selectedFeature.priority} priority
                         </span>
-                        <span aria-hidden="true" className="text-[#C2C8DF]">·</span>
-                        <span className="font-mono text-[#5E698E]">{selectedFeature.code}</span>
+                        <span aria-hidden="true" className="text-studio-ink-muted">·</span>
+                        <span className="font-mono text-studio-ink-muted">{selectedFeature.code}</span>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedFeatureId(null)}
-                      className="text-xs text-[#5E698E] hover:text-[#1B2340] font-semibold shrink-0"
+                      className="text-xs text-studio-ink-muted hover:text-studio-ink font-semibold shrink-0"
                     >
                       Clear
                     </button>
@@ -6486,23 +6486,23 @@ ${parkFoldersXml.join('\n')}
                           return (
                             <div
                               key={dep.id}
-                              className="bg-white border border-[#CBD5E1] rounded p-2 flex items-center justify-between gap-2"
+                              className="bg-studio-surface border border-studio-border-strong rounded p-2 flex items-center justify-between gap-2"
                             >
                               <div className="min-w-0 space-y-0.5">
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-[#475569]">
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-studio-ink-secondary">
                                   Departing Today {dep.departureTime ? `· ${dep.departureTime}` : ''}
                                 </div>
-                                <div className="font-semibold text-[#1B2340] truncate">
+                                <div className="font-semibold text-studio-ink truncate">
                                   {dep.guestName}
                                 </div>
                                 {(depDates.arrivalDate || depDates.departureDate) && (
-                                  <div className="text-[10px] font-mono text-[#475569] flex flex-wrap gap-x-2">
+                                  <div className="text-[10px] font-mono text-studio-ink-secondary flex flex-wrap gap-x-2">
                                     <span>Arrival: {depDates.arrivalDate || '—'}</span>
                                     <span>Departure: {depDates.departureDate || '—'}</span>
                                   </div>
                                 )}
                                 {dep.checkedOut && dep.checkedOutBy && (
-                                  <div className="text-[10px] text-[#5E698E]">
+                                  <div className="text-[10px] text-studio-ink-muted">
                                     Checked out by {dep.checkedOutBy}
                                   </div>
                                 )}
@@ -6520,7 +6520,7 @@ ${parkFoldersXml.join('\n')}
                                 className={`h-7 px-2.5 rounded border text-[11px] font-semibold whitespace-nowrap shrink-0 ${
                                   dep.checkedOut
                                     ? 'bg-[#475569] border-[#475569] text-white'
-                                    : 'bg-[#F1F5F9] border-[#94A3B8] text-[#334155] hover:bg-[#E2E8F0]'
+                                    : 'bg-studio-muted border-[#94A3B8] text-studio-ink-secondary hover:bg-studio-muted'
                                 }`}
                               >
                                 {busyMovementId === dep.id
@@ -6543,23 +6543,23 @@ ${parkFoldersXml.join('\n')}
                           return (
                             <div
                               key={arr.id}
-                              className="bg-white border border-[#FED7AA] rounded p-2 flex items-center justify-between gap-2"
+                              className="bg-studio-surface border border-orange-200 dark:border-orange-800/70 rounded p-2 flex items-center justify-between gap-2"
                             >
                               <div className="min-w-0 space-y-0.5">
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400">
                                   Arriving Today {arr.arrivalTime ? `· ${arr.arrivalTime}` : ''}
                                 </div>
-                                <div className="font-semibold text-[#1B2340] truncate">
+                                <div className="font-semibold text-studio-ink truncate">
                                   {arr.guestName}
                                 </div>
                                 {(arrDates.arrivalDate || arrDates.departureDate) && (
-                                  <div className="text-[10px] font-mono text-[#9A3412] flex flex-wrap gap-x-2">
+                                  <div className="text-[10px] font-mono text-orange-800 dark:text-orange-300 flex flex-wrap gap-x-2">
                                     <span>Arrival: {arrDates.arrivalDate || '—'}</span>
                                     <span>Departure: {arrDates.departureDate || '—'}</span>
                                   </div>
                                 )}
                                 {arr.note && (
-                                  <div className="text-[10px] text-[#434E72] line-clamp-2">
+                                  <div className="text-[10px] text-studio-ink-secondary line-clamp-2">
                                     {arr.note}
                                   </div>
                                 )}
@@ -6572,7 +6572,7 @@ ${parkFoldersXml.join('\n')}
                                 }
                                 className={`h-7 px-2.5 rounded border text-[11px] font-semibold whitespace-nowrap shrink-0 ${
                                   arr.checkedIn
-                                    ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                                    ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
                                     : 'bg-[#EA580C] border-[#EA580C] text-white hover:bg-[#C2410C]'
                                 }`}
                               >
@@ -6592,29 +6592,29 @@ ${parkFoldersXml.join('\n')}
                           return (
                             <div
                               key={guest.id}
-                              className="bg-white border border-[#FECACA] rounded p-2 space-y-1"
+                              className="bg-studio-surface border border-red-200 dark:border-red-800/70 rounded p-2 space-y-1"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-[#1B2340] truncate">
+                                <span className="font-semibold text-studio-ink truncate">
                                   {guest.name}
                                 </span>
                                 {guest.paxBreakdown && (
-                                  <span className="text-[10px] font-mono text-[#B91C1C] font-semibold shrink-0">
+                                  <span className="text-[10px] font-mono text-red-700 dark:text-red-400 font-semibold shrink-0">
                                     {guest.paxBreakdown}
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[10px] font-mono text-[#991B1B] bg-[#FEF2F2] border border-[#FEE2E2] rounded px-1.5 py-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                              <div className="text-[10px] font-mono text-red-800 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 rounded px-1.5 py-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
                                 <span>Arrival: {stayDates.arrivalDate || '—'}</span>
                                 <span>Departure: {stayDates.departureDate || '—'}</span>
                               </div>
                               {guest.carRego && (
-                                <div className="text-[10px] text-[#5E698E]">
+                                <div className="text-[10px] text-studio-ink-muted">
                                   Rego: {guest.carRego}
                                 </div>
                               )}
                               {guest.note && (
-                                <div className="text-[10px] text-[#434E72] whitespace-pre-wrap">
+                                <div className="text-[10px] text-studio-ink-secondary whitespace-pre-wrap">
                                   Note: {guest.note}
                                 </div>
                               )}
@@ -6632,8 +6632,8 @@ ${parkFoldersXml.join('\n')}
                       onClick={() => void handleToggleDone(selectedFeature)}
                       className={`h-8 px-2.5 rounded border font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                         selectedFeature.status === 'Completed'
-                          ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D] hover:bg-[#D1FAE5]'
-                          : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:border-[#15803D] hover:text-[#15803D]'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/60'
+                          : 'bg-studio-surface border-studio-border text-studio-ink hover:border-emerald-600 dark:hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400'
                       }`}
                     >
                       {selectedFeature.status === 'Completed' ? (
@@ -6654,8 +6654,8 @@ ${parkFoldersXml.join('\n')}
                       onClick={() => void handleTogglePriority(selectedFeature)}
                       className={`h-8 px-2.5 rounded border font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                         isHighPriority(selectedFeature.priority)
-                          ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C] hover:bg-[#FFEDD5]'
-                          : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:border-[#C2410C] hover:text-[#C2410C]'
+                          ? 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800/70 text-orange-700 dark:text-orange-400 hover:bg-orange-100 dark:hover:bg-orange-950/60'
+                          : 'bg-studio-surface border-studio-border text-studio-ink hover:border-[#C2410C] hover:text-orange-700 dark:hover:text-orange-400'
                       }`}
                     >
                       <Flag className="w-3.5 h-3.5" aria-hidden="true" />
@@ -6669,9 +6669,9 @@ ${parkFoldersXml.join('\n')}
                     <button
                       type="button"
                       onClick={() => openEditFeatureForm(selectedFeature)}
-                      className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[#1B2340] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                      className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted text-studio-ink font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                     >
-                      <Edit3 className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                      <Edit3 className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                       <span>Edit Feature</span>
                     </button>
 
@@ -6687,7 +6687,7 @@ ${parkFoldersXml.join('\n')}
                         <button
                           type="button"
                           onClick={() => setConfirmInspectorDelete(false)}
-                          className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#434E72] text-[11px] font-semibold"
+                          className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary text-[11px] font-semibold"
                         >
                           Cancel
                         </button>
@@ -6696,7 +6696,7 @@ ${parkFoldersXml.join('\n')}
                       <button
                         type="button"
                         onClick={() => setConfirmInspectorDelete(true)}
-                        className="h-8 px-2.5 rounded border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        className="h-8 px-2.5 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/60 text-red-700 dark:text-red-400 font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Delete Feature</span>
@@ -6705,9 +6705,9 @@ ${parkFoldersXml.join('\n')}
                   </div>
 
                   {/* Assigned Schedule Summary Banner */}
-                  <div className="bg-[#F8F9FC] border border-[#D9DDEC] rounded px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
-                    <div className="inline-flex items-center gap-1.5 text-[#1B2340] font-medium">
-                      <Calendar className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                  <div className="bg-studio-muted/60 border border-studio-border rounded px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                    <div className="inline-flex items-center gap-1.5 text-studio-ink font-medium">
+                      <Calendar className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                       <span>
                         {formatFeatureScheduleLabel(
                           selectedFeature.startDate,
@@ -6722,14 +6722,14 @@ ${parkFoldersXml.join('\n')}
                           selectedFeature.endDate,
                           mapViewDate
                         ) === 'always'
-                          ? 'text-[#5E698E]'
+                          ? 'text-studio-ink-muted'
                           : getFeatureScheduleState(
                               selectedFeature.startDate,
                               selectedFeature.endDate,
                               mapViewDate
                             ) === 'active'
-                          ? 'text-[#15803D]'
-                          : 'text-[#B45309]'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-amber-700 dark:text-amber-400'
                       }`}
                     >
                       {getFeatureScheduleState(
@@ -6750,14 +6750,14 @@ ${parkFoldersXml.join('\n')}
 
                   {/* Collated Water Shutoff Valves Card for Selected Park Site */}
                   {selectedSitePlumbing && (
-                    <div className="rounded border border-[#BAE6FD] bg-[#F0F9FF] px-3 py-2 space-y-1.5 text-[11px]">
+                    <div className="rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 px-3 py-2 space-y-1.5 text-[11px]">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 font-bold text-[#0369A1]">
+                        <span className="inline-flex items-center gap-1 font-bold text-sky-700 dark:text-sky-400">
                           <Droplets className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Water Isolation Valves</span>
                         </span>
                         {selectedSitePlumbing.shutoffZone && (
-                          <span className="text-[10px] font-semibold text-[#0C4A6E] truncate max-w-[180px]">
+                          <span className="text-[10px] font-semibold text-sky-900 dark:text-sky-300 truncate max-w-[180px]">
                             {selectedSitePlumbing.shutoffZone.name}
                           </span>
                         )}
@@ -6771,7 +6771,7 @@ ${parkFoldersXml.join('\n')}
                               setShowPlumbingLayer(true);
                               handleSelectPlumbingItem({ kind: 'valve', valve: v });
                             }}
-                            className="px-2 py-0.5 rounded bg-[#FEF9C3] border border-[#FDE047] hover:bg-[#FEF08A] text-[#854D0E] text-[10px] font-bold"
+                            className="px-2 py-0.5 rounded bg-yellow-50 dark:bg-amber-950/45 border border-amber-300 dark:border-amber-700 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold"
                           >
                             {v.code} ({v.valveType})
                           </button>
@@ -6784,14 +6784,14 @@ ${parkFoldersXml.join('\n')}
                               setShowPlumbingLayer(true);
                               handleSelectPlumbingItem({ kind: 'valve', valve: sv });
                             }}
-                            className="px-2 py-0.5 rounded bg-[#E0F2FE] border border-[#7DD3FC] hover:bg-[#BAE6FD] text-[#0369A1] text-[10px] font-bold"
+                            className="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-700 hover:bg-sky-200 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-400 text-[10px] font-bold"
                           >
                             {sv.code} (100mm Main)
                           </button>
                         ))}
                       </div>
                       {selectedSitePlumbing.shutoffZone && (
-                        <p className="text-[10.5px] text-[#0C4A6E]/90 leading-snug">
+                        <p className="text-[10.5px] text-sky-900/90 dark:text-sky-300/90 leading-snug">
                           {selectedSitePlumbing.shutoffZone.isolationProcedure}
                         </p>
                       )}
@@ -6801,7 +6801,7 @@ ${parkFoldersXml.join('\n')}
                   {/* Quick Priority & Status Selectors */}
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <label className="space-y-0.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5E698E]">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-studio-ink-muted">
                         Status
                       </span>
                       <select
@@ -6823,7 +6823,7 @@ ${parkFoldersXml.join('\n')}
                             notes: selectedFeature.notes,
                           })
                         }
-                        className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white text-[11px] font-semibold text-[#1B2340]"
+                        className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface text-[11px] font-semibold text-studio-ink"
                       >
                         {(selectedFeature.kind === 'custom'
                           ? PARK_WORKS_FEATURE_STATUSES
@@ -6836,7 +6836,7 @@ ${parkFoldersXml.join('\n')}
                       </select>
                     </label>
                     <label className="space-y-0.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5E698E]">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-studio-ink-muted">
                         Priority Level
                       </span>
                       <select
@@ -6858,7 +6858,7 @@ ${parkFoldersXml.join('\n')}
                             notes: selectedFeature.notes,
                           })
                         }
-                        className="w-full h-7 px-2 rounded border border-[#D9DDEC] bg-white text-[11px] font-semibold text-[#1B2340]"
+                        className="w-full h-7 px-2 rounded border border-studio-border bg-studio-surface text-[11px] font-semibold text-studio-ink"
                       >
                         {PARK_WORKS_PRIORITIES.map((p) => (
                           <option key={p} value={p}>
@@ -6870,9 +6870,9 @@ ${parkFoldersXml.join('\n')}
                   </div>
 
                   {/* Coordinates & Details Box */}
-                  <div className="bg-[#F8F9FC] border border-[#D9DDEC] rounded p-3 space-y-2 text-xs">
-                    <div className="flex items-center justify-between text-[11px] text-[#5E698E]">
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#2F3B69]">
+                  <div className="bg-studio-muted/60 border border-studio-border rounded p-3 space-y-2 text-xs">
+                    <div className="flex items-center justify-between text-[11px] text-studio-ink-muted">
+                      <span className="inline-flex items-center gap-1 font-semibold text-studio-accent-ink">
                         <Compass className="w-3.5 h-3.5" aria-hidden="true" />
                         {selectedFeature.geometryType === 'area'
                           ? `Area Centroid (${selectedFeature.polygon.length} corners)`
@@ -6893,12 +6893,12 @@ ${parkFoldersXml.join('\n')}
                             selectedFeature.dms
                           )
                         }
-                        className="inline-flex items-center gap-1 text-[#2F3B69] hover:underline font-semibold"
+                        className="inline-flex items-center gap-1 text-studio-accent-ink hover:underline font-semibold"
                       >
                         {copiedId === selectedFeature.id ? (
                           <>
-                            <Check className="w-3 h-3 text-[#15803D]" aria-hidden="true" />
-                            <span className="text-[#15803D]">Copied</span>
+                            <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                            <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
                           </>
                         ) : (
                           <>
@@ -6908,29 +6908,29 @@ ${parkFoldersXml.join('\n')}
                         )}
                       </button>
                     </div>
-                    <div className="font-mono tabular-nums text-[11px] text-[#1B2340] bg-white px-2 py-1 rounded border border-[#D9DDEC]">
+                    <div className="font-mono tabular-nums text-[11px] text-studio-ink bg-studio-surface px-2 py-1 rounded border border-studio-border">
                       {selectedFeature.dms}
                     </div>
-                    <div className="font-mono tabular-nums text-[11px] text-[#5E698E] flex justify-between">
+                    <div className="font-mono tabular-nums text-[11px] text-studio-ink-muted flex justify-between">
                       <span>Lat: {selectedFeature.lat.toFixed(6)}</span>
                       <span>Lng: {selectedFeature.lng.toFixed(6)}</span>
                     </div>
 
                     {selectedFeature.notes && (
-                      <p className="text-[11px] text-[#434E72] pt-1.5 border-t border-[#E5E8F3] whitespace-pre-wrap leading-relaxed">
+                      <p className="text-[11px] text-studio-ink-secondary pt-1.5 border-t border-studio-border whitespace-pre-wrap leading-relaxed">
                         {selectedFeature.notes}
                       </p>
                     )}
 
                     {selectedFeature.kind === 'park' && selectedFeature.isModifiedOverride && (
-                      <div className="pt-1.5 border-t border-[#E5E8F3] flex items-center justify-between gap-2 text-[11px]">
-                        <span className="text-[#5E698E] truncate">
+                      <div className="pt-1.5 border-t border-studio-border flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-studio-ink-muted truncate">
                           Edited by {selectedFeature.updatedByName ?? 'Staff'}
                         </span>
                         <button
                           type="button"
                           onClick={() => void handleRestoreParkFeature(selectedFeature.id)}
-                          className="inline-flex items-center gap-1 font-semibold text-[#2F3B69] hover:underline shrink-0"
+                          className="inline-flex items-center gap-1 font-semibold text-studio-accent-ink hover:underline shrink-0"
                         >
                           <RotateCcw className="w-3 h-3" aria-hidden="true" />
                           <span>Reset to Original</span>
@@ -6942,13 +6942,13 @@ ${parkFoldersXml.join('\n')}
                   {/* Attached Planning & Works Notes */}
                   <div className="space-y-2.5 pt-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-bold text-[#1B2340]">
+                      <h3 className="text-xs font-bold text-studio-ink">
                         Planning &amp; Works Notes ({selectedFeatureNotes.length})
                       </h3>
                       <button
                         type="button"
                         onClick={openAddNoteForm}
-                        className="h-7 px-2.5 rounded bg-[#2F3B69] hover:bg-[#242E54] text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                        className="h-7 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                       >
                         <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Add Note</span>
@@ -6958,10 +6958,10 @@ ${parkFoldersXml.join('\n')}
                     {showNoteForm && (
                       <form
                         onSubmit={(e) => void handleSaveNote(e)}
-                        className="bg-[#F8F9FC] border border-[#C2C8DF] rounded p-3 space-y-2.5 text-xs"
+                        className="bg-studio-muted/60 border border-studio-border-strong rounded p-3 space-y-2.5 text-xs"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-[#1B2340]">
+                          <span className="font-bold text-studio-ink">
                             {editingNoteId
                               ? 'Edit Planning Note'
                               : `New Note on ${selectedFeature.code}`}
@@ -6972,7 +6972,7 @@ ${parkFoldersXml.join('\n')}
                               setShowNoteForm(false);
                               setEditingNoteId(null);
                             }}
-                            className="text-[#5E698E] hover:text-[#1B2340]"
+                            className="text-studio-ink-muted hover:text-studio-ink"
                             aria-label="Cancel note"
                           >
                             <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -6986,7 +6986,7 @@ ${parkFoldersXml.join('\n')}
                           value={noteTitleDraft}
                           onChange={(e) => setNoteTitleDraft(e.target.value)}
                           placeholder="Short title (e.g. Replace power head, Trim overhanging branch)…"
-                          className="w-full h-8 px-2.5 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                          className="w-full h-8 px-2.5 rounded border border-studio-border bg-studio-surface text-studio-ink"
                         />
 
                         <div className="grid grid-cols-2 gap-2">
@@ -6994,7 +6994,7 @@ ${parkFoldersXml.join('\n')}
                             aria-label="Work type"
                             value={noteTypeDraft}
                             onChange={(e) => setNoteTypeDraft(e.target.value as ParkWorksNoteType)}
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-[11px] text-[#1B2340]"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-[11px] text-studio-ink"
                           >
                             {PARK_WORKS_NOTE_TYPES.map((t) => (
                               <option key={t} value={t}>
@@ -7008,7 +7008,7 @@ ${parkFoldersXml.join('\n')}
                             onChange={(e) =>
                               setNoteStatusDraft(e.target.value as ParkWorksNoteStatus)
                             }
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-[11px] text-[#1B2340]"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-[11px] text-studio-ink"
                           >
                             {PARK_WORKS_NOTE_STATUSES.map((s) => (
                               <option key={s} value={s}>
@@ -7022,7 +7022,7 @@ ${parkFoldersXml.join('\n')}
                             onChange={(e) =>
                               setNotePriorityDraft(e.target.value as ParkWorksPriority)
                             }
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-[11px] text-[#1B2340]"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-[11px] text-studio-ink"
                           >
                             {PARK_WORKS_PRIORITIES.map((p) => (
                               <option key={p} value={p}>
@@ -7035,7 +7035,7 @@ ${parkFoldersXml.join('\n')}
                             aria-label="Target date"
                             value={noteTargetDateDraft}
                             onChange={(e) => setNoteTargetDateDraft(e.target.value)}
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-[11px] font-mono text-[#1B2340]"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-[11px] font-mono text-studio-ink"
                           />
                         </div>
 
@@ -7046,14 +7046,14 @@ ${parkFoldersXml.join('\n')}
                           value={noteBodyDraft}
                           onChange={(e) => setNoteBodyDraft(e.target.value)}
                           placeholder="Works instructions, observations, parts required, or contractor notes…"
-                          className="w-full p-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340] resize-y"
+                          className="w-full p-2 rounded border border-studio-border bg-studio-surface text-studio-ink resize-y"
                         />
 
                         <div className="flex items-center gap-2">
                           <button
                             type="submit"
                             disabled={savingNote}
-                            className="flex-1 h-7 px-3 rounded bg-[#2F3B69] hover:bg-[#242E54] disabled:opacity-50 text-white text-[11px] font-semibold"
+                            className="flex-1 h-7 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-[11px] font-semibold"
                           >
                             {savingNote ? 'Saving…' : 'Save Note'}
                           </button>
@@ -7063,7 +7063,7 @@ ${parkFoldersXml.join('\n')}
                               setShowNoteForm(false);
                               setEditingNoteId(null);
                             }}
-                            className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white text-[11px] font-semibold text-[#434E72]"
+                            className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface text-[11px] font-semibold text-studio-ink-secondary"
                           >
                             Cancel
                           </button>
@@ -7072,7 +7072,7 @@ ${parkFoldersXml.join('\n')}
                     )}
 
                     {selectedFeatureNotes.length === 0 ? (
-                      <div className="border border-dashed border-[#D9DDEC] rounded p-3 text-center text-[11px] text-[#5E698E]">
+                      <div className="border border-dashed border-studio-border rounded p-3 text-center text-[11px] text-studio-ink-muted">
                         No planning or works notes attached to {selectedFeature.code} yet.
                       </div>
                     ) : (
@@ -7080,10 +7080,10 @@ ${parkFoldersXml.join('\n')}
                         {selectedFeatureNotes.map((note) => (
                           <div
                             key={note.id}
-                            className="border border-[#E5E8F3] rounded p-2.5 bg-white space-y-1.5 text-xs"
+                            className="border border-studio-border rounded p-2.5 bg-studio-surface space-y-1.5 text-xs"
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <div className="font-semibold text-[#1B2340] leading-snug">
+                              <div className="font-semibold text-studio-ink leading-snug">
                                 {note.title}
                               </div>
                               <select
@@ -7095,7 +7095,7 @@ ${parkFoldersXml.join('\n')}
                                     e.target.value as ParkWorksNoteStatus
                                   )
                                 }
-                                className={`h-6 px-1.5 rounded border border-[#D9DDEC] bg-[#F8F9FC] text-[10px] font-semibold shrink-0 ${statusTextClass(
+                                className={`h-6 px-1.5 rounded border border-studio-border bg-studio-muted/60 text-[10px] font-semibold shrink-0 ${statusTextClass(
                                   note.status
                                 )}`}
                               >
@@ -7107,7 +7107,7 @@ ${parkFoldersXml.join('\n')}
                               </select>
                             </div>
 
-                            <div className="text-[11px] text-[#5E698E] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                            <div className="text-[11px] text-studio-ink-muted flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                               <span>{note.workType}</span>
                               <span aria-hidden="true">·</span>
                               <span className={priorityTextClass(note.priority)}>
@@ -7123,11 +7123,11 @@ ${parkFoldersXml.join('\n')}
                               )}
                             </div>
 
-                            <p className="text-[11px] text-[#434E72] whitespace-pre-wrap leading-relaxed">
+                            <p className="text-[11px] text-studio-ink-secondary whitespace-pre-wrap leading-relaxed">
                               {note.body}
                             </p>
 
-                            <div className="pt-1 border-t border-[#F0F2F8] flex items-center justify-between gap-2 text-[10px] text-[#5E698E]">
+                            <div className="pt-1 border-t border-studio-border flex items-center justify-between gap-2 text-[10px] text-studio-ink-muted">
                               <span className="truncate">
                                 {note.createdByName} · {formatShortDateTime(note.updatedAt)}
                               </span>
@@ -7135,14 +7135,14 @@ ${parkFoldersXml.join('\n')}
                                 <button
                                   type="button"
                                   onClick={() => openEditNoteForm(note)}
-                                  className="font-semibold text-[#2F3B69] hover:underline"
+                                  className="font-semibold text-studio-accent-ink hover:underline"
                                 >
                                   Edit
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => void handleDeleteNote(note)}
-                                  className="font-semibold text-[#B91C1C] hover:underline"
+                                  className="font-semibold text-red-700 dark:text-red-400 hover:underline"
                                 >
                                   Delete
                                 </button>
@@ -7155,12 +7155,12 @@ ${parkFoldersXml.join('\n')}
                   </div>
                 </div>
               ) : (
-                <div className="p-5 border-b border-[#D9DDEC] text-center space-y-2">
-                  <MapPin className="w-5 h-5 text-[#2F3B69] mx-auto" aria-hidden="true" />
-                  <h3 className="text-xs font-bold text-[#1B2340]">
+                <div className="p-5 border-b border-studio-border text-center space-y-2">
+                  <MapPin className="w-5 h-5 text-studio-accent-ink mx-auto" aria-hidden="true" />
+                  <h3 className="text-xs font-bold text-studio-ink">
                     Select Any Site, Area, or Add a Feature
                   </h3>
-                  <p className="text-[11px] text-[#5E698E] leading-relaxed">
+                  <p className="text-[11px] text-studio-ink-muted leading-relaxed">
                     Click any site to inspect live Guests/Today check-in &amp; check-out status,
                     mark works done, assign start/finish dates, or draw point &amp; area features.
                   </p>
@@ -7168,8 +7168,8 @@ ${parkFoldersXml.join('\n')}
               )}
 
               {/* Quick Entrances 1–6 Jump Bar */}
-              <div className="px-4 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC] shrink-0 space-y-1.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#5E698E]">
+              <div className="px-4 py-2.5 bg-studio-muted/60 border-b border-studio-border shrink-0 space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-studio-ink-muted">
                   Jump to Entrance
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -7184,8 +7184,8 @@ ${parkFoldersXml.join('\n')}
                         onClick={() => handleSelectFeature(feature, 18)}
                         className={`h-7 px-2 rounded border text-[11px] font-mono font-bold transition-colors ${
                           active
-                            ? 'bg-[#2F3B69] border-[#2F3B69] text-white'
-                            : 'bg-white border-[#D9DDEC] text-[#1B2340] hover:bg-[#ECEDF7]'
+                            ? 'bg-studio-accent border-studio-accent text-white'
+                            : 'bg-studio-surface border-studio-border text-studio-ink hover:bg-studio-muted'
                         }`}
                       >
                         {feature.code}
@@ -7196,13 +7196,13 @@ ${parkFoldersXml.join('\n')}
               </div>
 
               {/* Compact Directory */}
-              <div className="divide-y divide-[#EEF0F7] max-h-[420px] overflow-y-auto lg:max-h-none lg:overflow-visible">
+              <div className="divide-y divide-studio-border max-h-[420px] overflow-y-auto lg:max-h-none lg:overflow-visible">
                 {filteredCustomOnMap.length > 0 && (
                   <div>
-                    <div className="px-4 py-1.5 bg-[#FFFBEB] border-b border-[#FDE68A] text-[10px] font-bold uppercase tracking-wider text-[#92400E]">
+                    <div className="px-4 py-1.5 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/70 text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                       Custom Points &amp; Areas ({filteredCustomOnMap.length})
                     </div>
-                    <div className="divide-y divide-[#EEF0F7]">
+                    <div className="divide-y divide-studio-border">
                       {filteredCustomOnMap.map((cf) => {
                         const isSelected = selectedFeature?.id === cf.id;
                         const noteCount = notesByFeatureId.get(cf.id)?.length ?? 0;
@@ -7212,31 +7212,31 @@ ${parkFoldersXml.join('\n')}
                             type="button"
                             onClick={() => handleSelectFeature(cf)}
                             className={`w-full px-4 py-2 text-left flex items-center justify-between gap-2 transition-colors ${
-                              isSelected ? 'bg-[#ECEDF7]' : 'hover:bg-[#F8F9FC]'
+                              isSelected ? 'bg-studio-accent-tint' : 'hover:bg-studio-surface-hover'
                             }`}
                           >
                             <div className="min-w-0">
                               <div
                                 className={`text-xs font-semibold truncate ${
                                   cf.status === 'Completed'
-                                    ? 'line-through text-[#5E698E]'
-                                    : 'text-[#1B2340]'
+                                    ? 'line-through text-studio-ink-muted'
+                                    : 'text-studio-ink'
                                 }`}
                               >
                                 <span
                                   className={`font-mono mr-1.5 ${
                                     cf.geometryType === 'area'
-                                      ? 'text-[#0F766E]'
+                                      ? 'text-teal-700 dark:text-teal-400'
                                       : cf.geometryType === 'line'
-                                      ? 'text-[#0284C7]'
-                                      : 'text-[#D97706]'
+                                      ? 'text-sky-600 dark:text-sky-400'
+                                      : 'text-amber-600 dark:text-amber-400'
                                   }`}
                                 >
                                   {cf.code}
                                 </span>
                                 {cf.label}
                               </div>
-                              <div className="text-[10px] text-[#5E698E] truncate">
+                              <div className="text-[10px] text-studio-ink-muted truncate">
                                 {cf.geometryType === 'area'
                                   ? 'Area'
                                   : cf.geometryType === 'line'
@@ -7260,7 +7260,7 @@ ${parkFoldersXml.join('\n')}
                 )}
 
                 {filteredParkOnMap.length === 0 && filteredCustomOnMap.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-[#5E698E]">
+                  <div className="p-6 text-center text-xs text-studio-ink-muted">
                     No park features match the current filter.
                   </div>
                 ) : (
@@ -7274,22 +7274,22 @@ ${parkFoldersXml.join('\n')}
                         type="button"
                         onClick={() => handleSelectFeature(feature)}
                         className={`w-full px-4 py-2 text-left flex items-center justify-between gap-2 transition-colors ${
-                          isSelected ? 'bg-[#ECEDF7]' : 'hover:bg-[#F8F9FC]'
+                          isSelected ? 'bg-studio-accent-tint' : 'hover:bg-studio-surface-hover'
                         }`}
                       >
                         <div className="min-w-0">
                           <div
                             className={`text-xs font-semibold truncate ${
                               feature.status === 'Completed'
-                                ? 'line-through text-[#5E698E]'
-                                : 'text-[#1B2340]'
+                                ? 'line-through text-studio-ink-muted'
+                                : 'text-studio-ink'
                             }`}
                           >
                             {feature.label}
                           </div>
-                          <div className="text-[10px] text-[#5E698E] truncate">
+                          <div className="text-[10px] text-studio-ink-muted truncate">
                             {occ ? (
-                              <span className="font-semibold text-[#0F766E]">
+                              <span className="font-semibold text-teal-700 dark:text-teal-400">
                                 {getOperationalStatusSummaryLabel(occ)}
                               </span>
                             ) : (
@@ -7303,7 +7303,7 @@ ${parkFoldersXml.join('\n')}
                               </span>
                             )}
                             {noteCount > 0 && (
-                              <span className="font-semibold text-[#D97706]">
+                              <span className="font-semibold text-amber-600 dark:text-amber-400">
                                 {' '}
                                 · {noteCount} note{noteCount === 1 ? '' : 's'}
                               </span>
@@ -7313,8 +7313,8 @@ ${parkFoldersXml.join('\n')}
                         <span
                           className={`text-[10px] font-medium shrink-0 ${
                             feature.status === 'Completed'
-                              ? 'text-[#15803D] font-semibold'
-                              : 'text-[#5E698E]'
+                              ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                              : 'text-studio-ink-muted'
                           }`}
                         >
                           {feature.status === 'Completed' ? 'Done' : feature.categoryOrType}
@@ -7434,20 +7434,20 @@ ${parkFoldersXml.join('\n')}
       {activeTab === 'notes' && (
         <div className="lg:flex-1 lg:overflow-y-auto p-3 sm:p-5">
           <div className="max-w-6xl mx-auto space-y-4">
-            <div className="bg-white border border-[#D9DDEC] rounded-md p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="bg-studio-surface border border-studio-border rounded-md p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="search"
                   value={logSearch}
                   onChange={(e) => setLogSearch(e.target.value)}
                   placeholder="Search notes, sites, work types, authors…"
-                  className="h-8 w-64 px-2.5 rounded border border-[#D9DDEC] text-xs text-[#1B2340]"
+                  className="h-8 w-64 px-2.5 rounded border border-studio-border text-xs text-studio-ink"
                 />
                 <select
                   aria-label="Filter note status"
                   value={logStatusFilter}
                   onChange={(e) => setLogStatusFilter(e.target.value)}
-                  className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340]"
+                  className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="All">All Statuses</option>
                   {PARK_WORKS_NOTE_STATUSES.map((s) => (
@@ -7460,7 +7460,7 @@ ${parkFoldersXml.join('\n')}
                   aria-label="Filter note priority"
                   value={logPriorityFilter}
                   onChange={(e) => setLogPriorityFilter(e.target.value)}
-                  className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340]"
+                  className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink"
                 >
                   <option value="All">All Priorities</option>
                   {PARK_WORKS_PRIORITIES.map((p) => (
@@ -7470,19 +7470,19 @@ ${parkFoldersXml.join('\n')}
                   ))}
                 </select>
               </div>
-              <span className="font-mono tabular-nums text-[11px] text-[#5E698E]">
+              <span className="font-mono tabular-nums text-[11px] text-studio-ink-muted">
                 {filteredLogNotes.length} note{filteredLogNotes.length === 1 ? '' : 's'}
               </span>
             </div>
 
-            <div className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-              <div className="px-4 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC]">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#1B2340]">
+            <div className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+              <div className="px-4 py-2.5 bg-studio-muted/60 border-b border-studio-border">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-studio-ink">
                   Site &amp; Feature Planning Notes ({filteredLogNotes.length})
                 </h2>
               </div>
               {filteredLogNotes.length === 0 ? (
-                <div className="p-6 text-center text-xs text-[#5E698E]">
+                <div className="p-6 text-center text-xs text-studio-ink-muted">
                   No planning notes recorded yet. Click any site, entrance, cabin, facility, or
                   works feature on the map to attach a note.
                 </div>
@@ -7490,7 +7490,7 @@ ${parkFoldersXml.join('\n')}
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#F8F9FC] border-b border-[#E5E8F3] text-[11px] text-[#5E698E]">
+                      <tr className="bg-studio-muted/60 border-b border-studio-border text-[11px] text-studio-ink-muted">
                         <th className="px-4 py-2 font-semibold">Feature / Site</th>
                         <th className="px-3 py-2 font-semibold">Note &amp; Details</th>
                         <th className="px-3 py-2 font-semibold">Work Type</th>
@@ -7500,7 +7500,7 @@ ${parkFoldersXml.join('\n')}
                         <th className="px-4 py-2 font-semibold text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEF0F7]">
+                    <tbody className="divide-y divide-studio-border">
                       {filteredLogNotes.map((note) => {
                         const siteOcc = operationalOverlay.byFeatureId.get(note.featureId);
                         const stayEntries = siteOcc
@@ -7510,10 +7510,10 @@ ${parkFoldersXml.join('\n')}
                             )
                           : [];
                         return (
-                        <tr key={note.id} className="hover:bg-[#F8F9FC] align-top">
+                        <tr key={note.id} className="hover:bg-studio-surface-hover align-top">
                           <td className="px-4 py-2.5 whitespace-nowrap">
-                            <div className="font-semibold text-[#1B2340]">{note.featureLabel}</div>
-                            <div className="text-[10px] font-mono text-[#5E698E]">
+                            <div className="font-semibold text-studio-ink">{note.featureLabel}</div>
+                            <div className="text-[10px] font-mono text-studio-ink-muted">
                               {note.featureCode}
                             </div>
                             {stayEntries.length > 0 && (
@@ -7521,7 +7521,7 @@ ${parkFoldersXml.join('\n')}
                                 {stayEntries.map((entry) => (
                                   <div
                                     key={entry.id}
-                                    className="text-[10px] font-mono text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded px-1.5 py-0.5 max-w-[230px] truncate"
+                                    className="text-[10px] font-mono text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 rounded px-1.5 py-0.5 max-w-[230px] truncate"
                                     title={entry.formattedSummary}
                                   >
                                     {entry.guestName} ·{' '}
@@ -7535,15 +7535,15 @@ ${parkFoldersXml.join('\n')}
                             )}
                           </td>
                           <td className="px-3 py-2.5 max-w-md">
-                            <div className="font-semibold text-[#1B2340]">{note.title}</div>
-                            <div className="text-[11px] text-[#434E72] mt-0.5 whitespace-pre-wrap">
+                            <div className="font-semibold text-studio-ink">{note.title}</div>
+                            <div className="text-[11px] text-studio-ink-secondary mt-0.5 whitespace-pre-wrap">
                               {note.body}
                             </div>
-                            <div className="text-[10px] text-[#5E698E] mt-1">
+                            <div className="text-[10px] text-studio-ink-muted mt-1">
                               {note.createdByName} · {formatShortDateTime(note.updatedAt)}
                             </div>
                           </td>
-                          <td className="px-3 py-2.5 text-[#434E72] whitespace-nowrap">
+                          <td className="px-3 py-2.5 text-studio-ink-secondary whitespace-nowrap">
                             {note.workType}
                           </td>
                           <td className="px-3 py-2.5 whitespace-nowrap">
@@ -7556,7 +7556,7 @@ ${parkFoldersXml.join('\n')}
                                   e.target.value as ParkWorksNoteStatus
                                 )
                               }
-                              className={`h-7 px-1.5 rounded border border-[#D9DDEC] bg-white text-[11px] font-semibold ${statusTextClass(
+                              className={`h-7 px-1.5 rounded border border-studio-border bg-studio-surface text-[11px] font-semibold ${statusTextClass(
                                 note.status
                               )}`}
                             >
@@ -7574,7 +7574,7 @@ ${parkFoldersXml.join('\n')}
                           >
                             {note.priority}
                           </td>
-                          <td className="px-3 py-2.5 font-mono tabular-nums text-[#434E72] whitespace-nowrap">
+                          <td className="px-3 py-2.5 font-mono tabular-nums text-studio-ink-secondary whitespace-nowrap">
                             {note.targetDate || '—'}
                           </td>
                           <td className="px-4 py-2.5 text-right whitespace-nowrap">
@@ -7582,14 +7582,14 @@ ${parkFoldersXml.join('\n')}
                               <button
                                 type="button"
                                 onClick={() => handleJumpToFeatureById(note.featureId)}
-                                className="font-semibold text-[#2F3B69] hover:underline"
+                                className="font-semibold text-studio-accent-ink hover:underline"
                               >
                                 View on Map
                               </button>
                               <button
                                 type="button"
                                 onClick={() => void handleDeleteNote(note)}
-                                className="font-semibold text-[#B91C1C] hover:underline"
+                                className="font-semibold text-red-700 dark:text-red-400 hover:underline"
                               >
                                 Delete
                               </button>
@@ -7609,7 +7609,7 @@ ${parkFoldersXml.join('\n')}
 
       {/* TAB 4: PARK MAP GRAPHIC REFERENCE (Map5d.png + Verified GPS Control Points) */}
       {activeTab === 'graphic' && (
-        <div className="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-y-auto bg-[#F4F5FA]">
+        <div className="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-y-auto bg-studio-canvas">
           <div className="bg-[#0F172A] flex flex-col shrink-0">
             <div className="bg-slate-900 border-b border-slate-800 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -7779,15 +7779,15 @@ ${parkFoldersXml.join('\n')}
           </div>
 
           <div className="p-5 max-w-6xl w-full mx-auto">
-            <div className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-              <div className="px-5 py-3 border-b border-[#D9DDEC] bg-[#F8F9FC]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B2340]">
+            <div className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+              <div className="px-5 py-3 border-b border-studio-border bg-studio-muted/60">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-studio-ink">
                   Verified Park GPS Reference Points ({BRIDPORT_ALL_GCPS.length} Points)
                 </h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F8F9FC] border-b border-[#D9DDEC] text-[#5E698E]">
+                  <thead className="bg-studio-muted/60 border-b border-studio-border text-studio-ink-muted">
                     <tr>
                       <th className="px-4 py-2 font-semibold">Feature</th>
                       <th className="px-4 py-2 font-semibold">DMS Coordinates</th>
@@ -7795,21 +7795,21 @@ ${parkFoldersXml.join('\n')}
                       <th className="px-4 py-2 font-semibold text-right">Locate</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF0F7]">
+                  <tbody className="divide-y divide-studio-border">
                     {BRIDPORT_ALL_GCPS.map((gcp) => (
-                      <tr key={gcp.id} className="hover:bg-[#F8F9FC]">
-                        <td className="px-4 py-2 font-semibold text-[#1B2340]">{gcp.label}</td>
-                        <td className="px-4 py-2 font-mono tabular-nums text-[#1B2340]">
+                      <tr key={gcp.id} className="hover:bg-studio-surface-hover">
+                        <td className="px-4 py-2 font-semibold text-studio-ink">{gcp.label}</td>
+                        <td className="px-4 py-2 font-mono tabular-nums text-studio-ink">
                           {gcp.dms}
                         </td>
-                        <td className="px-4 py-2 font-mono tabular-nums text-[#434E72]">
+                        <td className="px-4 py-2 font-mono tabular-nums text-studio-ink-secondary">
                           {gcp.lat.toFixed(6)}, {gcp.lng.toFixed(6)}
                         </td>
                         <td className="px-4 py-2 text-right">
                           <button
                             type="button"
                             onClick={() => handleJumpToFeatureById(gcp.id)}
-                            className="font-semibold text-[#2F3B69] hover:underline"
+                            className="font-semibold text-studio-accent-ink hover:underline"
                           >
                             Focus on Map
                           </button>

@@ -224,7 +224,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
 
   if (!source) {
     return (
-      <div className="bg-white border border-[#D9DDEC] rounded-md p-6 text-sm text-[#5E698E]">
+      <div className="bg-studio-surface border border-studio-border rounded-md p-6 text-sm text-studio-ink-muted">
         Select a Knowledge source to view, edit, inspect version history, or draft improvements with AI assistance.
       </div>
     );
@@ -387,18 +387,18 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
   };
 
   return (
-    <div className="bg-white border border-[#D9DDEC] rounded-md p-5 space-y-4">
+    <div className="bg-studio-surface border border-studio-border rounded-md p-5 space-y-4">
       {/* Header & Mode Actions */}
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E5E8F3] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-studio-border pb-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E698E]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-studio-ink-muted">
             <span className="font-mono">{source.id}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono font-semibold text-[#2F3B69]">{formatInfo.badge}</span>
+            <span className="font-mono font-semibold text-studio-accent-ink">{formatInfo.badge}</span>
             <span aria-hidden="true">·</span>
             <span>{source.sourceType}</span>
           </div>
-          <h3 className="mt-1 text-base font-bold text-[#1B2340] leading-snug">
+          <h3 className="mt-1 text-base font-bold text-studio-ink leading-snug">
             {source.title}
           </h3>
           <div className={`mt-1.5 text-xs font-semibold ${tone.textClass}`}>
@@ -412,7 +412,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
               type="button"
               onClick={() => void handleDownloadOriginalFile()}
               title={`Download original ${formatInfo.badge} file (${source.originalFileName ?? formatInfo.badge})`}
-              className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{formatInfo.badge}</span>
@@ -422,7 +422,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
             type="button"
             onClick={handleDownloadMarkdown}
             title="Download document text as Markdown (.md)"
-            className="h-8 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#434E72] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            className="h-8 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Export</span>
@@ -435,9 +435,9 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 setErr(null);
                 setShowAiModal(true);
               }}
-              className="h-8 px-3 rounded border border-[#C2C8DF] bg-[#ECEDF7] hover:bg-[#DEE2F2] text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-8 px-3 rounded border border-studio-border-strong bg-studio-accent-tint hover:bg-studio-muted text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
-              <Wand2 className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+              <Wand2 className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
               <span>AI Assist</span>
             </button>
           )}
@@ -450,7 +450,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 setErr(null);
                 setIsEditing(true);
               }}
-              className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Edit</span>
@@ -460,16 +460,16 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
       </div>
 
       {savedBanner && !isEditing && (
-        <div className="p-3 rounded border border-[#A7F3D0] bg-[#ECFDF5] text-xs text-[#065F46] flex items-center justify-between gap-2">
+        <div className="p-3 rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#059669]" aria-hidden="true" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             <span>{savedBanner}</span>
           </div>
           <button
             type="button"
             onClick={() => setSavedBanner(null)}
             aria-label="Dismiss saved notice"
-            className="text-[#065F46] hover:text-[#047857]"
+            className="text-emerald-800 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-400"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -477,18 +477,18 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
       )}
 
       {aiDraftNote && isEditing && (
-        <div className="p-3 rounded border border-[#BFC6E3] bg-[#ECEDF7] text-xs text-[#1B2340] flex items-start gap-2">
-          <Wand2 className="w-4 h-4 shrink-0 mt-0.5 text-[#2F3B69]" aria-hidden="true" />
+        <div className="p-3 rounded border border-studio-border-strong bg-studio-accent-tint text-xs text-studio-ink flex items-start gap-2">
+          <Wand2 className="w-4 h-4 shrink-0 mt-0.5 text-studio-accent-ink" aria-hidden="true" />
           <div>
             <div className="font-semibold">AI Draft Ready for Review (Unsaved)</div>
-            <p className="text-[#434E72] mt-0.5">{aiDraftNote}</p>
+            <p className="text-studio-ink-secondary mt-0.5">{aiDraftNote}</p>
           </div>
         </div>
       )}
 
       {err && (
         <div
-          className="p-2.5 rounded border border-[#FECACA] bg-[#FEF2F2] text-xs text-[#B91C1C]"
+          className="p-2.5 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 text-xs text-red-700 dark:text-red-400"
           role="alert"
         >
           {err}
@@ -497,12 +497,12 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
 
       {isEditing ? (
         <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs pt-1">
-          <div className="flex items-center justify-between border-b border-[#E5E8F3] pb-1.5">
-            <span className="font-semibold text-[#1B2340]">
+          <div className="flex items-center justify-between border-b border-studio-border pb-1.5">
+            <span className="font-semibold text-studio-ink">
               Editing Document Content & Metadata
             </span>
             {source.approvalStatus === 'Approved' && (
-              <span className="text-[11px] font-medium text-[#B45309]">
+              <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
                 Approved policy — verify carefully before saving
               </span>
             )}
@@ -510,7 +510,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="edit-title" className="block font-medium text-[#434E72] mb-1">
+              <label htmlFor="edit-title" className="block font-medium text-studio-ink-secondary mb-1">
                 Title *
               </label>
               <input
@@ -519,11 +519,11 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 maxLength={200}
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
-                className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
               />
             </div>
             <div>
-              <label htmlFor="edit-cat" className="block font-medium text-[#434E72] mb-1">
+              <label htmlFor="edit-cat" className="block font-medium text-studio-ink-secondary mb-1">
                 Category
               </label>
               <input
@@ -532,7 +532,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 maxLength={80}
                 value={editCategory}
                 onChange={(e) => setEditCategory(e.target.value)}
-                className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
               />
               <datalist id="hba-knowledge-categories-list">
                 {categories.map((cat) => (
@@ -544,7 +544,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label htmlFor="edit-auth" className="block font-medium text-[#434E72] mb-1">
+              <label htmlFor="edit-auth" className="block font-medium text-studio-ink-secondary mb-1">
                 Authority
               </label>
               <input
@@ -552,11 +552,11 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 maxLength={140}
                 value={editAuthority}
                 onChange={(e) => setEditAuthority(e.target.value)}
-                className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
               />
             </div>
             <div>
-              <label htmlFor="edit-ver" className="block font-medium text-[#434E72] mb-1">
+              <label htmlFor="edit-ver" className="block font-medium text-studio-ink-secondary mb-1">
                 Version
               </label>
               <input
@@ -564,11 +564,11 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 maxLength={40}
                 value={editVersion}
                 onChange={(e) => setEditVersion(e.target.value)}
-                className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white font-mono text-[#1B2340]"
+                className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface font-mono text-studio-ink"
               />
             </div>
             <div>
-              <label htmlFor="edit-owner" className="block font-medium text-[#434E72] mb-1">
+              <label htmlFor="edit-owner" className="block font-medium text-studio-ink-secondary mb-1">
                 Owner
               </label>
               <input
@@ -576,13 +576,13 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 maxLength={120}
                 value={editOwner}
                 onChange={(e) => setEditOwner(e.target.value)}
-                className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+                className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="edit-summary" className="block font-medium text-[#434E72] mb-1">
+            <label htmlFor="edit-summary" className="block font-medium text-studio-ink-secondary mb-1">
               Summary / Scope Note
             </label>
             <input
@@ -590,12 +590,12 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
               maxLength={1000}
               value={editSummary}
               onChange={(e) => setEditSummary(e.target.value)}
-              className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+              className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
             />
           </div>
 
           <div>
-            <label htmlFor="edit-content" className="block font-medium text-[#434E72] mb-1">
+            <label htmlFor="edit-content" className="block font-medium text-studio-ink-secondary mb-1">
               Document Text Content (Markdown / Full Text)
             </label>
             <textarea
@@ -604,12 +604,12 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
               value={editContent}
               onChange={(e) => setEditContent(e.target.value)}
               placeholder="Enter full document text content..."
-              className="w-full p-3 rounded border border-[#C2C8DF] bg-white font-mono text-xs text-[#1B2340] leading-relaxed"
+              className="w-full p-3 rounded border border-studio-border-strong bg-studio-surface font-mono text-xs text-studio-ink leading-relaxed"
             />
           </div>
 
           <div>
-            <label htmlFor="edit-change-note" className="block font-medium text-[#434E72] mb-1">
+            <label htmlFor="edit-change-note" className="block font-medium text-studio-ink-secondary mb-1">
               Revision Note (recorded in Version History & Audit Log)
             </label>
             <input
@@ -618,23 +618,23 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
               value={editChangeSummary}
               onChange={(e) => setEditChangeSummary(e.target.value)}
               placeholder="e.g. Updated after-hours gate contact and WHS sign-off step"
-              className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-[#1B2340]"
+              className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-studio-ink"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E8F3]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-studio-border">
             <button
               type="button"
               disabled={saving}
               onClick={handleCancelEdit}
-              className="h-9 px-3.5 rounded border border-[#D9DDEC] bg-white text-[#434E72] hover:bg-[#F8F9FC] font-medium whitespace-nowrap"
+              className="h-9 px-3.5 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary hover:bg-studio-surface-hover font-medium whitespace-nowrap"
             >
               Discard
             </button>
             <button
               type="submit"
               disabled={saving || !editTitle.trim()}
-              className="h-9 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50 transition-colors"
+              className="h-9 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover text-white font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50 transition-colors"
             >
               <Save className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{saving ? 'Saving...' : 'Save Changes'}</span>
@@ -646,70 +646,70 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
           {/* Metadata Grid */}
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
             <div>
-              <dt className="text-[#5E698E]">Category</dt>
-              <dd className="font-medium text-[#1B2340] mt-0.5">{source.category}</dd>
+              <dt className="text-studio-ink-muted">Category</dt>
+              <dd className="font-medium text-studio-ink mt-0.5">{source.category}</dd>
             </div>
             <div>
-              <dt className="text-[#5E698E]">Authority</dt>
-              <dd className="font-medium text-[#1B2340] mt-0.5">{source.authority}</dd>
+              <dt className="text-studio-ink-muted">Authority</dt>
+              <dd className="font-medium text-studio-ink mt-0.5">{source.authority}</dd>
             </div>
             <div>
-              <dt className="text-[#5E698E]">Property Scope</dt>
-              <dd className="font-medium text-[#1B2340] mt-0.5">{source.propertyScope}</dd>
+              <dt className="text-studio-ink-muted">Property Scope</dt>
+              <dd className="font-medium text-studio-ink mt-0.5">{source.propertyScope}</dd>
             </div>
             <div>
-              <dt className="text-[#5E698E]">Required Capabilities</dt>
-              <dd className="font-mono text-[11px] text-[#1B2340] mt-0.5">
+              <dt className="text-studio-ink-muted">Required Capabilities</dt>
+              <dd className="font-mono text-[11px] text-studio-ink mt-0.5">
                 {source.accessScope.join(', ')}
               </dd>
             </div>
             <div>
-              <dt className="text-[#5E698E]">Version</dt>
-              <dd className="font-mono font-medium text-[#1B2340] mt-0.5">{source.version}</dd>
+              <dt className="text-studio-ink-muted">Version</dt>
+              <dd className="font-mono font-medium text-studio-ink mt-0.5">{source.version}</dd>
             </div>
             <div>
-              <dt className="text-[#5E698E]">Owner</dt>
-              <dd className="font-medium text-[#1B2340] mt-0.5">{source.owner}</dd>
+              <dt className="text-studio-ink-muted">Owner</dt>
+              <dd className="font-medium text-studio-ink mt-0.5">{source.owner}</dd>
             </div>
             <div>
-              <dt className="text-[#5E698E]">Review Status</dt>
-              <dd className="font-medium text-[#1B2340] mt-0.5">{source.reviewStatus}</dd>
+              <dt className="text-studio-ink-muted">Review Status</dt>
+              <dd className="font-medium text-studio-ink mt-0.5">{source.reviewStatus}</dd>
             </div>
             <div>
-              <dt className="text-[#5E698E]">Retrieval / Index State</dt>
-              <dd className="font-medium text-[#1B2340] mt-0.5">{source.retrievalStatus}</dd>
+              <dt className="text-studio-ink-muted">Retrieval / Index State</dt>
+              <dd className="font-medium text-studio-ink mt-0.5">{source.retrievalStatus}</dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-[#5E698E]">Stable Citation Reference</dt>
-              <dd className="font-mono text-[11px] text-[#2F3B69] font-medium mt-0.5">
+              <dt className="text-studio-ink-muted">Stable Citation Reference</dt>
+              <dd className="font-mono text-[11px] text-studio-accent-ink font-medium mt-0.5">
                 {source.citationId} — {source.citationLabel}
               </dd>
             </div>
           </dl>
 
           {/* Summary & Full Document Content Viewer */}
-          <div className="pt-3 border-t border-[#E5E8F3] space-y-2.5 text-xs">
-            <div className="font-semibold text-[#1B2340]">Governance Summary</div>
-            <p className="text-[#434E72] leading-relaxed">{source.summary}</p>
+          <div className="pt-3 border-t border-studio-border space-y-2.5 text-xs">
+            <div className="font-semibold text-studio-ink">Governance Summary</div>
+            <p className="text-studio-ink-secondary leading-relaxed">{source.summary}</p>
 
             <div className="pt-2">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-[#1B2340] inline-flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                  <span className="font-semibold text-studio-ink inline-flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                     <span>
                       {hasRichPreview ? `${formatInfo.viewLabel} & Extracted Text` : 'Document Content Text'}
                     </span>
                   </span>
                   {hasRichPreview && (
-                    <div className="inline-flex rounded border border-[#C2C8DF] bg-white p-0.5">
+                    <div className="inline-flex rounded border border-studio-border-strong bg-studio-surface p-0.5">
                       <button
                         type="button"
                         onClick={() => setContentViewMode('preview')}
                         className={`h-6 px-2 rounded text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                           contentViewMode === 'preview'
-                            ? 'bg-[#2F3B69] text-white'
-                            : 'text-[#434E72] hover:text-[#1B2340]'
+                            ? 'bg-studio-accent text-white'
+                            : 'text-studio-ink-secondary hover:text-studio-ink'
                         }`}
                       >
                         <Eye className="w-3 h-3" aria-hidden="true" />
@@ -720,8 +720,8 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                         onClick={() => setContentViewMode('text')}
                         className={`h-6 px-2 rounded text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                           contentViewMode === 'text'
-                            ? 'bg-[#2F3B69] text-white'
-                            : 'text-[#434E72] hover:text-[#1B2340]'
+                            ? 'bg-studio-accent text-white'
+                            : 'text-studio-ink-secondary hover:text-studio-ink'
                         }`}
                       >
                         <FileText className="w-3 h-3" aria-hidden="true" />
@@ -732,7 +732,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-[#5E698E] tabular-nums">
+                  <span className="text-[11px] text-studio-ink-muted tabular-nums">
                     {source.pageCount
                       ? `${source.pageCount} ${source.pageCount === 1 ? 'page' : 'pages'} · `
                       : ''}
@@ -749,7 +749,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowFullReader(true)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2F3B69] hover:underline whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-studio-accent-ink hover:underline whitespace-nowrap shrink-0"
                   >
                     <Maximize2 className="w-3 h-3" aria-hidden="true" />
                     <span>Open Full View</span>
@@ -759,7 +759,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
 
               {hasRichPreview && contentViewMode === 'preview' ? (
                 <div
-                  className={`rounded border border-[#D9DDEC] overflow-hidden ${
+                  className={`rounded border border-studio-border overflow-hidden ${
                     formatInfo.kind === 'pdf' || formatInfo.kind === 'spreadsheet'
                       ? 'h-[440px]'
                       : formatInfo.kind === 'image'
@@ -776,7 +776,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                   />
                 </div>
               ) : (
-                <div className="p-3.5 rounded border border-[#D9DDEC] bg-[#F8F9FC] text-[#273257] leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap font-sans text-xs">
+                <div className="p-3.5 rounded border border-studio-border bg-studio-muted/60 text-studio-ink leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap font-sans text-xs">
                   {source.contentText || source.summary}
                 </div>
               )}
@@ -784,19 +784,19 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
           </div>
 
           {/* Governance Controls (strictly gated by knowledge.manage) */}
-          <div className="pt-3 border-t border-[#E5E8F3] space-y-3">
+          <div className="pt-3 border-t border-studio-border space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1B2340]">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-studio-ink">
                 {canManage ? (
-                  <ShieldCheck className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
+                  <ShieldCheck className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
                 ) : (
-                  <Lock className="w-4 h-4 text-[#5E698E]" aria-hidden="true" />
+                  <Lock className="w-4 h-4 text-studio-ink-muted" aria-hidden="true" />
                 )}
                 <span>AI Grounding & Approval Governance</span>
               </div>
             </div>
 
-            <p className="text-[11px] text-[#434E72]">
+            <p className="text-[11px] text-studio-ink-secondary">
               Available Knowledge is not automatically Approved AI Knowledge. Grounding requires
               Approval Status = Approved, Review Status = Current, and Approved for AI Grounding =
               Yes.
@@ -808,7 +808,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                   <div>
                     <label
                       htmlFor="gov-approval-select"
-                      className="block text-[11px] font-medium text-[#434E72] mb-1"
+                      className="block text-[11px] font-medium text-studio-ink-secondary mb-1"
                     >
                       Approval Status
                     </label>
@@ -821,7 +821,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                           approvalStatus: e.target.value as KnowledgeApprovalStatus,
                         })
                       }
-                      className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                      className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                     >
                       {APPROVAL_OPTIONS.map((opt) => (
                         <option key={opt} value={opt}>
@@ -834,7 +834,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                   <div>
                     <label
                       htmlFor="gov-review-select"
-                      className="block text-[11px] font-medium text-[#434E72] mb-1"
+                      className="block text-[11px] font-medium text-studio-ink-secondary mb-1"
                     >
                       Review Status
                     </label>
@@ -847,7 +847,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                           reviewStatus: e.target.value as KnowledgeReviewStatus,
                         })
                       }
-                      className="w-full h-9 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                      className="w-full h-9 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                     >
                       {REVIEW_OPTIONS.map((opt) => (
                         <option key={opt} value={opt}>
@@ -858,12 +858,12 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 p-2.5 rounded border border-[#D9DDEC] bg-[#F8F9FC]">
+                <div className="flex items-center justify-between gap-3 p-2.5 rounded border border-studio-border bg-studio-muted/60">
                   <div>
-                    <div className="text-xs font-semibold text-[#1B2340]">
+                    <div className="text-xs font-semibold text-studio-ink">
                       Approved for AI grounding
                     </div>
-                    <div className="text-[11px] text-[#5E698E]">
+                    <div className="text-[11px] text-studio-ink-muted">
                       {source.approvalStatus !== 'Approved' || source.reviewStatus !== 'Current'
                         ? 'Set Approval to Approved and Review to Current before enabling grounding.'
                         : source.groundingEligible
@@ -886,8 +886,8 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                       source.groundingEligible
                         ? 'bg-[#15803D] text-white hover:bg-[#166534]'
                         : source.approvalStatus === 'Approved' && source.reviewStatus === 'Current'
-                        ? 'bg-[#2F3B69] text-[#FAFAFF] hover:bg-[#232D54]'
-                        : 'bg-[#E5E8F3] text-[#7D87AA] cursor-not-allowed'
+                        ? 'bg-studio-accent text-white hover:bg-studio-accent-hover'
+                        : 'bg-studio-muted text-studio-ink-muted cursor-not-allowed'
                     }`}
                   >
                     {source.groundingEligible && (
@@ -898,7 +898,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="text-xs text-[#5E698E]">
+              <div className="text-xs text-studio-ink-muted">
                 Read-only access: your current identity does not hold{' '}
                 <span className="font-mono">knowledge.manage</span>.
               </div>
@@ -906,23 +906,23 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
           </div>
 
           {/* Document Version History & Rollback */}
-          <div className="pt-3 border-t border-[#E5E8F3] space-y-2.5">
+          <div className="pt-3 border-t border-studio-border space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1B2340]">
-                <History className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-studio-ink">
+                <History className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
                 <span>Version History & Rollback</span>
               </div>
-              <span className="text-[11px] font-mono text-[#5E698E] tabular-nums">
+              <span className="text-[11px] font-mono text-studio-ink-muted tabular-nums">
                 {loadingRevisions ? 'Loading...' : `${revisions.length} snapshots`}
               </span>
             </div>
 
             {revisions.length === 0 && !loadingRevisions ? (
-              <p className="text-[11px] text-[#5E698E]">
+              <p className="text-[11px] text-studio-ink-muted">
                 No historical snapshots recorded yet. Every edit or governance update automatically saves an immutable revision.
               </p>
             ) : (
-              <div className="divide-y divide-[#E5E8F3] border border-[#D9DDEC] rounded max-h-64 overflow-y-auto">
+              <div className="divide-y divide-studio-border border border-studio-border rounded max-h-64 overflow-y-auto">
                 {revisions.map((rev, index) => {
                   const isLatest = index === 0;
                   const isExpanded = expandedRevId === rev.revisionId;
@@ -930,26 +930,26 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                   const isRestoring = restoringRevId === rev.revisionId;
 
                   return (
-                    <div key={rev.revisionId} className="p-2.5 bg-white text-xs space-y-1.5">
+                    <div key={rev.revisionId} className="p-2.5 bg-studio-surface text-xs space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono font-semibold text-[#1B2340]">
+                            <span className="font-mono font-semibold text-studio-ink">
                               {rev.version}
                             </span>
                             {isLatest && (
-                              <span className="text-[10px] font-semibold text-[#15803D]">
+                              <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                                 (Current)
                               </span>
                             )}
-                            <span className="text-[11px] text-[#5E698E]">
+                            <span className="text-[11px] text-studio-ink-muted">
                               · {formatRevisionTime(rev.createdAt)}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#434E72] mt-0.5">
+                          <div className="text-[11px] text-studio-ink-secondary mt-0.5">
                             {rev.changeSummary}
                           </div>
-                          <div className="text-[10px] text-[#5E698E] mt-0.5">
+                          <div className="text-[10px] text-studio-ink-muted mt-0.5">
                             By {rev.editedByName} · {rev.approvalStatus} / {rev.reviewStatus}
                           </div>
                         </div>
@@ -961,7 +961,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                               setExpandedRevId(isExpanded ? null : rev.revisionId)
                             }
                             aria-label={isExpanded ? 'Hide revision text' : 'Preview revision text'}
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[11px] font-medium text-[#434E72] inline-flex items-center gap-1 whitespace-nowrap"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-muted/60 hover:bg-studio-muted text-[11px] font-medium text-studio-ink-secondary inline-flex items-center gap-1 whitespace-nowrap"
                           >
                             <span>Preview</span>
                             {isExpanded ? (
@@ -976,7 +976,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                               type="button"
                               disabled={Boolean(restoringRevId)}
                               onClick={() => setConfirmRestoreId(rev.revisionId)}
-                              className="h-7 px-2 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#2F3B69] inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
+                              className="h-7 px-2 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-accent-ink inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
                             >
                               <RotateCcw className="w-3 h-3" aria-hidden="true" />
                               <span>Restore</span>
@@ -986,8 +986,8 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                       </div>
 
                       {isConfirming && (
-                        <div className="p-2 rounded border border-[#FCD34D] bg-[#FFFBEB] flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                          <span className="text-[#92400E] font-medium">
+                        <div className="p-2 rounded border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <span className="text-amber-800 dark:text-amber-300 font-medium">
                             Restore content & governance from {rev.version}? Current state stays saved in history.
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -995,7 +995,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                               type="button"
                               disabled={isRestoring}
                               onClick={() => setConfirmRestoreId(null)}
-                              className="h-6 px-2 rounded border border-[#D9DDEC] bg-white text-[#434E72] font-medium"
+                              className="h-6 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary font-medium"
                             >
                               Cancel
                             </button>
@@ -1003,7 +1003,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                               type="button"
                               disabled={isRestoring}
                               onClick={() => void handleConfirmRestore(rev.revisionId)}
-                              className="h-6 px-2.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white font-semibold"
+                              className="h-6 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white font-semibold"
                             >
                               {isRestoring ? 'Restoring...' : 'Confirm Restore'}
                             </button>
@@ -1012,7 +1012,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                       )}
 
                       {isExpanded && (
-                        <div className="p-2.5 rounded border border-[#E5E8F3] bg-[#F8F9FC] text-[11px] text-[#273257] whitespace-pre-wrap max-h-40 overflow-y-auto">
+                        <div className="p-2.5 rounded border border-studio-border bg-studio-muted/60 text-[11px] text-studio-ink whitespace-pre-wrap max-h-40 overflow-y-auto">
                           {rev.contentText || rev.summary}
                         </div>
                       )}
@@ -1028,37 +1028,37 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
       {/* Full Document Reader Modal */}
       {showFullReader && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#1B2340]/50"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/65"
           role="dialog"
           aria-modal="true"
           aria-labelledby="full-reader-title"
         >
           <div
-            className={`bg-white border border-[#D9DDEC] rounded-md w-full ${
+            className={`bg-studio-surface border border-studio-border rounded-md w-full ${
               hasRichPreview ? 'max-w-5xl h-[90vh]' : 'max-w-3xl max-h-[88vh]'
             } flex flex-col overflow-hidden`}
           >
-            <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-3.5 border-b border-[#E5E8F3] shrink-0">
+            <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-3.5 border-b border-studio-border shrink-0">
               <div className="min-w-0">
-                <div className="text-xs font-mono text-[#5E698E] tabular-nums">
+                <div className="text-xs font-mono text-studio-ink-muted tabular-nums">
                   {source.id} · {formatInfo.badge} · {source.version} · {source.propertyScope}
                   {source.pageCount ? ` · ${source.pageCount} pages` : ''}
                   {source.sheetCount ? ` · ${source.sheetCount} sheets` : ''}
                 </div>
-                <h2 id="full-reader-title" className="text-base font-bold text-[#1B2340] mt-0.5 truncate">
+                <h2 id="full-reader-title" className="text-base font-bold text-studio-ink mt-0.5 truncate">
                   {source.title}
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 {hasRichPreview && (
-                  <div className="inline-flex rounded border border-[#C2C8DF] bg-[#F8F9FC] p-0.5">
+                  <div className="inline-flex rounded border border-studio-border-strong bg-studio-muted/60 p-0.5">
                     <button
                       type="button"
                       onClick={() => setContentViewMode('preview')}
                       className={`h-7 px-2.5 rounded text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                         contentViewMode === 'preview'
-                          ? 'bg-[#2F3B69] text-white'
-                          : 'text-[#434E72] hover:text-[#1B2340]'
+                          ? 'bg-studio-accent text-white'
+                          : 'text-studio-ink-secondary hover:text-studio-ink'
                       }`}
                     >
                       <Eye className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1069,8 +1069,8 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                       onClick={() => setContentViewMode('text')}
                       className={`h-7 px-2.5 rounded text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                         contentViewMode === 'text'
-                          ? 'bg-[#2F3B69] text-white'
-                          : 'text-[#434E72] hover:text-[#1B2340]'
+                          ? 'bg-studio-accent text-white'
+                          : 'text-studio-ink-secondary hover:text-studio-ink'
                       }`}
                     >
                       <FileText className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1082,7 +1082,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleDownloadOriginalFile()}
-                    className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Download {formatInfo.badge}</span>
@@ -1095,7 +1095,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                       setShowFullReader(false);
                       setIsEditing(true);
                     }}
-                    className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
                     <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Edit Text</span>
@@ -1105,7 +1105,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                   type="button"
                   onClick={() => setShowFullReader(false)}
                   aria-label="Close document reader"
-                  className="w-8 h-8 inline-flex items-center justify-center rounded border border-[#D9DDEC] text-[#434E72] hover:bg-[#F8F9FC]"
+                  className="w-8 h-8 inline-flex items-center justify-center rounded border border-studio-border text-studio-ink-secondary hover:bg-studio-surface-hover"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -1122,9 +1122,9 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 className="flex-1 min-h-0"
               />
             ) : (
-              <div className="p-5 overflow-y-auto space-y-4 text-sm text-[#273257] leading-relaxed">
-                <div className="p-3 rounded border border-[#E5E8F3] bg-[#F8F9FC] text-xs text-[#434E72]">
-                  <strong className="text-[#1B2340]">Summary:</strong> {source.summary}
+              <div className="p-5 overflow-y-auto space-y-4 text-sm text-studio-ink leading-relaxed">
+                <div className="p-3 rounded border border-studio-border bg-studio-muted/60 text-xs text-studio-ink-secondary">
+                  <strong className="text-studio-ink">Summary:</strong> {source.summary}
                 </div>
                 <div className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
                   {source.contentText || source.summary}
@@ -1138,16 +1138,16 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
       {/* AI Assistance Modal */}
       {showAiModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B2340]/40"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60"
           role="dialog"
           aria-modal="true"
           aria-labelledby="ai-assist-modal-title"
         >
-          <div className="bg-white border border-[#D9DDEC] rounded-md w-full max-w-lg p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E8F3] pb-3">
+          <div className="bg-studio-surface border border-studio-border rounded-md w-full max-w-lg p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-studio-border pb-3">
               <div className="flex items-center gap-2">
-                <Wand2 className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-                <h2 id="ai-assist-modal-title" className="text-base font-bold text-[#1B2340]">
+                <Wand2 className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+                <h2 id="ai-assist-modal-title" className="text-base font-bold text-studio-ink">
                   AI Document Assistant
                 </h2>
               </div>
@@ -1155,20 +1155,20 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 type="button"
                 onClick={() => setShowAiModal(false)}
                 aria-label="Close AI assistant modal"
-                className="w-8 h-8 inline-flex items-center justify-center rounded border border-[#D9DDEC] text-[#434E72] hover:bg-[#F8F9FC]"
+                className="w-8 h-8 inline-flex items-center justify-center rounded border border-studio-border text-studio-ink-secondary hover:bg-studio-surface-hover"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
-            <p className="text-xs text-[#434E72] leading-relaxed">
+            <p className="text-xs text-studio-ink-secondary leading-relaxed">
               Draft proposed amendments to{' '}
-              <span className="font-semibold text-[#1B2340]">{source.title}</span>. Generated text
+              <span className="font-semibold text-studio-ink">{source.title}</span>. Generated text
               opens in the editor for your review before anything is saved.
             </p>
 
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-[#1B2340]">Quick Amendment Presets</div>
+              <div className="text-xs font-semibold text-studio-ink">Quick Amendment Presets</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {AI_PRESETS.map((preset) => (
                   <button
@@ -1176,7 +1176,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                     type="button"
                     disabled={aiLoading}
                     onClick={() => void handleRunAiAssist(preset.instruction)}
-                    className="text-left p-2.5 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] hover:border-[#BFC6E3] text-xs font-medium text-[#1B2340] transition-colors disabled:opacity-50"
+                    className="text-left p-2.5 rounded border border-studio-border bg-studio-muted/60 hover:bg-studio-muted hover:border-studio-border-strong text-xs font-medium text-studio-ink transition-colors disabled:opacity-50"
                   >
                     {preset.label}
                   </button>
@@ -1185,7 +1185,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
             </div>
 
             <div className="space-y-1.5 pt-2">
-              <label htmlFor="custom-ai-input" className="block text-xs font-semibold text-[#1B2340]">
+              <label htmlFor="custom-ai-input" className="block text-xs font-semibold text-studio-ink">
                 Or enter custom amendment instruction
               </label>
               <textarea
@@ -1195,16 +1195,16 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 value={aiInstruction}
                 onChange={(e) => setAiInstruction(e.target.value)}
                 placeholder="e.g. Add specific guidelines for after-hours emergency guest check-in..."
-                className="w-full p-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                className="w-full p-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E8F3]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-studio-border">
               <button
                 type="button"
                 disabled={aiLoading}
                 onClick={() => setShowAiModal(false)}
-                className="h-9 px-3.5 rounded border border-[#D9DDEC] bg-white text-[#434E72] hover:bg-[#F8F9FC] font-medium text-xs"
+                className="h-9 px-3.5 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary hover:bg-studio-surface-hover font-medium text-xs"
               >
                 Cancel
               </button>
@@ -1212,7 +1212,7 @@ export const KnowledgeSourceDetail: React.FC<KnowledgeSourceDetailProps> = ({
                 type="button"
                 disabled={aiLoading || !aiInstruction.trim()}
                 onClick={() => void handleRunAiAssist()}
-                className="h-9 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] font-semibold text-xs inline-flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+                className="h-9 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover text-white font-semibold text-xs inline-flex items-center gap-1.5 disabled:opacity-50 transition-colors"
               >
                 <Wand2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{aiLoading ? 'Drafting...' : 'Generate Draft'}</span>

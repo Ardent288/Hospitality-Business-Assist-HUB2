@@ -167,45 +167,45 @@ function isHighPriority(priority: ParkWorksPriority): boolean {
 function statusColorClass(status: string): string {
   switch (status) {
     case 'Completed':
-      return 'text-[#15803D]';
+      return 'text-emerald-700 dark:text-emerald-400';
     case 'In Progress':
-      return 'text-[#1D4ED8]';
+      return 'text-blue-700 dark:text-blue-400';
     case 'On Hold':
-      return 'text-[#B45309]';
+      return 'text-amber-700 dark:text-amber-400';
     case 'Planned':
-      return 'text-[#2F3B69]';
+      return 'text-studio-accent-ink';
     default:
-      return 'text-[#434E72]';
+      return 'text-studio-ink-secondary';
   }
 }
 
 function priorityColorClass(priority: ParkWorksPriority): string {
   switch (priority) {
     case 'Urgent':
-      return 'text-[#B91C1C] font-bold';
+      return 'text-red-700 dark:text-red-400 font-bold';
     case 'High':
-      return 'text-[#C2410C] font-semibold';
+      return 'text-orange-700 dark:text-orange-400 font-semibold';
     case 'Medium':
-      return 'text-[#2F3B69] font-medium';
+      return 'text-studio-accent-ink font-medium';
     default:
-      return 'text-[#5E698E]';
+      return 'text-studio-ink-muted';
   }
 }
 
 function occupancyBadgeClasses(status: SiteOperationalStatus): string {
   switch (status.primaryStatus) {
     case 'turnover':
-      return 'bg-[#F3E8FF] border-[#D8B4FE] text-[#7E22CE]';
+      return 'bg-purple-100 dark:bg-purple-950/60 border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-400';
     case 'arriving-pending':
-      return 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]';
+      return 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800/70 text-orange-700 dark:text-orange-400';
     case 'arriving-checked-in':
-      return 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]';
+      return 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400';
     case 'departing-due':
     case 'departing-checked-out':
-      return 'bg-[#F1F5F9] border-[#CBD5E1] text-[#475569]';
+      return 'bg-studio-muted border-studio-border-strong text-studio-ink-secondary';
     case 'occupied':
     default:
-      return 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]';
+      return 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400';
   }
 }
 
@@ -888,22 +888,22 @@ ${placemarks}
   };
 
   return (
-    <div className="lg:flex-1 lg:overflow-y-auto p-3 sm:p-5 bg-[#F4F5FA]">
+    <div className="lg:flex-1 lg:overflow-y-auto p-3 sm:p-5 bg-studio-canvas">
       <div className="max-w-7xl mx-auto space-y-4">
         {/* KPI Summary Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <button
             type="button"
             onClick={() => setScopeFilter('all')}
-            className={`text-left bg-white border rounded-md p-3.5 transition-colors ${
-              scopeFilter === 'all' ? 'border-[#2F3B69]' : 'border-[#D9DDEC] hover:bg-[#F8F9FC]'
+            className={`text-left bg-studio-surface border rounded-md p-3.5 transition-colors ${
+              scopeFilter === 'all' ? 'border-studio-accent' : 'border-studio-border hover:bg-studio-surface-hover'
             }`}
           >
-            <div className="text-[11px] font-semibold text-[#5E698E]">Total Mapped Features</div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#1B2340]">
+            <div className="text-[11px] font-semibold text-studio-ink-muted">Total Mapped Features</div>
+            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-studio-ink">
               {summary.total}
             </div>
-            <div className="mt-0.5 text-[11px] text-[#5E698E]">
+            <div className="mt-0.5 text-[11px] text-studio-ink-muted">
               {summary.customCount} custom ({summary.areaCount} areas) · {summary.scheduledCount}{' '}
               dated
             </div>
@@ -912,15 +912,15 @@ ${placemarks}
           <button
             type="button"
             onClick={() => setScopeFilter(scopeFilter === 'priority' ? 'all' : 'priority')}
-            className={`text-left bg-white border rounded-md p-3.5 transition-colors ${
-              scopeFilter === 'priority' ? 'border-[#C2410C]' : 'border-[#D9DDEC] hover:bg-[#F8F9FC]'
+            className={`text-left bg-studio-surface border rounded-md p-3.5 transition-colors ${
+              scopeFilter === 'priority' ? 'border-[#C2410C]' : 'border-studio-border hover:bg-studio-surface-hover'
             }`}
           >
-            <div className="text-[11px] font-semibold text-[#5E698E]">Open Priority Features</div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#C2410C]">
+            <div className="text-[11px] font-semibold text-studio-ink-muted">Open Priority Features</div>
+            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-orange-700 dark:text-orange-400">
               {summary.priorityCount}
             </div>
-            <div className="mt-0.5 text-[11px] text-[#5E698E]">
+            <div className="mt-0.5 text-[11px] text-studio-ink-muted">
               {summary.doneCount} marked done
             </div>
           </button>
@@ -928,28 +928,28 @@ ${placemarks}
           <button
             type="button"
             onClick={() => setScopeFilter(scopeFilter === 'occupied' ? 'all' : 'occupied')}
-            className={`text-left bg-white border rounded-md p-3.5 transition-colors ${
-              scopeFilter === 'occupied' ? 'border-[#DC2626]' : 'border-[#D9DDEC] hover:bg-[#F8F9FC]'
+            className={`text-left bg-studio-surface border rounded-md p-3.5 transition-colors ${
+              scopeFilter === 'occupied' ? 'border-red-600 dark:border-red-500' : 'border-studio-border hover:bg-studio-surface-hover'
             }`}
           >
-            <div className="text-[11px] font-semibold text-[#5E698E]">Live Guest &amp; Today Sites</div>
-            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#DC2626]">
+            <div className="text-[11px] font-semibold text-studio-ink-muted">Live Guest &amp; Today Sites</div>
+            <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-red-600 dark:text-red-400">
               {summary.occupiedCount}
             </div>
-            <div className="mt-0.5 text-[11px] text-[#5E698E]">
-              <span className="text-[#EA580C] font-semibold">{summary.arrivingCount} arriving</span> ·{' '}
-              <span className="text-[#475569] font-semibold">{summary.departingCount} departing</span>{' '}
+            <div className="mt-0.5 text-[11px] text-studio-ink-muted">
+              <span className="text-orange-600 dark:text-orange-400 font-semibold">{summary.arrivingCount} arriving</span> ·{' '}
+              <span className="text-studio-ink-secondary font-semibold">{summary.departingCount} departing</span>{' '}
               today
             </div>
           </button>
 
-          <div className="bg-white border border-[#D9DDEC] rounded-md p-3.5 flex flex-col justify-between gap-2">
-            <div className="text-[11px] font-semibold text-[#5E698E]">Add Point, Line or Area</div>
+          <div className="bg-studio-surface border border-studio-border rounded-md p-3.5 flex flex-col justify-between gap-2">
+            <div className="text-[11px] font-semibold text-studio-ink-muted">Add Point, Line or Area</div>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={onStartPlaceOnMap}
-                className="flex-1 h-8 px-2 rounded bg-[#2F3B69] hover:bg-[#242E54] text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap"
+                className="flex-1 h-8 px-2 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap"
               >
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Point</span>
@@ -975,7 +975,7 @@ ${placemarks}
               <button
                 type="button"
                 onClick={() => setShowAddForm((v) => !v)}
-                className="h-8 px-2 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[#2F3B69] text-[11px] font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap"
+                className="h-8 px-2 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted text-studio-accent-ink text-[11px] font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap"
                 title="Add point feature directly in list"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -989,14 +989,14 @@ ${placemarks}
         {showAddForm && (
           <form
             onSubmit={(e) => void handleQuickCreateSubmit(e)}
-            className="bg-white border border-[#2F3B69] rounded-md p-4 space-y-3 text-xs"
+            className="bg-studio-surface border border-studio-accent rounded-md p-4 space-y-3 text-xs"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#1B2340]">Add New Point Feature to List &amp; Map</h2>
+              <h2 className="text-sm font-bold text-studio-ink">Add New Point Feature to List &amp; Map</h2>
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="text-[#5E698E] hover:text-[#1B2340]"
+                className="text-studio-ink-muted hover:text-studio-ink"
                 aria-label="Close add feature form"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -1005,18 +1005,18 @@ ${placemarks}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
               <label className="space-y-1">
-                <span className="font-semibold text-[#434E72]">Code</span>
+                <span className="font-semibold text-studio-ink-secondary">Code</span>
                 <input
                   type="text"
                   maxLength={24}
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value)}
                   placeholder={`WK-${String(summary.customCount + 1).padStart(2, '0')}`}
-                  className="w-full h-8 px-2 rounded border border-[#D9DDEC] font-mono text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border font-mono text-studio-ink"
                 />
               </label>
               <label className="lg:col-span-2 space-y-1">
-                <span className="font-semibold text-[#434E72]">Feature Name</span>
+                <span className="font-semibold text-studio-ink-secondary">Feature Name</span>
                 <input
                   type="text"
                   required
@@ -1024,15 +1024,15 @@ ${placemarks}
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
                   placeholder="e.g. Replace water tap stand — Entrance 3"
-                  className="w-full h-8 px-2 rounded border border-[#D9DDEC] text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border text-studio-ink"
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#434E72]">Type</span>
+                <span className="font-semibold text-studio-ink-secondary">Type</span>
                 <select
                   value={newType}
                   onChange={(e) => setNewType(e.target.value as ParkWorksFeatureType)}
-                  className="w-full h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
                 >
                   {PARK_WORKS_FEATURE_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -1042,11 +1042,11 @@ ${placemarks}
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#434E72]">Status</span>
+                <span className="font-semibold text-studio-ink-secondary">Status</span>
                 <select
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as ParkWorksFeatureStatus)}
-                  className="w-full h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
                 >
                   {PARK_WORKS_FEATURE_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -1056,11 +1056,11 @@ ${placemarks}
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#434E72]">Priority</span>
+                <span className="font-semibold text-studio-ink-secondary">Priority</span>
                 <select
                   value={newPriority}
                   onChange={(e) => setNewPriority(e.target.value as ParkWorksPriority)}
-                  className="w-full h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
                 >
                   {PARK_WORKS_PRIORITIES.map((p) => (
                     <option key={p} value={p}>
@@ -1073,11 +1073,11 @@ ${placemarks}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
               <label className="lg:col-span-2 space-y-1">
-                <span className="font-semibold text-[#434E72]">Precinct</span>
+                <span className="font-semibold text-studio-ink-secondary">Precinct</span>
                 <select
                   value={newPrecinct}
                   onChange={(e) => setNewPrecinct(e.target.value)}
-                  className="w-full h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
                 >
                   <option value="Park-wide">Park-wide</option>
                   {precinctOptions.map((p) => (
@@ -1088,43 +1088,43 @@ ${placemarks}
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#434E72]">Latitude</span>
+                <span className="font-semibold text-studio-ink-secondary">Latitude</span>
                 <input
                   type="number"
                   step="0.000001"
                   required
                   value={newLat}
                   onChange={(e) => setNewLat(e.target.value)}
-                  className="w-full h-8 px-2 rounded border border-[#D9DDEC] font-mono tabular-nums text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border font-mono tabular-nums text-studio-ink"
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-semibold text-[#434E72]">Longitude</span>
+                <span className="font-semibold text-studio-ink-secondary">Longitude</span>
                 <input
                   type="number"
                   step="0.000001"
                   required
                   value={newLng}
                   onChange={(e) => setNewLng(e.target.value)}
-                  className="w-full h-8 px-2 rounded border border-[#D9DDEC] font-mono tabular-nums text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border font-mono tabular-nums text-studio-ink"
                 />
               </label>
               <label className="lg:col-span-2 space-y-1">
-                <span className="font-semibold text-[#434E72]">Notes</span>
+                <span className="font-semibold text-studio-ink-secondary">Notes</span>
                 <input
                   type="text"
                   maxLength={4000}
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
                   placeholder="Scope, materials, or contractor notes…"
-                  className="w-full h-8 px-2 rounded border border-[#D9DDEC] text-[#1B2340]"
+                  className="w-full h-8 px-2 rounded border border-studio-border text-studio-ink"
                 />
               </label>
             </div>
 
             {/* Schedule Visibility Dates */}
-            <div className="bg-[#F8F9FC] border border-[#D9DDEC] rounded p-3 flex flex-wrap items-center justify-between gap-3">
-              <label className="inline-flex items-center gap-2 font-semibold text-[#1B2340] cursor-pointer">
+            <div className="bg-studio-muted/60 border border-studio-border rounded p-3 flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex items-center gap-2 font-semibold text-studio-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={newNoDates}
@@ -1142,7 +1142,7 @@ ${placemarks}
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-[#434E72]">Start Date</span>
+                  <span className="text-[11px] font-semibold text-studio-ink-secondary">Start Date</span>
                   <input
                     type="date"
                     disabled={newNoDates}
@@ -1151,11 +1151,11 @@ ${placemarks}
                       setNewStartDate(e.target.value);
                       if (e.target.value) setNewNoDates(false);
                     }}
-                    className="h-7 px-2 rounded border border-[#D9DDEC] bg-white disabled:bg-[#EEF0F7] disabled:text-[#8E97B5] font-mono text-[11px]"
+                    className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink disabled:bg-studio-muted disabled:text-studio-ink-muted font-mono text-[11px]"
                   />
                 </label>
                 <label className="inline-flex items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-[#434E72]">Finish Date</span>
+                  <span className="text-[11px] font-semibold text-studio-ink-secondary">Finish Date</span>
                   <input
                     type="date"
                     disabled={newNoDates}
@@ -1164,7 +1164,7 @@ ${placemarks}
                       setNewEndDate(e.target.value);
                       if (e.target.value) setNewNoDates(false);
                     }}
-                    className="h-7 px-2 rounded border border-[#D9DDEC] bg-white disabled:bg-[#EEF0F7] disabled:text-[#8E97B5] font-mono text-[11px]"
+                    className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink disabled:bg-studio-muted disabled:text-studio-ink-muted font-mono text-[11px]"
                   />
                 </label>
               </div>
@@ -1177,7 +1177,7 @@ ${placemarks}
                   setShowAddForm(false);
                   onStartDrawAreaOnMap();
                 }}
-                className="text-[11px] font-semibold text-[#0F766E] hover:underline inline-flex items-center gap-1"
+                className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline inline-flex items-center gap-1"
               >
                 <Pentagon className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Need to outline a zone instead? Draw an Area on the Map →</span>
@@ -1186,14 +1186,14 @@ ${placemarks}
                 <button
                   type="button"
                   onClick={() => setShowAddForm(false)}
-                  className="h-8 px-3 rounded border border-[#D9DDEC] bg-white text-[#434E72] font-semibold"
+                  className="h-8 px-3 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingFeature}
-                  className="h-8 px-4 rounded bg-[#2F3B69] hover:bg-[#242E54] disabled:opacity-50 text-white font-semibold"
+                  className="h-8 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white font-semibold"
                 >
                   {creatingFeature ? 'Adding…' : 'Add Feature'}
                 </button>
@@ -1203,7 +1203,7 @@ ${placemarks}
         )}
 
         {/* Filter & Download Toolbar */}
-        <div className="bg-white border border-[#D9DDEC] rounded-md p-3.5 space-y-3 text-xs">
+        <div className="bg-studio-surface border border-studio-border rounded-md p-3.5 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -1211,13 +1211,13 @@ ${placemarks}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search code, feature name, guest, dates, notes…"
-                className="h-8 w-60 px-2.5 rounded border border-[#D9DDEC] text-[#1B2340]"
+                className="h-8 w-60 px-2.5 rounded border border-studio-border text-studio-ink"
               />
               <select
                 aria-label="Filter feature scope"
                 value={scopeFilter}
                 onChange={(e) => setScopeFilter(e.target.value)}
-                className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
               >
                 <option value="all">All Features ({features.length})</option>
                 <option value="none">No Features (Layers Only)</option>
@@ -1251,7 +1251,7 @@ ${placemarks}
                 aria-label="Filter status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
               >
                 <option value="All">All Statuses</option>
                 {PARK_BASE_FEATURE_STATUSES.map((s) => (
@@ -1264,7 +1264,7 @@ ${placemarks}
                 aria-label="Filter priority"
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
               >
                 <option value="All">All Priorities</option>
                 {PARK_WORKS_PRIORITIES.map((p) => (
@@ -1279,7 +1279,7 @@ ${placemarks}
                 onChange={(e) =>
                   setSortBy(e.target.value as 'priority' | 'code' | 'label' | 'status' | 'type')
                 }
-                className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-[#1B2340]"
+                className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink"
               >
                 <option value="priority">Sort: Priority &amp; Active First</option>
                 <option value="code">Sort: Code (A–Z / 1–9)</option>
@@ -1291,7 +1291,7 @@ ${placemarks}
 
             {/* Download Controls */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-[#5E698E] font-medium mr-1 whitespace-nowrap">
+              <span className="text-[11px] text-studio-ink-muted font-medium mr-1 whitespace-nowrap">
                 Download{' '}
                 {selectedFeatures.length > 0
                   ? `${selectedFeatures.length} selected`
@@ -1302,7 +1302,7 @@ ${placemarks}
                 type="button"
                 disabled={exportingXlsx || exportTargetFeatures.length === 0}
                 onClick={() => void handleDownloadExcel()}
-                className="h-8 px-2.5 rounded bg-[#2F3B69] hover:bg-[#242E54] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-8 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{exportingXlsx ? 'Building…' : 'Excel (.xlsx)'}</span>
@@ -1311,27 +1311,27 @@ ${placemarks}
                 type="button"
                 disabled={exportTargetFeatures.length === 0}
                 onClick={handleDownloadCsv}
-                className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-40 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-40 text-studio-ink text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
-                <Download className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                <Download className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                 <span>CSV</span>
               </button>
               <button
                 type="button"
                 disabled={exportTargetFeatures.length === 0}
                 onClick={handleDownloadKml}
-                className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-40 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-40 text-studio-ink text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
-                <Download className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                <Download className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                 <span>KML</span>
               </button>
               <button
                 type="button"
                 disabled={exportTargetFeatures.length === 0}
                 onClick={handleDownloadJson}
-                className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-40 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-40 text-studio-ink text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
-                <Download className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                <Download className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                 <span>JSON</span>
               </button>
             </div>
@@ -1339,9 +1339,9 @@ ${placemarks}
 
           {/* Bulk Selection Action Bar */}
           {selectedFeatures.length > 0 && (
-            <div className="pt-2.5 border-t border-[#E5E8F3] flex flex-wrap items-center justify-between gap-2">
+            <div className="pt-2.5 border-t border-studio-border flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-[#2F3B69] font-mono tabular-nums">
+                <span className="font-semibold text-studio-accent-ink font-mono tabular-nums">
                   {selectedFeatures.length} selected
                 </span>
                 <button
@@ -1355,7 +1355,7 @@ ${placemarks}
                       setBusyBulk(false);
                     }
                   }}
-                  className="h-7 px-2.5 rounded border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="h-7 px-2.5 rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Mark Done</span>
@@ -1371,7 +1371,7 @@ ${placemarks}
                       setBusyBulk(false);
                     }
                   }}
-                  className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#1B2340] font-semibold whitespace-nowrap"
+                  className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink font-semibold whitespace-nowrap"
                 >
                   Reopen
                 </button>
@@ -1386,7 +1386,7 @@ ${placemarks}
                       setBusyBulk(false);
                     }
                   }}
-                  className="h-7 px-2.5 rounded border border-[#FED7AA] bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#C2410C] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  className="h-7 px-2.5 rounded border border-orange-200 dark:border-orange-800/70 bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-950/60 text-orange-700 dark:text-orange-400 font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <Flag className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Mark Priority</span>
@@ -1402,7 +1402,7 @@ ${placemarks}
                       setBusyBulk(false);
                     }
                   }}
-                  className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#434E72] font-semibold whitespace-nowrap"
+                  className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary font-semibold whitespace-nowrap"
                 >
                   Clear Priority
                 </button>
@@ -1428,7 +1428,7 @@ ${placemarks}
                     <button
                       type="button"
                       onClick={() => setConfirmBulkDelete(false)}
-                      className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-[#434E72] font-semibold"
+                      className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary font-semibold"
                     >
                       Cancel
                     </button>
@@ -1438,7 +1438,7 @@ ${placemarks}
                     type="button"
                     disabled={busyBulk}
                     onClick={() => setConfirmBulkDelete(true)}
-                    className="h-7 px-2.5 rounded border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                    className="h-7 px-2.5 rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/60 text-red-700 dark:text-red-400 font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Delete Selected</span>
@@ -1451,7 +1451,7 @@ ${placemarks}
                   setSelectedIds(new Set());
                   setConfirmBulkDelete(false);
                 }}
-                className="text-[11px] font-semibold text-[#5E698E] hover:text-[#1B2340]"
+                className="text-[11px] font-semibold text-studio-ink-muted hover:text-studio-ink"
               >
                 Clear selection
               </button>
@@ -1460,16 +1460,16 @@ ${placemarks}
         </div>
 
         {/* Editable Feature List Table */}
-        <div className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-          <div className="px-4 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-[#1B2340]">
+        <div className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+          <div className="px-4 py-2.5 bg-studio-muted/60 border-b border-studio-border flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-bold text-studio-ink">
               Editable Park Feature List ({filteredFeatures.length} shown · Map Date {mapViewDate})
             </span>
             {deletedParkFeatures.length > 0 && (
               <button
                 type="button"
                 onClick={() => setShowDeletedDrawer((v) => !v)}
-                className="text-[11px] font-semibold text-[#2F3B69] hover:underline inline-flex items-center gap-1"
+                className="text-[11px] font-semibold text-studio-accent-ink hover:underline inline-flex items-center gap-1"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
                 <span>
@@ -1481,8 +1481,8 @@ ${placemarks}
           </div>
 
           {showDeletedDrawer && deletedParkFeatures.length > 0 && (
-            <div className="px-4 py-3 bg-[#FFFBEB] border-b border-[#FDE68A] space-y-2 text-xs">
-              <div className="font-semibold text-[#92400E]">
+            <div className="px-4 py-3 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/70 space-y-2 text-xs">
+              <div className="font-semibold text-amber-800 dark:text-amber-300">
                 Deleted Built-In Park Features (click Restore to bring back to the map &amp; list)
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1491,7 +1491,7 @@ ${placemarks}
                     key={df.id}
                     type="button"
                     onClick={() => void onRestoreParkFeature(df.id)}
-                    className="h-7 px-2.5 rounded border border-[#F59E0B] bg-white hover:bg-[#FEF3C7] text-[#92400E] text-[11px] font-semibold inline-flex items-center gap-1.5"
+                    className="h-7 px-2.5 rounded border border-[#F59E0B] bg-studio-surface hover:bg-amber-100 dark:hover:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1.5"
                   >
                     <RotateCcw className="w-3 h-3" aria-hidden="true" />
                     <span>
@@ -1504,14 +1504,14 @@ ${placemarks}
           )}
 
           {filteredFeatures.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#5E698E]">
+            <div className="p-8 text-center text-xs text-studio-ink-muted">
               No features match your current filters. Clear filters or add a new feature above.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-[#F8F9FC] border-b border-[#E5E8F3] text-[11px] text-[#5E698E]">
+                  <tr className="bg-studio-muted/60 border-b border-studio-border text-[11px] text-studio-ink-muted">
                     <th className="py-2.5 pl-4 pr-2 w-8">
                       <input
                         type="checkbox"
@@ -1534,7 +1534,7 @@ ${placemarks}
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF0F7]">
+                <tbody className="divide-y divide-studio-border">
                   {filteredFeatures.map((feature) => {
                     const isEditing = editingId === feature.id && editDraft !== null;
                     const isDone = feature.status === 'Completed';
@@ -1559,7 +1559,7 @@ ${placemarks}
                     if (isEditing && editDraft) {
                       const editNoDates = !editDraft.startDate && !editDraft.endDate;
                       return (
-                        <tr key={feature.id} className="bg-[#F8FAFF] align-top">
+                        <tr key={feature.id} className="bg-studio-accent-tint/50 align-top">
                           <td className="py-3 pl-4 pr-2" />
                           <td colSpan={8} className="py-3 px-3 space-y-2">
                             <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
@@ -1571,7 +1571,7 @@ ${placemarks}
                                   setEditDraft({ ...editDraft, code: e.target.value })
                                 }
                                 placeholder="Code"
-                                className="h-8 px-2 rounded border border-[#2F3B69] bg-white font-mono text-xs"
+                                className="h-8 px-2 rounded border border-studio-accent bg-studio-surface font-mono text-xs"
                               />
                               <input
                                 type="text"
@@ -1581,14 +1581,14 @@ ${placemarks}
                                   setEditDraft({ ...editDraft, label: e.target.value })
                                 }
                                 placeholder="Feature label"
-                                className="md:col-span-2 h-8 px-2 rounded border border-[#2F3B69] bg-white text-xs font-semibold"
+                                className="md:col-span-2 h-8 px-2 rounded border border-studio-accent bg-studio-surface text-xs font-semibold"
                               />
                               <select
                                 value={editDraft.categoryOrType}
                                 onChange={(e) =>
                                   setEditDraft({ ...editDraft, categoryOrType: e.target.value })
                                 }
-                                className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-xs"
+                                className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-xs"
                               >
                                 {(feature.kind === 'custom'
                                   ? PARK_WORKS_FEATURE_TYPES
@@ -1607,7 +1607,7 @@ ${placemarks}
                                     status: e.target.value as ParkBaseFeatureStatus,
                                   })
                                 }
-                                className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-xs"
+                                className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-xs"
                               >
                                 {(feature.kind === 'custom'
                                   ? PARK_WORKS_FEATURE_STATUSES
@@ -1626,7 +1626,7 @@ ${placemarks}
                                     priority: e.target.value as ParkWorksPriority,
                                   })
                                 }
-                                className="h-8 px-2 rounded border border-[#D9DDEC] bg-white text-xs"
+                                className="h-8 px-2 rounded border border-studio-border bg-studio-surface text-xs"
                               >
                                 {PARK_WORKS_PRIORITIES.map((p) => (
                                   <option key={p} value={p}>
@@ -1642,7 +1642,7 @@ ${placemarks}
                                 onChange={(e) =>
                                   setEditDraft({ ...editDraft, precinct: e.target.value })
                                 }
-                                className="md:col-span-2 h-8 px-2 rounded border border-[#D9DDEC] bg-white text-xs"
+                                className="md:col-span-2 h-8 px-2 rounded border border-studio-border bg-studio-surface text-xs"
                               >
                                 <option value="Park-wide">Park-wide</option>
                                 {precinctOptions.map((p) => (
@@ -1661,7 +1661,7 @@ ${placemarks}
                                     lat: Number.parseFloat(e.target.value) || editDraft.lat,
                                   })
                                 }
-                                className="h-8 px-2 rounded border border-[#D9DDEC] bg-white font-mono text-[11px] tabular-nums"
+                                className="h-8 px-2 rounded border border-studio-border bg-studio-surface font-mono text-[11px] tabular-nums"
                                 aria-label="Latitude"
                               />
                               <input
@@ -1674,7 +1674,7 @@ ${placemarks}
                                     lng: Number.parseFloat(e.target.value) || editDraft.lng,
                                   })
                                 }
-                                className="h-8 px-2 rounded border border-[#D9DDEC] bg-white font-mono text-[11px] tabular-nums"
+                                className="h-8 px-2 rounded border border-studio-border bg-studio-surface font-mono text-[11px] tabular-nums"
                                 aria-label="Longitude"
                               />
                               <input
@@ -1685,12 +1685,12 @@ ${placemarks}
                                   setEditDraft({ ...editDraft, notes: e.target.value })
                                 }
                                 placeholder="Feature notes…"
-                                className="md:col-span-2 h-8 px-2 rounded border border-[#D9DDEC] bg-white text-xs"
+                                className="md:col-span-2 h-8 px-2 rounded border border-studio-border bg-studio-surface text-xs"
                               />
                             </div>
 
-                            <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#D9DDEC] rounded px-2.5 py-1.5">
-                              <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1B2340] cursor-pointer">
+                            <div className="flex flex-wrap items-center justify-between gap-2 bg-studio-surface border border-studio-border rounded px-2.5 py-1.5">
+                              <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-studio-ink cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={editNoDates}
@@ -1714,7 +1714,7 @@ ${placemarks}
                                 <span>No dates (visible until removed)</span>
                               </label>
                               <div className="flex flex-wrap items-center gap-2">
-                                <label className="inline-flex items-center gap-1 text-[11px] text-[#434E72]">
+                                <label className="inline-flex items-center gap-1 text-[11px] text-studio-ink-secondary">
                                   <span>Start</span>
                                   <input
                                     type="date"
@@ -1722,10 +1722,10 @@ ${placemarks}
                                     onChange={(e) =>
                                       setEditDraft({ ...editDraft, startDate: e.target.value })
                                     }
-                                    className="h-7 px-1.5 rounded border border-[#D9DDEC] bg-white font-mono text-[11px]"
+                                    className="h-7 px-1.5 rounded border border-studio-border bg-studio-surface font-mono text-[11px]"
                                   />
                                 </label>
-                                <label className="inline-flex items-center gap-1 text-[11px] text-[#434E72]">
+                                <label className="inline-flex items-center gap-1 text-[11px] text-studio-ink-secondary">
                                   <span>Finish</span>
                                   <input
                                     type="date"
@@ -1733,7 +1733,7 @@ ${placemarks}
                                     onChange={(e) =>
                                       setEditDraft({ ...editDraft, endDate: e.target.value })
                                     }
-                                    className="h-7 px-1.5 rounded border border-[#D9DDEC] bg-white font-mono text-[11px]"
+                                    className="h-7 px-1.5 rounded border border-studio-border bg-studio-surface font-mono text-[11px]"
                                   />
                                 </label>
                               </div>
@@ -1745,7 +1745,7 @@ ${placemarks}
                                 type="button"
                                 disabled={isSaving}
                                 onClick={() => void saveInlineEdit(feature)}
-                                className="h-7 px-2.5 rounded bg-[#2F3B69] hover:bg-[#242E54] disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1"
+                                className="h-7 px-2.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1"
                               >
                                 <Save className="w-3 h-3" aria-hidden="true" />
                                 <span>{isSaving ? 'Saving…' : 'Save'}</span>
@@ -1756,7 +1756,7 @@ ${placemarks}
                                   setEditingId(null);
                                   setEditDraft(null);
                                 }}
-                                className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white text-[#434E72] text-[11px] font-semibold"
+                                className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary text-[11px] font-semibold"
                               >
                                 Cancel
                               </button>
@@ -1771,10 +1771,10 @@ ${placemarks}
                         key={feature.id}
                         className={`align-top transition-colors ${
                           isDone
-                            ? 'bg-[#F8FBF9] text-[#5E698E]'
+                            ? 'bg-emerald-50/60 dark:bg-emerald-950/25 text-studio-ink-muted'
                             : isPriority
-                            ? 'bg-[#FFFDF9] hover:bg-[#FFF8EB]'
-                            : 'hover:bg-[#F8F9FC]'
+                            ? 'bg-amber-50/60 dark:bg-amber-950/25 hover:bg-amber-50 dark:hover:bg-amber-950/50'
+                            : 'hover:bg-studio-surface-hover'
                         }`}
                       >
                         <td className="py-2.5 pl-4 pr-2">
@@ -1795,8 +1795,8 @@ ${placemarks}
                             title={isDone ? 'Mark as Not Done / Reopen' : 'Mark Feature as Done'}
                             className={`h-7 px-2 rounded border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors ${
                               isDone
-                                ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
-                                : 'bg-white border-[#D9DDEC] text-[#434E72] hover:border-[#15803D] hover:text-[#15803D]'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
+                                : 'bg-studio-surface border-studio-border text-studio-ink-secondary hover:border-emerald-600 dark:hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400'
                             }`}
                           >
                             {isDone ? (
@@ -1821,10 +1821,10 @@ ${placemarks}
                               }
                               className={`w-7 h-7 rounded border inline-flex items-center justify-center transition-colors ${
                                 feature.priority === 'Urgent'
-                                  ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                                  ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
                                   : feature.priority === 'High'
-                                  ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
-                                  : 'bg-white border-[#D9DDEC] text-[#7B84A6] hover:text-[#C2410C] hover:border-[#FED7AA]'
+                                  ? 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800/70 text-orange-700 dark:text-orange-400'
+                                  : 'bg-studio-surface border-studio-border text-studio-ink-muted hover:text-orange-700 dark:hover:text-orange-400 hover:border-orange-300 dark:hover:border-orange-700'
                               }`}
                             >
                               <Flag className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1849,7 +1849,7 @@ ${placemarks}
                                   notes: feature.notes,
                                 })
                               }
-                              className={`h-7 px-1.5 rounded border border-[#D9DDEC] bg-white text-[11px] ${priorityColorClass(
+                              className={`h-7 px-1.5 rounded border border-studio-border bg-studio-surface text-[11px] ${priorityColorClass(
                                 feature.priority
                               )}`}
                             >
@@ -1866,19 +1866,19 @@ ${placemarks}
                         <td className="py-2.5 px-3">
                           <div
                             className={`font-semibold leading-snug ${
-                              isDone ? 'line-through text-[#5E698E]' : 'text-[#1B2340]'
+                              isDone ? 'line-through text-studio-ink-muted' : 'text-studio-ink'
                             }`}
                           >
                             <span
                               className={`font-mono mr-1.5 ${
-                                feature.kind === 'custom' ? 'text-[#D97706]' : 'text-[#2F3B69]'
+                                feature.kind === 'custom' ? 'text-amber-600 dark:text-amber-400' : 'text-studio-accent-ink'
                               }`}
                             >
                               {feature.code}
                             </span>
                             {feature.label}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[#5E698E]">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-studio-ink-muted">
                             <span>
                               {feature.kind === 'custom'
                                 ? 'Custom Works'
@@ -1887,7 +1887,7 @@ ${placemarks}
                                 : 'Park Feature'}
                             </span>
                             {noteCount > 0 && (
-                              <span className="text-[#2F3B69] font-semibold">
+                              <span className="text-studio-accent-ink font-semibold">
                                 · {noteCount} note{noteCount === 1 ? '' : 's'}
                               </span>
                             )}
@@ -1904,26 +1904,26 @@ ${placemarks}
                         </td>
 
                         {/* Type / Shape */}
-                        <td className="py-2.5 px-3 text-[#434E72] whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-studio-ink-secondary whitespace-nowrap">
                           <div>{feature.categoryOrType}</div>
-                          <div className="text-[10px] text-[#5E698E] inline-flex items-center gap-1 mt-0.5">
+                          <div className="text-[10px] text-studio-ink-muted inline-flex items-center gap-1 mt-0.5">
                             {feature.geometryType === 'area' ? (
                               <>
-                                <Pentagon className="w-2.5 h-2.5 text-[#0F766E]" aria-hidden="true" />
-                                <span className="text-[#0F766E] font-semibold">
+                                <Pentagon className="w-2.5 h-2.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+                                <span className="text-teal-700 dark:text-teal-400 font-semibold">
                                   Area{areaSqM > 0 ? ` · ${areaSqM.toLocaleString()} m²` : ''}
                                 </span>
                               </>
                             ) : feature.geometryType === 'line' ? (
                               <>
-                                <Route className="w-2.5 h-2.5 text-[#0284C7]" aria-hidden="true" />
-                                <span className="text-[#0284C7] font-semibold">
+                                <Route className="w-2.5 h-2.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+                                <span className="text-sky-600 dark:text-sky-400 font-semibold">
                                   Line{lineMeters > 0 ? ` · ${lineMeters.toLocaleString()} m` : ''}
                                 </span>
                               </>
                             ) : (
                               <>
-                                <MapPin className="w-2.5 h-2.5 text-[#5E698E]" aria-hidden="true" />
+                                <MapPin className="w-2.5 h-2.5 text-studio-ink-muted" aria-hidden="true" />
                                 <span>Point</span>
                               </>
                             )}
@@ -1933,11 +1933,11 @@ ${placemarks}
                         {/* Assigned Dates / Auto-Visibility */}
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           {scheduleState === 'always' ? (
-                            <span className="text-[11px] text-[#5E698E]">Always visible</span>
+                            <span className="text-[11px] text-studio-ink-muted">Always visible</span>
                           ) : (
                             <div className="space-y-0.5">
-                              <div className="font-mono text-[11px] text-[#1B2340] inline-flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-[#2F3B69]" aria-hidden="true" />
+                              <div className="font-mono text-[11px] text-studio-ink inline-flex items-center gap-1">
+                                <Calendar className="w-3 h-3 text-studio-accent-ink" aria-hidden="true" />
                                 <span>
                                   {formatFeatureScheduleLabel(feature.startDate, feature.endDate)}
                                 </span>
@@ -1946,10 +1946,10 @@ ${placemarks}
                                 <span
                                   className={`text-[10px] font-semibold ${
                                     scheduleState === 'active'
-                                      ? 'text-[#15803D]'
+                                      ? 'text-emerald-700 dark:text-emerald-400'
                                       : scheduleState === 'upcoming'
-                                      ? 'text-[#1D4ED8]'
-                                      : 'text-[#92400E]'
+                                      ? 'text-blue-700 dark:text-blue-400'
+                                      : 'text-amber-800 dark:text-amber-300'
                                   }`}
                                 >
                                   {scheduleState === 'active'
@@ -1985,7 +1985,7 @@ ${placemarks}
                                 notes: feature.notes,
                               })
                             }
-                            className={`h-7 px-1.5 rounded border border-[#D9DDEC] bg-white text-[11px] font-semibold ${statusColorClass(
+                            className={`h-7 px-1.5 rounded border border-studio-border bg-studio-surface text-[11px] font-semibold ${statusColorClass(
                               feature.status
                             )}`}
                           >
@@ -2002,10 +2002,10 @@ ${placemarks}
 
                         {/* Precinct & GPS */}
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          <div className="text-[11px] text-[#1B2340] max-w-[180px] truncate">
+                          <div className="text-[11px] text-studio-ink max-w-[180px] truncate">
                             {feature.precinct}
                           </div>
-                          <div className="text-[10px] font-mono tabular-nums text-[#5E698E]">
+                          <div className="text-[10px] font-mono tabular-nums text-studio-ink-muted">
                             {feature.lat.toFixed(5)}, {feature.lng.toFixed(5)}
                           </div>
                         </td>
@@ -2013,7 +2013,7 @@ ${placemarks}
                         {/* Notes (Feature notes + Short Stay Arrival/Departure dates & notes) */}
                         <td className="py-2.5 px-3 max-w-[280px] space-y-1">
                           {feature.notes && (
-                            <p className="text-[11px] text-[#434E72] line-clamp-2 whitespace-pre-wrap">
+                            <p className="text-[11px] text-studio-ink-secondary line-clamp-2 whitespace-pre-wrap">
                               {feature.notes}
                             </p>
                           )}
@@ -2029,10 +2029,10 @@ ${placemarks}
                                   });
                                   const boxCls =
                                     entry.role === 'arriving'
-                                      ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#9A3412]'
+                                      ? 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800/70 text-orange-800 dark:text-orange-300'
                                       : entry.role === 'departing'
-                                      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#475569]'
-                                      : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]';
+                                      ? 'bg-studio-muted/60 border-studio-border-strong text-studio-ink-secondary'
+                                      : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-800 dark:text-red-300';
                                   return (
                                     <div
                                       key={entry.id}
@@ -2043,7 +2043,7 @@ ${placemarks}
                                         <div className="font-mono text-[9.5px]">{dateLine}</div>
                                       )}
                                       {entry.note && (
-                                        <div className="text-[#434E72] line-clamp-2">
+                                        <div className="text-studio-ink-secondary line-clamp-2">
                                           {entry.note}
                                         </div>
                                       )}
@@ -2054,7 +2054,7 @@ ${placemarks}
                             );
                           })()}
                           {!feature.notes && !occ && (
-                            <span className="text-[11px] text-[#9AA3C2]">—</span>
+                            <span className="text-[11px] text-studio-ink-muted">—</span>
                           )}
                         </td>
 
@@ -2075,7 +2075,7 @@ ${placemarks}
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-[#434E72] text-[11px] font-semibold"
+                                className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-studio-ink-secondary text-[11px] font-semibold"
                               >
                                 Cancel
                               </button>
@@ -2085,7 +2085,7 @@ ${placemarks}
                               <button
                                 type="button"
                                 onClick={() => beginInlineEdit(feature)}
-                                className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[#1B2340] text-[11px] font-semibold inline-flex items-center gap-1"
+                                className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-studio-ink text-[11px] font-semibold inline-flex items-center gap-1"
                               >
                                 <Edit3 className="w-3 h-3" aria-hidden="true" />
                                 <span>Edit</span>
@@ -2093,7 +2093,7 @@ ${placemarks}
                               <button
                                 type="button"
                                 onClick={() => onLocateOnMap(feature)}
-                                className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] text-[11px] font-semibold inline-flex items-center gap-1"
+                                className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-studio-accent-ink text-[11px] font-semibold inline-flex items-center gap-1"
                                 title="View on Google Map"
                               >
                                 <MapPin className="w-3 h-3" aria-hidden="true" />
@@ -2102,7 +2102,7 @@ ${placemarks}
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(feature.id)}
-                                className="h-7 w-7 rounded border border-[#D9DDEC] bg-white hover:border-[#FECACA] hover:bg-[#FEF2F2] text-[#5E698E] hover:text-[#B91C1C] inline-flex items-center justify-center"
+                                className="h-7 w-7 rounded border border-studio-border bg-studio-surface hover:border-red-300 dark:hover:border-red-700 hover:bg-red-50 dark:hover:bg-red-950/50 text-studio-ink-muted hover:text-red-700 dark:hover:text-red-400 inline-flex items-center justify-center"
                                 title={`Delete ${feature.label}`}
                                 aria-label={`Delete ${feature.label}`}
                               >

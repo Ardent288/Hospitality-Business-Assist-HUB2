@@ -207,8 +207,8 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`bg-white border-t px-3 sm:px-6 py-3 shrink-0 transition-colors ${
-        isDragOver ? 'border-[#2F3B69] bg-[#F4F5FA]' : 'border-[#D9DDEC]'
+      className={`bg-studio-surface border-t px-3 sm:px-6 py-3 shrink-0 transition-colors ${
+        isDragOver ? 'border-studio-accent bg-studio-canvas' : 'border-studio-border'
       }`}
     >
       <div className="max-w-3xl mx-auto space-y-2">
@@ -223,9 +223,9 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
         />
 
         {isDragOver && (
-          <div className="rounded border border-dashed border-[#2F3B69] bg-[#ECEDF7] px-3 py-2 text-xs font-semibold text-[#1B2340] flex items-center justify-between">
+          <div className="rounded border border-dashed border-studio-accent bg-studio-accent-tint px-3 py-2 text-xs font-semibold text-studio-ink flex items-center justify-between">
             <span>Drop files here to attach to chat &amp; auto-save into Knowledge Library</span>
-            <span className="text-[11px] font-normal text-[#434E72]">
+            <span className="text-[11px] font-normal text-studio-ink-secondary">
               PDF, Word, Excel, CSV, Text, Images
             </span>
           </div>
@@ -234,7 +234,7 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
         {attachmentError && (
           <div
             role="alert"
-            className="rounded border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C] flex items-center justify-between gap-2"
+            className="rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 px-3 py-2 text-xs text-red-700 dark:text-red-400 flex items-center justify-between gap-2"
           >
             <div className="flex items-center gap-2 min-w-0">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -244,7 +244,7 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
               type="button"
               onClick={onClearAttachmentError}
               aria-label="Dismiss attachment error"
-              className="text-[#B91C1C] hover:text-[#7F1D1D] p-0.5 shrink-0"
+              className="text-red-700 dark:text-red-400 hover:text-red-900 dark:hover:text-red-200 p-0.5 shrink-0"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -252,10 +252,10 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
         )}
 
         {(pendingAttachments.length > 0 || isUploadingFiles) && (
-          <div className="rounded border border-[#D9DDEC] bg-[#F8F9FC] px-3 py-2 space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#434E72]">
-              <div className="flex items-center gap-1.5 font-semibold text-[#1B2340]">
-                <BookCheck className="w-3.5 h-3.5 text-[#15803D] shrink-0" aria-hidden="true" />
+          <div className="rounded border border-studio-border bg-studio-muted/60 px-3 py-2 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-studio-ink-secondary">
+              <div className="flex items-center gap-1.5 font-semibold text-studio-ink">
+                <BookCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                 <span className="tabular-nums">
                   Reference files attached ({pendingAttachments.length}) · Auto-saved to Knowledge Library
                 </span>
@@ -264,7 +264,7 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                 <button
                   type="button"
                   onClick={onOpenKnowledgeLibrary}
-                  className="text-[11px] font-semibold text-[#2F3B69] hover:underline whitespace-nowrap shrink-0"
+                  className="text-[11px] font-semibold text-studio-accent-ink hover:underline whitespace-nowrap shrink-0"
                 >
                   View in Knowledge Library
                 </button>
@@ -272,33 +272,33 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
             </div>
 
             {isUploadingFiles && (
-              <div className="flex items-center gap-2 text-xs text-[#2F3B69] py-0.5">
+              <div className="flex items-center gap-2 text-xs text-studio-accent-ink py-0.5">
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
                 <span>Extracting reference data &amp; saving to Knowledge Library…</span>
               </div>
             )}
 
             {pendingAttachments.length > 0 && (
-              <ul className="divide-y divide-[#E5E8F3]">
+              <ul className="divide-y divide-studio-border">
                 {pendingAttachments.map((att) => (
                   <li
                     key={att.sourceId}
                     className="py-1 flex items-center justify-between gap-2 text-xs"
                   >
-                    <div className="min-w-0 flex flex-wrap items-center gap-1.5 text-[#1B2340]">
+                    <div className="min-w-0 flex flex-wrap items-center gap-1.5 text-studio-ink">
                       <span className="font-semibold truncate max-w-[240px] sm:max-w-[340px]">
                         {att.fileName}
                       </span>
-                      <span className="text-[#5E698E]" aria-hidden="true">
+                      <span className="text-studio-ink-muted" aria-hidden="true">
                         ·
                       </span>
-                      <span className="font-mono text-[11px] text-[#5E698E] tabular-nums">
+                      <span className="font-mono text-[11px] text-studio-ink-muted tabular-nums">
                         {formatBytes(att.sizeBytes)}
                       </span>
-                      <span className="text-[#5E698E]" aria-hidden="true">
+                      <span className="text-studio-ink-muted" aria-hidden="true">
                         ·
                       </span>
-                      <span className="font-mono text-[11px] text-[#15803D]">
+                      <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
                         [{att.citationId}] Saved ({att.approvalStatus})
                       </span>
                     </div>
@@ -307,7 +307,7 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                       onClick={() => onRemoveAttachment(att.sourceId)}
                       title="Remove from this message (remains saved in Knowledge Library)"
                       aria-label={`Remove ${att.fileName} from message`}
-                      className="p-1 rounded text-[#5E698E] hover:text-[#B91C1C] hover:bg-[#EEF0F7] shrink-0 transition-colors"
+                      className="p-1 rounded text-studio-ink-muted hover:text-red-700 dark:hover:text-red-400 hover:bg-studio-surface-hover shrink-0 transition-colors"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -341,7 +341,7 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                     : `Ask ${activeAgent.shortName} about ${activeProperty.name} (${activeIdentity.name})...`
                   : 'Ask HBA AI (current identity/property access is restricted)...'
               }
-              className="w-full resize-none rounded border border-[#C2C8DF] bg-[#F8F9FC] focus:bg-white px-3 py-2 text-sm text-[#1B2340] placeholder-[#5E698E] leading-snug"
+              className="w-full resize-none rounded border border-studio-border-strong bg-studio-muted/60 focus:bg-white px-3 py-2 text-sm text-studio-ink placeholder:text-studio-ink-muted leading-snug"
             />
           </div>
 
@@ -353,12 +353,12 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                 disabled={isStreaming || isUploadingFiles || !authorized}
                 onClick={() => fileInputRef.current?.click()}
                 title="Attach PDF, Word (.docx), Excel (.xlsx), CSV, text, or image files — automatically saved into Knowledge Library"
-                className="h-9 px-3 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] disabled:opacity-50 text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                className="h-9 px-3 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted disabled:opacity-50 text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
               >
                 {isUploadingFiles ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F3B69] shrink-0" aria-hidden="true" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-studio-accent-ink shrink-0" aria-hidden="true" />
                 ) : (
-                  <Paperclip className="w-3.5 h-3.5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                  <Paperclip className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
                 )}
                 <span>Attach File</span>
               </button>
@@ -374,34 +374,34 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                   title="Choose whether HBA AI should also compile a downloadable Word (.docx), Excel (.xlsx), or CSV report"
                   className={`h-9 px-3 rounded border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                     reportOutputMode !== 'auto'
-                      ? 'bg-[#ECEDF7] border-[#2F3B69] text-[#1B2340]'
-                      : 'bg-[#F8F9FC] border-[#C2C8DF] text-[#434E72] hover:bg-[#ECEDF7] hover:text-[#1B2340]'
+                      ? 'bg-studio-accent-tint border-studio-accent text-studio-ink'
+                      : 'bg-studio-muted/60 border-studio-border-strong text-studio-ink-secondary hover:bg-studio-muted hover:text-studio-ink'
                   }`}
                 >
                   {reportOutputMode === 'xlsx' || reportOutputMode === 'csv' ? (
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#15803D] shrink-0" aria-hidden="true" />
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                   ) : (
-                    <FileText className="w-3.5 h-3.5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                    <FileText className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
                   )}
                   <span>{activeReportOption.shortLabel}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#5E698E] shrink-0" aria-hidden="true" />
+                  <ChevronDown className="w-3.5 h-3.5 text-studio-ink-muted shrink-0" aria-hidden="true" />
                 </button>
 
                 {reportPickerOpen && (
                   <div
                     role="listbox"
                     aria-label="Choose report output format"
-                    className="absolute left-0 bottom-11 z-40 w-[320px] max-w-[92vw] rounded-md border border-[#C2C8DF] bg-white shadow-lg overflow-hidden"
+                    className="absolute left-0 bottom-11 z-40 w-[320px] max-w-[92vw] rounded-md border border-studio-border-strong bg-studio-surface shadow-lg overflow-hidden"
                   >
-                    <div className="px-3 py-2 bg-[#F8F9FC] border-b border-[#E5E8F3] flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-[#1B2340]">
+                    <div className="px-3 py-2 bg-studio-muted/60 border-b border-studio-border flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-studio-ink">
                         Report &amp; Document Output
                       </span>
-                      <span className="text-[10px] font-medium text-[#5E698E]">
+                      <span className="text-[10px] font-medium text-studio-ink-muted">
                         Ex-GST Standard
                       </span>
                     </div>
-                    <div className="divide-y divide-[#EEF0F7]">
+                    <div className="divide-y divide-studio-border">
                       {REPORT_OUTPUT_OPTIONS.map((opt) => {
                         const isSelected = opt.id === reportOutputMode;
                         return (
@@ -415,17 +415,17 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                               setReportPickerOpen(false);
                             }}
                             className={`w-full text-left px-3 py-2.5 transition-colors flex items-start justify-between gap-2 ${
-                              isSelected ? 'bg-[#ECEDF7]' : 'hover:bg-[#F8F9FC]'
+                              isSelected ? 'bg-studio-accent-tint' : 'hover:bg-studio-surface-hover'
                             }`}
                           >
                             <div className="min-w-0 flex-1">
-                              <div className="text-xs font-bold text-[#1B2340]">{opt.title}</div>
-                              <p className="mt-0.5 text-[11px] text-[#434E72] leading-snug">
+                              <div className="text-xs font-bold text-studio-ink">{opt.title}</div>
+                              <p className="mt-0.5 text-[11px] text-studio-ink-secondary leading-snug">
                                 {opt.description}
                               </p>
                             </div>
                             {isSelected && (
-                              <Check className="w-3.5 h-3.5 text-[#2F3B69] shrink-0 mt-0.5" aria-hidden="true" />
+                              <Check className="w-3.5 h-3.5 text-studio-accent-ink shrink-0 mt-0.5" aria-hidden="true" />
                             )}
                           </button>
                         );
@@ -446,31 +446,31 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                   aria-expanded={pickerOpen}
                   aria-haspopup="listbox"
                   title={`Active agent: ${activeAgent.name} (${activeAgent.costTier} · ${activeAgent.costLabel})`}
-                  className="h-9 px-2.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] disabled:opacity-60 text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  className="h-9 px-2.5 rounded border border-studio-border-strong bg-studio-muted/60 hover:bg-studio-muted disabled:opacity-60 text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
-                  <Bot className="w-3.5 h-3.5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                  <Bot className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
                   <span>{activeAgent.shortName}</span>
-                  <span className="font-mono text-[11px] font-bold text-[#2F3B69] tabular-nums">
+                  <span className="font-mono text-[11px] font-bold text-studio-accent-ink tabular-nums">
                     {activeAgent.costTier}
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#5E698E] shrink-0" aria-hidden="true" />
+                  <ChevronDown className="w-3.5 h-3.5 text-studio-ink-muted shrink-0" aria-hidden="true" />
                 </button>
 
                 {pickerOpen && (
                   <div
                     role="listbox"
                     aria-label="Choose AI agent ordered from cheapest to most expensive"
-                    className="absolute right-0 bottom-11 z-40 w-[330px] sm:w-[370px] max-w-[92vw] rounded-md border border-[#C2C8DF] bg-white shadow-lg overflow-hidden"
+                    className="absolute right-0 bottom-11 z-40 w-[330px] sm:w-[370px] max-w-[92vw] rounded-md border border-studio-border-strong bg-studio-surface shadow-lg overflow-hidden"
                   >
-                    <div className="px-3 py-2 bg-[#F8F9FC] border-b border-[#E5E8F3] flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-[#1B2340]">
+                    <div className="px-3 py-2 bg-studio-muted/60 border-b border-studio-border flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-studio-ink">
                         Select AI Agent
                       </span>
-                      <span className="text-[10px] font-medium text-[#5E698E]">
+                      <span className="text-[10px] font-medium text-studio-ink-muted">
                         Cheapest ($) → Most expensive ($$$$$$)
                       </span>
                     </div>
-                    <div className="max-h-[340px] overflow-y-auto divide-y divide-[#EEF0F7]">
+                    <div className="max-h-[340px] overflow-y-auto divide-y divide-studio-border">
                       {ASSISTANT_AGENTS.map((agent) => {
                         const isSelected = agent.id === activeAgent.id;
                         return (
@@ -484,24 +484,24 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                               setPickerOpen(false);
                             }}
                             className={`w-full text-left px-3 py-2.5 transition-colors flex items-start justify-between gap-2.5 ${
-                              isSelected ? 'bg-[#ECEDF7]' : 'hover:bg-[#F8F9FC]'
+                              isSelected ? 'bg-studio-accent-tint' : 'hover:bg-studio-surface-hover'
                             }`}
                           >
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-xs font-bold text-[#1B2340]">
+                                <span className="text-xs font-bold text-studio-ink">
                                   {agent.rank}. {agent.name}
                                 </span>
                                 {agent.recommended && (
-                                  <span className="text-[10px] font-semibold text-[#15803D]">
+                                  <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                                     Default
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-0.5 text-[11px] text-[#434E72] leading-snug">
+                              <p className="mt-0.5 text-[11px] text-studio-ink-secondary leading-snug">
                                 {agent.description}
                               </p>
-                              <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[#5E698E]">
+                              <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-studio-ink-muted">
                                 <span className="font-mono">{agent.modelId}</span>
                                 <span aria-hidden="true">·</span>
                                 <span>{agent.speedLabel}</span>
@@ -513,16 +513,16 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                               <span
                                 className={`font-mono text-xs font-bold tabular-nums ${
                                   agent.rank <= 2
-                                    ? 'text-[#15803D]'
+                                    ? 'text-emerald-700 dark:text-emerald-400'
                                     : agent.rank <= 4
-                                    ? 'text-[#2F3B69]'
-                                    : 'text-[#B45309]'
+                                    ? 'text-studio-accent-ink'
+                                    : 'text-amber-700 dark:text-amber-400'
                                 }`}
                               >
                                 {agent.costTier}
                               </span>
                               {isSelected && (
-                                <Check className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                                <Check className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                               )}
                             </div>
                           </button>
@@ -544,8 +544,8 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                 }
                 className={`h-9 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                   webSearchEnabled
-                    ? 'bg-[#ECEDF7] border-[#BFC6E3] text-[#2F3B69] font-semibold'
-                    : 'bg-[#F8F9FC] border-[#D9DDEC] text-[#5E698E] hover:text-[#1B2340]'
+                    ? 'bg-studio-accent-tint border-studio-border-strong text-studio-accent-ink font-semibold'
+                    : 'bg-studio-muted/60 border-studio-border text-studio-ink-muted hover:text-studio-ink'
                 }`}
               >
                 <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -570,8 +570,8 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
                   aria-label="Send message"
                   className={`h-9 px-4 rounded text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                     canSend
-                      ? 'bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF]'
-                      : 'bg-[#EEF0F7] text-[#7A84A8] border border-[#D9DDEC] cursor-not-allowed'
+                      ? 'bg-studio-accent hover:bg-studio-accent-hover text-white'
+                      : 'bg-studio-muted text-studio-ink-muted border border-studio-border cursor-not-allowed'
                   }`}
                 >
                   <Send className="w-3.5 h-3.5" aria-hidden="true" />
@@ -586,9 +586,9 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E698E]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-studio-ink-muted">
           <span>
-            Agent: <strong className="text-[#1B2340]">{activeAgent.name}</strong> ({activeAgent.costTier}) · Attached files auto-save to Knowledge Library
+            Agent: <strong className="text-studio-ink">{activeAgent.name}</strong> ({activeAgent.costTier}) · Attached files auto-save to Knowledge Library
           </span>
           <span>
             Reports: Word (.docx) · Excel (.xlsx) · CSV (.csv) · All Financials Ex-GST

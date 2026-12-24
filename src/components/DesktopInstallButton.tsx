@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Monitor, Share, X } from 'lucide-react';
+import { Download, Monitor, Share } from 'lucide-react';
+import { StudioButton, StudioDialog } from './studio';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -68,103 +69,77 @@ export const DesktopInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={() => void handleInstallClick()}
-        title="Install HBA AI as a Windows Desktop App"
-        className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded border border-[#C2C8DF] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-xs font-semibold text-[#2F3B69] whitespace-nowrap shrink-0 transition-colors"
+        title="Install HBA Hub as a Desktop or Mobile App"
+        className="w-full inline-flex items-center justify-between gap-2 h-8 px-2.5 rounded-md border border-studio-border bg-studio-muted/50 hover:bg-studio-muted text-xs font-semibold text-studio-ink whitespace-nowrap transition-colors"
       >
-        <Monitor className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">Install App</span>
-        <Download className="w-3 h-3 text-[#5E698E] shrink-0" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5">
+          <Monitor className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
+          <span>Install HBA Hub App</span>
+        </span>
+        <Download className="w-3.5 h-3.5 text-studio-ink-muted shrink-0" aria-hidden="true" />
       </button>
 
-      {showModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B2340]/40"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="install-modal-title"
-        >
-          <div className="bg-white border border-[#D9DDEC] rounded-md w-full max-w-md p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E8F3] pb-3">
-              <div className="flex items-center gap-2">
-                <Monitor className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-                <h2 id="install-modal-title" className="text-base font-bold text-[#1B2340]">
-                  {isIos
-                    ? 'Install HBA AI on iOS / iPadOS'
-                    : 'Install HBA AI on Windows Desktop'}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowModal(false)}
-                aria-label="Close install instructions"
-                className="w-8 h-8 inline-flex items-center justify-center rounded border border-[#D9DDEC] text-[#434E72] hover:bg-[#F8F9FC]"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            {isIos ? (
-              <div className="space-y-3 text-xs text-[#273257] leading-relaxed">
-                <p>
-                  Install HBA AI to your Home Screen for full-screen access and saved workspace
-                  preferences:
-                </p>
-                <ol className="list-decimal pl-5 space-y-1.5">
-                  <li>
-                    Tap the <strong className="text-[#1B2340]">Share</strong> button{' '}
-                    <Share className="inline w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" /> in
-                    Safari.
-                  </li>
-                  <li>
-                    Scroll down and select{' '}
-                    <strong className="text-[#1B2340]">Add to Home Screen</strong>.
-                  </li>
-                  <li>
-                    Tap <strong className="text-[#1B2340]">Add</strong> to confirm.
-                  </li>
-                </ol>
-              </div>
-            ) : (
-              <div className="space-y-3 text-xs text-[#273257] leading-relaxed">
-                <p className="text-[#434E72]">
-                  Install HBA AI as a standalone Windows desktop application with a dedicated window,
-                  taskbar shortcut, and automatic update prompts:
-                </p>
-                <ol className="list-decimal pl-5 space-y-1.5">
-                  <li>
-                    Open this app directly in{' '}
-                    <strong className="text-[#1B2340]">Microsoft Edge</strong> or{' '}
-                    <strong className="text-[#1B2340]">Google Chrome</strong> (if viewing inside an
-                    embedded preview, open it in a full browser tab first).
-                  </li>
-                  <li>
-                    Click the <strong className="text-[#1B2340]">Install</strong> icon in the
-                    address bar, or open the browser menu (
-                    <span className="font-mono bg-[#F4F5FA] px-1 rounded">...</span> /{' '}
-                    <span className="font-mono bg-[#F4F5FA] px-1 rounded">⋮</span>) and choose{' '}
-                    <strong className="text-[#1B2340]">Apps</strong> &rarr;{' '}
-                    <strong className="text-[#1B2340]">Install HBA AI</strong>.
-                  </li>
-                  <li>
-                    Choose <span className="italic">Pin to taskbar</span> or{' '}
-                    <span className="italic">Create desktop shortcut</span> when prompted.
-                  </li>
-                </ol>
-              </div>
-            )}
-
-            <div className="flex items-center justify-end pt-2 border-t border-[#E5E8F3]">
-              <button
-                type="button"
-                onClick={() => setShowModal(false)}
-                className="h-9 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] font-semibold text-xs transition-colors"
-              >
-                Got it
-              </button>
-            </div>
+      <StudioDialog
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title={isIos ? 'Install HBA Hub on iOS / iPadOS' : 'Install HBA Hub on Desktop'}
+        icon={<Monitor className="w-4 h-4" aria-hidden="true" />}
+        maxWidthClass="max-w-md"
+        footer={
+          <StudioButton variant="primary" onClick={() => setShowModal(false)}>
+            Got it
+          </StudioButton>
+        }
+      >
+        {isIos ? (
+          <div className="space-y-3 text-xs text-studio-ink-secondary leading-relaxed">
+            <p>
+              Install HBA Hub to your Home Screen for full-screen access and saved workspace
+              preferences:
+            </p>
+            <ol className="list-decimal pl-5 space-y-1.5">
+              <li>
+                Tap the <strong className="text-studio-ink">Share</strong> button{' '}
+                <Share className="inline w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />{' '}
+                in Safari.
+              </li>
+              <li>
+                Scroll down and select{' '}
+                <strong className="text-studio-ink">Add to Home Screen</strong>.
+              </li>
+              <li>
+                Tap <strong className="text-studio-ink">Add</strong> to confirm.
+              </li>
+            </ol>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="space-y-3 text-xs text-studio-ink-secondary leading-relaxed">
+            <p>
+              Install HBA Hub as a standalone desktop application with a dedicated window, taskbar
+              shortcut, and automatic update prompts:
+            </p>
+            <ol className="list-decimal pl-5 space-y-1.5">
+              <li>
+                Open this app directly in{' '}
+                <strong className="text-studio-ink">Microsoft Edge</strong> or{' '}
+                <strong className="text-studio-ink">Google Chrome</strong>.
+              </li>
+              <li>
+                Click the <strong className="text-studio-ink">Install</strong> icon in the address
+                bar, or open the browser menu (
+                <span className="font-mono bg-studio-muted px-1 rounded">...</span> /{' '}
+                <span className="font-mono bg-studio-muted px-1 rounded">⋮</span>) and choose{' '}
+                <strong className="text-studio-ink">Apps</strong> &rarr;{' '}
+                <strong className="text-studio-ink">Install HBA Hub</strong>.
+              </li>
+              <li>
+                Choose <span className="italic">Pin to taskbar</span> or{' '}
+                <span className="italic">Create desktop shortcut</span> when prompted.
+              </li>
+            </ol>
+          </div>
+        )}
+      </StudioDialog>
     </>
   );
 };

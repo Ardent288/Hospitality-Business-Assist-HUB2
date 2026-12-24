@@ -134,9 +134,9 @@ function renderAttachmentList(files: CommunicationAttachmentRef[] | undefined): 
         return (
           <li
             key={`${file.name}-${idx}`}
-            className="flex items-center gap-1.5 text-[11px] text-[#2F3B69]"
+            className="flex items-center gap-1.5 text-[11px] text-studio-accent-ink"
           >
-            <Paperclip className="w-3 h-3 shrink-0 text-[#5E698E]" aria-hidden="true" />
+            <Paperclip className="w-3 h-3 shrink-0 text-studio-ink-muted" aria-hidden="true" />
             {href ? (
               <a
                 href={href}
@@ -147,7 +147,7 @@ function renderAttachmentList(files: CommunicationAttachmentRef[] | undefined): 
                 {file.name}
               </a>
             ) : (
-              <span className="truncate max-w-[260px] text-[#434E72]">{file.name}</span>
+              <span className="truncate max-w-[260px] text-studio-ink-secondary">{file.name}</span>
             )}
           </li>
         );
@@ -728,13 +728,13 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
 
   if (!canView) {
     return (
-      <div className="flex-1 overflow-y-auto p-6 bg-[#F4F5FA]">
-        <div className="max-w-xl mx-auto bg-white border border-[#D9DDEC] rounded-md p-6 space-y-2">
-          <div className="flex items-center gap-2 text-[#1B2340] font-semibold text-sm">
-            <Lock className="w-4 h-4 text-[#B91C1C]" aria-hidden="true" />
+      <div className="flex-1 overflow-y-auto p-6 bg-studio-canvas">
+        <div className="max-w-xl mx-auto bg-studio-surface border border-studio-border rounded-md p-6 space-y-2">
+          <div className="flex items-center gap-2 text-studio-ink font-semibold text-sm">
+            <Lock className="w-4 h-4 text-red-700 dark:text-red-400" aria-hidden="true" />
             <span>{pageTitle} Restricted</span>
           </div>
-          <p className="text-xs text-[#434E72]">
+          <p className="text-xs text-studio-ink-secondary">
             {denialReason ?? `You do not have permission to view ${pageTitle} for this property.`}
           </p>
         </div>
@@ -745,31 +745,31 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
   const effectiveMode = isFullApp ? 'live' : mirrorMode;
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F4F5FA] overflow-hidden">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-studio-canvas overflow-hidden">
       {/* Top Workspace Header */}
-      <div className="bg-white border-b border-[#D9DDEC] px-5 py-3.5 shrink-0">
+      <div className="bg-studio-surface border-b border-studio-border px-5 py-3.5 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               {isOffice ? (
-                <MessagesSquare className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                <MessagesSquare className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
               ) : isMaintenance ? (
-                <Wrench className="w-4 h-4 text-[#2F3B69] shrink-0" aria-hidden="true" />
+                <Wrench className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
               ) : (
-                <Globe className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
+                <Globe className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
               )}
-              <h1 className="text-base font-bold text-[#1B2340] tracking-tight truncate">
+              <h1 className="text-base font-bold text-studio-ink tracking-tight truncate">
                 {pageTitle}
               </h1>
             </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5E698E]">
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-studio-ink-muted">
               <span>
                 Master source:{' '}
                 <a
                   href={safeMasterUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-[#2F3B69] hover:underline"
+                  className="font-mono text-studio-accent-ink hover:underline"
                 >
                   bscp-navigator.ai.studio
                 </a>{' '}
@@ -800,7 +800,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
               <div
                 role="tablist"
                 aria-label={`${pageTitle} view mode`}
-                className="inline-flex items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC]"
+                className="inline-flex items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border"
               >
                 <button
                   type="button"
@@ -809,13 +809,13 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   onClick={() => setMirrorMode('data')}
                   className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     effectiveMode === 'data'
-                      ? 'bg-white text-[#1B2340] shadow-xs'
-                      : 'text-[#434E72] hover:text-[#1B2340]'
+                      ? 'bg-studio-surface text-studio-ink shadow-xs'
+                      : 'text-studio-ink-secondary hover:text-studio-ink'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{isOffice ? 'Office Data View' : 'Maintenance Data View'}</span>
-                  <span className="font-mono tabular-nums text-[11px] text-[#5E698E]">
+                  <span className="font-mono tabular-nums text-[11px] text-studio-ink-muted">
                     ({scopedTotalCount})
                   </span>
                 </button>
@@ -826,8 +826,8 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   onClick={() => setMirrorMode('live')}
                   className={`h-7 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     effectiveMode === 'live'
-                      ? 'bg-white text-[#1B2340] shadow-xs'
-                      : 'text-[#434E72] hover:text-[#1B2340]'
+                      ? 'bg-studio-surface text-studio-ink shadow-xs'
+                      : 'text-studio-ink-secondary hover:text-studio-ink'
                   }`}
                 >
                   <Globe className="w-3.5 h-3.5" aria-hidden="true" />
@@ -842,7 +842,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   type="button"
                   disabled={busyAction !== null}
                   onClick={() => void handleCheckEmailNow()}
-                  className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50 transition-colors"
+                  className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50 transition-colors"
                 >
                   {busyAction === 'sync' ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -856,7 +856,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   type="button"
                   disabled={busyAction !== null}
                   onClick={() => void handleConnectGmail()}
-                  className="h-8 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50 transition-colors"
+                  className="h-8 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50 transition-colors"
                 >
                   {busyAction === 'sync' ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -873,8 +873,8 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
               rel="noopener noreferrer"
               className={`h-8 px-3 rounded text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                 isFullApp
-                  ? 'bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF]'
-                  : 'border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#1B2340]'
+                  ? 'bg-studio-accent hover:bg-studio-accent-hover text-white'
+                  : 'border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink'
               }`}
             >
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -885,11 +885,11 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
 
         {/* Email JSON Auto-Update Schedule Strip (Office & Maintenance) */}
         {!isFullApp && (
-          <div className="mt-3 pt-3 border-t border-[#E5E8F3] space-y-3">
+          <div className="mt-3 pt-3 border-t border-studio-border space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[#434E72]">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B2340]">
-                  <Mail className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-studio-ink-secondary">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-studio-ink">
+                  <Mail className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                   <span>
                     Email JSON Sync ({targetInboxAddress}):{' '}
                     {mirror?.autoSyncEnabled
@@ -898,7 +898,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   </span>
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#2F3B69]">
+                <span className="inline-flex items-center gap-1 font-mono tabular-nums text-studio-accent-ink">
                   <Clock className="w-3 h-3" aria-hidden="true" />
                   <span>
                     Next check:{' '}
@@ -912,8 +912,8 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   <span
                     className={
                       connectedEmailMatchesInbox
-                        ? 'text-[#15803D] font-medium'
-                        : 'text-[#B45309] font-medium'
+                        ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                        : 'text-amber-700 dark:text-amber-400 font-medium'
                     }
                   >
                     {connectedEmail
@@ -923,14 +923,14 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                       : 'Gmail connected'}
                   </span>
                 ) : (
-                  <span className="text-[#B45309] font-medium">
+                  <span className="text-amber-700 dark:text-amber-400 font-medium">
                     Gmail not connected — click Connect Gmail
                   </span>
                 )}
                 {mirror?.lastEmailSubject && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#5E698E] truncate max-w-[300px]">
+                    <span className="text-studio-ink-muted truncate max-w-[300px]">
                       Last email: {mirror.lastEmailSubject}
                     </span>
                   </>
@@ -946,7 +946,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   disabled={busyAction !== null}
                   value={mirror?.autoSyncIntervalMinutes ?? 30}
                   onChange={(e) => void handleChangeInterval(Number(e.target.value))}
-                  className="h-7 px-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] text-xs font-medium text-[#1B2340] tabular-nums"
+                  className="h-7 px-2 rounded border border-studio-border bg-studio-muted/60 text-xs font-medium text-studio-ink tabular-nums"
                 >
                   <option value={5}>Every 5 min</option>
                   <option value={15}>Every 15 min</option>
@@ -960,8 +960,8 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   onClick={() => void handleToggleAutoSync(!(mirror?.autoSyncEnabled ?? true))}
                   className={`h-7 px-2.5 rounded border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     mirror?.autoSyncEnabled
-                      ? 'border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D] hover:bg-[#DCFCE7]'
-                      : 'border-[#D9DDEC] bg-white text-[#434E72] hover:bg-[#F8F9FC]'
+                      ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/60'
+                      : 'border-studio-border bg-studio-surface text-studio-ink-secondary hover:bg-studio-surface-hover'
                   }`}
                 >
                   {mirror?.autoSyncEnabled ? 'Auto-Check: On' : 'Auto-Check: Off'}
@@ -970,9 +970,9 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                 <button
                   type="button"
                   onClick={() => setShowJsonConfig((prev) => !prev)}
-                  className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-xs font-medium text-[#1B2340] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                  className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-xs font-medium text-studio-ink inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                 >
-                  <Settings2 className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                  <Settings2 className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                   <span>Email &amp; Source</span>
                 </button>
               </div>
@@ -981,13 +981,13 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
             {showJsonConfig && (
               <form
                 onSubmit={(e) => void handleSaveJsonSourceAndSync(e)}
-                className="bg-[#F8F9FC] border border-[#D9DDEC] rounded p-3.5 space-y-3 text-xs"
+                className="bg-studio-muted/60 border border-studio-border rounded p-3.5 space-y-3 text-xs"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label
                       htmlFor="bscp-gmail-inbox-input"
-                      className="block font-semibold text-[#1B2340]"
+                      className="block font-semibold text-studio-ink"
                     >
                       Gmail Inbox Receiving BSCP JSON Exports
                     </label>
@@ -997,18 +997,18 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                       value={gmailInboxDraft}
                       onChange={(e) => setGmailInboxDraft(e.target.value)}
                       placeholder="admin.hbahub@gmail.com"
-                      className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white font-mono text-xs text-[#1B2340] focus:outline-none focus:border-[#2F3B69]"
+                      className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface font-mono text-xs text-studio-ink focus:outline-none focus:border-studio-accent"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                      <p className="text-[11px] text-[#5E698E]">
+                      <p className="text-[11px] text-studio-ink-muted">
                         Send Office &amp; Maintenance `.json` files (attachment or inline JSON) to{' '}
-                        <span className="font-mono text-[#1B2340]">{gmailInboxDraft || 'admin.hbahub@gmail.com'}</span>.
+                        <span className="font-mono text-studio-ink">{gmailInboxDraft || 'admin.hbahub@gmail.com'}</span>.
                       </p>
                       <button
                         type="button"
                         disabled={busyAction !== null}
                         onClick={() => void handleConnectGmail()}
-                        className="text-[11px] font-semibold text-[#2F3B69] hover:underline whitespace-nowrap"
+                        className="text-[11px] font-semibold text-studio-accent-ink hover:underline whitespace-nowrap"
                       >
                         {workspaceConnected ? 'Switch Gmail Account' : 'Connect Gmail'}
                       </button>
@@ -1018,7 +1018,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   <div className="space-y-1">
                     <label
                       htmlFor="bscp-json-url-input"
-                      className="block font-semibold text-[#1B2340]"
+                      className="block font-semibold text-studio-ink"
                     >
                       Optional Fallback JSON Link ({isOffice ? 'Office' : 'Maintenance'})
                     </label>
@@ -1028,30 +1028,30 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                       value={jsonUrlDraft}
                       onChange={(e) => setJsonUrlDraft(e.target.value)}
                       placeholder="Optional direct JSON URL (leave blank to use Gmail emails)"
-                      className="w-full h-8 px-2.5 rounded border border-[#C2C8DF] bg-white font-mono text-xs text-[#1B2340] focus:outline-none focus:border-[#2F3B69]"
+                      className="w-full h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface font-mono text-xs text-studio-ink focus:outline-none focus:border-studio-accent"
                     />
-                    <p className="text-[11px] text-[#5E698E]">
+                    <p className="text-[11px] text-studio-ink-muted">
                       Leave blank when using emailed JSON files. Both Office and Maintenance tabs auto-classify emailed `.json` attachments.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span className="text-[11px] text-[#5E698E]">
+                  <span className="text-[11px] text-studio-ink-muted">
                     Tip: HBA AI Hub checks {gmailInboxDraft || 'admin.hbahub@gmail.com'} automatically every {mirror?.autoSyncIntervalMinutes ?? 30} min and skips emails already imported.
                   </span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setShowJsonConfig(false)}
-                      className="h-8 px-3 rounded border border-[#D9DDEC] bg-white text-xs font-medium text-[#434E72]"
+                      className="h-8 px-3 rounded border border-studio-border bg-studio-surface text-xs font-medium text-studio-ink-secondary"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={busyAction !== null}
-                      className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold disabled:opacity-50"
+                      className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold disabled:opacity-50"
                     >
                       Save &amp; Check Email
                     </button>
@@ -1069,10 +1069,10 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
           role={notice.tone === 'error' ? 'alert' : 'status'}
           className={`px-5 py-2.5 border-b text-xs flex items-center justify-between gap-3 shrink-0 ${
             notice.tone === 'error'
-              ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+              ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
               : notice.tone === 'success'
-              ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
-              : 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]'
+              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
+              : 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-400'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -1096,17 +1096,17 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
       {/* MODE 1: LIVE EMBEDDED FRAME */}
       {effectiveMode === 'live' ? (
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          <div className="bg-[#F8F9FC] border-b border-[#D9DDEC] px-5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0 text-xs text-[#434E72]">
-              <Link2 className="w-3.5 h-3.5 text-[#5E698E] shrink-0" aria-hidden="true" />
-              <span className="font-medium text-[#1B2340] whitespace-nowrap">
+          <div className="bg-studio-muted/60 border-b border-studio-border px-5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0 text-xs text-studio-ink-secondary">
+              <Link2 className="w-3.5 h-3.5 text-studio-ink-muted shrink-0" aria-hidden="true" />
+              <span className="font-medium text-studio-ink whitespace-nowrap">
                 {isOffice
                   ? 'Office Mirror Link:'
                   : isMaintenance
                   ? 'Maintenance Mirror Link:'
                   : 'Whole App Mirror Link:'}
               </span>
-              <span className="font-mono text-[11px] text-[#2F3B69] truncate max-w-[440px]">
+              <span className="font-mono text-[11px] text-studio-accent-ink truncate max-w-[440px]">
                 {safeMasterUrl}
               </span>
             </div>
@@ -1129,12 +1129,12 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                     value={urlDraft}
                     onChange={(e) => setUrlDraft(e.target.value)}
                     placeholder={DEFAULT_URLS[scope]}
-                    className="h-7 w-72 px-2 rounded border border-[#C2C8DF] bg-white text-xs font-mono text-[#1B2340] focus:outline-none focus:border-[#2F3B69]"
+                    className="h-7 w-72 px-2 rounded border border-studio-border-strong bg-studio-surface text-xs font-mono text-studio-ink focus:outline-none focus:border-studio-accent"
                   />
                   <button
                     type="submit"
                     disabled={busyAction !== null}
-                    className="h-7 px-2.5 rounded bg-[#2F3B69] text-white text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
+                    className="h-7 px-2.5 rounded bg-studio-accent text-white text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
                   >
                     Save
                   </button>
@@ -1144,7 +1144,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                       setUrlDraft(safeMasterUrl);
                       setEditingUrl(false);
                     }}
-                    className="h-7 px-2 rounded border border-[#D9DDEC] bg-white text-xs text-[#434E72] whitespace-nowrap shrink-0"
+                    className="h-7 px-2 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink-secondary whitespace-nowrap shrink-0"
                   >
                     Cancel
                   </button>
@@ -1154,7 +1154,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   <button
                     type="button"
                     onClick={() => setEditingUrl(true)}
-                    className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-xs font-medium text-[#434E72] whitespace-nowrap shrink-0"
+                    className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-xs font-medium text-studio-ink-secondary whitespace-nowrap shrink-0"
                   >
                     Edit Link
                   </button>
@@ -1164,7 +1164,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                       setIframeLoaded(false);
                       setIframeKey((k) => k + 1);
                     }}
-                    className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-xs font-medium text-[#1B2340] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                    className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-xs font-medium text-studio-ink inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                   >
                     <RefreshCw className="w-3 h-3" aria-hidden="true" />
                     <span>Reload</span>
@@ -1174,10 +1174,10 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
             </div>
           </div>
 
-          <div className="flex-1 relative min-h-0 bg-white">
+          <div className="flex-1 relative min-h-0 bg-studio-surface">
             {!iframeLoaded && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#F8F9FC] text-xs text-[#5E698E] z-10 pointer-events-none">
-                <Loader2 className="w-5 h-5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-studio-muted/60 text-xs text-studio-ink-muted z-10 pointer-events-none">
+                <Loader2 className="w-5 h-5 animate-spin text-studio-accent-ink" aria-hidden="true" />
                 <span>Connecting live frame to {safeMasterUrl}…</span>
               </div>
             )}
@@ -1186,15 +1186,15 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
               src={safeMasterUrl}
               title={`BSCP Navigator — ${pageTitle}`}
               onLoad={() => setIframeLoaded(true)}
-              className="w-full h-full border-0 bg-white"
+              className="w-full h-full border-0 bg-studio-surface"
               allow="clipboard-read; clipboard-write"
               referrerPolicy="strict-origin-when-cross-origin"
             />
           </div>
 
-          <div className="bg-white border-t border-[#D9DDEC] px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E698E] shrink-0">
+          <div className="bg-studio-surface border-t border-studio-border px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-studio-ink-muted shrink-0">
             <span>
-              <strong className="text-[#1B2340]">BSCP Navigator</strong> is the master system.
+              <strong className="text-studio-ink">BSCP Navigator</strong> is the master system.
               {!isFullApp && ' Switch back to Data View to inspect auto-synced JSON records.'}
             </span>
             <div className="flex items-center gap-3 shrink-0">
@@ -1202,7 +1202,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                 <button
                   type="button"
                   onClick={() => setMirrorMode('data')}
-                  className="font-semibold text-[#2F3B69] hover:underline whitespace-nowrap"
+                  className="font-semibold text-studio-accent-ink hover:underline whitespace-nowrap"
                 >
                   Back to {isOffice ? 'Office Data View' : 'Maintenance Data View'}
                 </button>
@@ -1211,7 +1211,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                 href={safeMasterUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#15803D] hover:underline whitespace-nowrap"
+                className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap"
               >
                 Open Full Window
               </a>
@@ -1222,7 +1222,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
         /* MODE 2: READ-ONLY 1-TO-1 JSON DATA VIEW (OFFICE OR MAINTENANCE ONLY) */
         <div
           className={`flex-1 overflow-y-auto p-5 space-y-5 ${
-            dragActive ? 'ring-2 ring-inset ring-[#2F3B69] bg-[#EFF6FF]/40' : ''
+            dragActive ? 'ring-2 ring-inset ring-studio-accent bg-blue-50/50 dark:bg-blue-950/30' : ''
           }`}
           onDragOver={(e) => {
             e.preventDefault();
@@ -1240,60 +1240,60 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
           <div className="max-w-7xl mx-auto space-y-5">
             {/* 4-Column Tabular KPI Strip */}
             <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="bg-white border border-[#D9DDEC] rounded-md p-4">
-                <div className="text-xs text-[#5E698E]">
+              <div className="bg-studio-surface border border-studio-border rounded-md p-4">
+                <div className="text-xs text-studio-ink-muted">
                   {isOffice ? 'Office Entries' : 'Maintenance Entries'}
                 </div>
-                <div className="mt-1 text-2xl font-bold text-[#1B2340] font-mono tabular-nums">
+                <div className="mt-1 text-2xl font-bold text-studio-ink font-mono tabular-nums">
                   {scopedTotalCount}
                 </div>
-                <div className="mt-1 text-xs text-[#5E698E]">Synced from BSCP JSON</div>
+                <div className="mt-1 text-xs text-studio-ink-muted">Synced from BSCP JSON</div>
               </div>
 
-              <div className="bg-white border border-[#D9DDEC] rounded-md p-4">
-                <div className="text-xs text-[#5E698E]">Not Completed</div>
+              <div className="bg-studio-surface border border-studio-border rounded-md p-4">
+                <div className="text-xs text-studio-ink-muted">Not Completed</div>
                 <div
                   className={`mt-1 text-2xl font-bold font-mono tabular-nums ${
-                    scopedOpenCount > 0 ? 'text-[#B45309]' : 'text-[#1B2340]'
+                    scopedOpenCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-studio-ink'
                   }`}
                 >
                   {scopedOpenCount}
                 </div>
-                <div className="mt-1 text-xs text-[#5E698E]">Awaiting completion</div>
+                <div className="mt-1 text-xs text-studio-ink-muted">Awaiting completion</div>
               </div>
 
-              <div className="bg-white border border-[#D9DDEC] rounded-md p-4">
-                <div className="text-xs text-[#5E698E]">Completed</div>
-                <div className="mt-1 text-2xl font-bold text-[#15803D] font-mono tabular-nums">
+              <div className="bg-studio-surface border border-studio-border rounded-md p-4">
+                <div className="text-xs text-studio-ink-muted">Completed</div>
+                <div className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
                   {scopedDoneCount}
                 </div>
-                <div className="mt-1 text-xs text-[#5E698E]">Marked completed in BSCP</div>
+                <div className="mt-1 text-xs text-studio-ink-muted">Marked completed in BSCP</div>
               </div>
 
-              <div className="bg-white border border-[#D9DDEC] rounded-md p-4">
-                <div className="text-xs text-[#5E698E]">With Replies / Files</div>
-                <div className="mt-1 text-2xl font-bold text-[#1B2340] font-mono tabular-nums">
+              <div className="bg-studio-surface border border-studio-border rounded-md p-4">
+                <div className="text-xs text-studio-ink-muted">With Replies / Files</div>
+                <div className="mt-1 text-2xl font-bold text-studio-ink font-mono tabular-nums">
                   {scopedWithRepliesOrFilesCount}
                 </div>
-                <div className="mt-1 text-xs text-[#5E698E]">Entries with notes or attachments</div>
+                <div className="mt-1 text-xs text-studio-ink-muted">Entries with notes or attachments</div>
               </div>
             </section>
 
             {/* Scoped Data Table Card */}
-            <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#D9DDEC] flex flex-wrap items-center justify-between gap-3">
+            <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+              <div className="px-4 py-3 border-b border-studio-border flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="font-bold text-[#1B2340]">{pageTitle}</span>
-                  <span className="text-[#5E698E]" aria-hidden="true">
+                  <span className="font-bold text-studio-ink">{pageTitle}</span>
+                  <span className="text-studio-ink-muted" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[#5E698E]">
+                  <span className="text-studio-ink-muted">
                     Auto-updates every {mirror?.autoSyncIntervalMinutes ?? 30} min ·{' '}
                     <a
                       href={safeMasterUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-[#2F3B69] hover:underline"
+                      className="font-semibold text-studio-accent-ink hover:underline"
                     >
                       Edit in BSCP Navigator
                     </a>
@@ -1316,12 +1316,12 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                     type="button"
                     disabled={busyAction !== null}
                     onClick={() => fileInputRef.current?.click()}
-                    className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
+                    className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
                   >
                     {busyAction === 'import' ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                     ) : (
-                      <Upload className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                      <Upload className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                     )}
                     <span>Import JSON File</span>
                   </button>
@@ -1339,7 +1339,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                             } (${scopedOpenCount} not completed of ${scopedTotalCount} total) and prioritise today's maintenance actions.`
                       )
                     }
-                    className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#2F3B69] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-accent-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Ask AI</span>
@@ -1348,10 +1348,10 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
               </div>
 
               {/* Filter Bar */}
-              <div className="px-4 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC] flex flex-wrap items-center justify-between gap-2.5">
+              <div className="px-4 py-2.5 bg-studio-muted/60 border-b border-studio-border flex flex-wrap items-center justify-between gap-2.5">
                 <div className="relative flex-1 min-w-[220px] max-w-md">
                   <Search
-                    className="w-3.5 h-3.5 text-[#5E698E] absolute left-2.5 top-1/2 -translate-y-1/2"
+                    className="w-3.5 h-3.5 text-studio-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <label htmlFor="bscp-mirror-search" className="sr-only">
@@ -1367,14 +1367,14 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                         ? 'Search date, entered by, information, files, replies, or completed by…'
                         : 'Search date, logged by, reported by, information, files, replies, or completed by…'
                     }
-                    className="w-full h-8 pl-8 pr-3 rounded border border-[#D9DDEC] bg-white text-xs text-[#1B2340] placeholder:text-[#7B84A6] focus:outline-none focus:border-[#2F3B69]"
+                    className="w-full h-8 pl-8 pr-3 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink placeholder:text-studio-ink-muted focus:outline-none focus:border-studio-accent"
                   />
                 </div>
 
                 <div
                   role="group"
                   aria-label="Filter by completion status"
-                  className="inline-flex items-center p-0.5 rounded bg-[#ECEDF7] border border-[#D9DDEC]"
+                  className="inline-flex items-center p-0.5 rounded bg-studio-accent-tint border border-studio-border"
                 >
                   {(['Open', 'Completed', 'All'] as const).map((option) => (
                     <button
@@ -1383,8 +1383,8 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                       onClick={() => setCompletedFilter(option)}
                       className={`h-7 px-3 rounded text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         completedFilter === option
-                          ? 'bg-white text-[#1B2340] shadow-xs'
-                          : 'text-[#434E72] hover:text-[#1B2340]'
+                          ? 'bg-studio-surface text-studio-ink shadow-xs'
+                          : 'text-studio-ink-secondary hover:text-studio-ink'
                       }`}
                     >
                       {option === 'Open' ? 'Not Completed' : option}
@@ -1399,7 +1399,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   {[1, 2, 3, 4].map((row) => (
                     <div
                       key={row}
-                      className="h-10 rounded bg-[#F4F5FA] animate-pulse"
+                      className="h-10 rounded bg-studio-canvas animate-pulse"
                       aria-hidden="true"
                     />
                   ))}
@@ -1408,14 +1408,14 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                 filteredOfficeEntries.length === 0 ? (
                   (mirror?.officeEntries.length ?? 0) > 0 ? (
                     <div className="p-10 text-center space-y-3">
-                      <p className="text-sm font-semibold text-[#1B2340]">
+                      <p className="text-sm font-semibold text-studio-ink">
                         {searchQuery.trim()
                           ? 'No Office Communication items match your search'
                           : completedFilter === 'Open'
                           ? 'All Office Communication items are completed'
                           : 'No completed Office Communication items yet'}
                       </p>
-                      <p className="text-xs text-[#5E698E] max-w-md mx-auto">
+                      <p className="text-xs text-studio-ink-muted max-w-md mx-auto">
                         {scopedTotalCount} total synced record{scopedTotalCount === 1 ? '' : 's'} available ({scopedOpenCount} not completed · {scopedDoneCount} completed).
                       </p>
                       <div className="flex items-center justify-center gap-2 pt-1">
@@ -1425,7 +1425,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                             setSearchQuery('');
                             setCompletedFilter('All');
                           }}
-                          className="h-8 px-3.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340]"
+                          className="h-8 px-3.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink"
                         >
                           Show All Entries
                         </button>
@@ -1433,12 +1433,12 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                     </div>
                   ) : (
                     <div className="p-10 text-center space-y-3">
-                      <p className="text-sm font-semibold text-[#1B2340]">
+                      <p className="text-sm font-semibold text-studio-ink">
                         No Office Communication JSON email synced yet
                       </p>
-                      <p className="text-xs text-[#5E698E] max-w-md mx-auto">
+                      <p className="text-xs text-studio-ink-muted max-w-md mx-auto">
                         Send your BSCP Navigator Office Communication `.json` file to{' '}
-                        <span className="font-mono text-[#1B2340]">{targetInboxAddress}</span> and connect Gmail here — HBA AI Hub will automatically read emailed JSON files and keep this page updated.
+                        <span className="font-mono text-studio-ink">{targetInboxAddress}</span> and connect Gmail here — HBA AI Hub will automatically read emailed JSON files and keep this page updated.
                       </p>
                       <div className="flex items-center justify-center gap-2 pt-1">
                         {workspaceConnected && workspaceAccessToken ? (
@@ -1446,7 +1446,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                             type="button"
                             disabled={busyAction !== null}
                             onClick={() => void handleCheckEmailNow()}
-                            className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                            className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                           >
                             <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Check {targetInboxAddress} Now</span>
@@ -1456,7 +1456,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                             type="button"
                             disabled={busyAction !== null}
                             onClick={() => void handleConnectGmail()}
-                            className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                            className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                           >
                             <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Connect Gmail ({targetInboxAddress})</span>
@@ -1465,7 +1465,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="h-8 px-3.5 rounded border border-[#C2C8DF] bg-white text-xs font-semibold text-[#1B2340]"
+                          className="h-8 px-3.5 rounded border border-studio-border-strong bg-studio-surface text-xs font-semibold text-studio-ink"
                         >
                           Import JSON File
                         </button>
@@ -1476,7 +1476,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-[#D9DDEC] bg-[#F8F9FC] text-[11px] font-semibold text-[#5E698E]">
+                        <tr className="border-b border-studio-border bg-studio-muted/60 text-[11px] font-semibold text-studio-ink-muted">
                           <th className="py-2.5 px-4 whitespace-nowrap">Date</th>
                           <th className="py-2.5 px-4 whitespace-nowrap">Entered By</th>
                           <th className="py-2.5 px-4">Information and Files</th>
@@ -1486,7 +1486,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                           <th className="py-2.5 px-4 whitespace-nowrap">Completed By</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E5E8F3] text-xs">
+                      <tbody className="divide-y divide-studio-border text-xs">
                         {filteredOfficeEntries.map((entry) => {
                           const completed = isEntryCompleted(entry);
                           const infoText = getOfficeInformationText(entry);
@@ -1501,48 +1501,48 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                           return (
                             <tr
                               key={entry.id}
-                              className="hover:bg-[#F8F9FC] transition-colors align-top"
+                              className="hover:bg-studio-surface-hover transition-colors align-top"
                             >
-                              <td className="py-3 px-4 font-mono tabular-nums text-[#434E72] whitespace-nowrap">
+                              <td className="py-3 px-4 font-mono tabular-nums text-studio-ink-secondary whitespace-nowrap">
                                 {entry.date || '—'}
                               </td>
-                              <td className="py-3 px-4 font-semibold text-[#1B2340] whitespace-nowrap">
+                              <td className="py-3 px-4 font-semibold text-studio-ink whitespace-nowrap">
                                 {entry.enteredBy || entry.staffMember || '—'}
                               </td>
                               <td className="py-3 px-4 min-w-[260px] max-w-[420px]">
                                 {infoText ? (
-                                  <p className="text-[#1B2340] leading-relaxed whitespace-pre-line">
+                                  <p className="text-studio-ink leading-relaxed whitespace-pre-line">
                                     {infoText}
                                   </p>
                                 ) : (
-                                  <span className="text-[#7B84A6]">—</span>
+                                  <span className="text-studio-ink-muted">—</span>
                                 )}
                                 {renderAttachmentList(entry.files)}
                               </td>
                               <td className="py-3 px-4 min-w-[220px] max-w-[360px]">
                                 {replyText ? (
-                                  <p className="text-[#434E72] leading-relaxed whitespace-pre-line">
+                                  <p className="text-studio-ink-secondary leading-relaxed whitespace-pre-line">
                                     {replyText}
                                   </p>
                                 ) : (
-                                  <span className="text-[#7B84A6]">—</span>
+                                  <span className="text-studio-ink-muted">—</span>
                                 )}
                               </td>
                               <td className="py-3 px-4 whitespace-nowrap">
                                 <span
                                   className={
                                     completed
-                                      ? 'text-[#15803D] font-semibold'
-                                      : 'text-[#B45309] font-semibold'
+                                      ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                                      : 'text-amber-700 dark:text-amber-400 font-semibold'
                                   }
                                 >
                                   {completed ? 'Yes' : 'No'}
                                 </span>
                               </td>
-                              <td className="py-3 px-4 font-mono tabular-nums text-[#434E72] whitespace-nowrap">
+                              <td className="py-3 px-4 font-mono tabular-nums text-studio-ink-secondary whitespace-nowrap">
                                 {entry.completedDate || '—'}
                               </td>
-                              <td className="py-3 px-4 text-[#434E72] whitespace-nowrap">
+                              <td className="py-3 px-4 text-studio-ink-secondary whitespace-nowrap">
                                 {completedBy || '—'}
                               </td>
                             </tr>
@@ -1555,14 +1555,14 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
               ) : filteredMaintenanceEntries.length === 0 ? (
                 (mirror?.maintenanceEntries.length ?? 0) > 0 ? (
                   <div className="p-10 text-center space-y-3">
-                    <p className="text-sm font-semibold text-[#1B2340]">
+                    <p className="text-sm font-semibold text-studio-ink">
                       {searchQuery.trim()
                         ? 'No Maintenance Communication items match your search'
                         : completedFilter === 'Open'
                         ? 'All Maintenance Communication items are completed'
                         : 'No completed Maintenance Communication items yet'}
                     </p>
-                    <p className="text-xs text-[#5E698E] max-w-md mx-auto">
+                    <p className="text-xs text-studio-ink-muted max-w-md mx-auto">
                       {scopedTotalCount} total synced record{scopedTotalCount === 1 ? '' : 's'} available ({scopedOpenCount} not completed · {scopedDoneCount} completed).
                     </p>
                     <div className="flex items-center justify-center gap-2 pt-1">
@@ -1572,7 +1572,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                           setSearchQuery('');
                           setCompletedFilter('All');
                         }}
-                        className="h-8 px-3.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-xs font-semibold text-[#1B2340]"
+                        className="h-8 px-3.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-xs font-semibold text-studio-ink"
                       >
                         Show All Entries
                       </button>
@@ -1580,12 +1580,12 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                   </div>
                 ) : (
                   <div className="p-10 text-center space-y-3">
-                    <p className="text-sm font-semibold text-[#1B2340]">
+                    <p className="text-sm font-semibold text-studio-ink">
                       No Maintenance Communication JSON email synced yet
                     </p>
-                    <p className="text-xs text-[#5E698E] max-w-md mx-auto">
+                    <p className="text-xs text-studio-ink-muted max-w-md mx-auto">
                       Send your BSCP Navigator Maintenance Communication `.json` file to{' '}
-                      <span className="font-mono text-[#1B2340]">{targetInboxAddress}</span> and connect Gmail here — HBA AI Hub will automatically read emailed JSON files and keep this page updated.
+                      <span className="font-mono text-studio-ink">{targetInboxAddress}</span> and connect Gmail here — HBA AI Hub will automatically read emailed JSON files and keep this page updated.
                     </p>
                     <div className="flex items-center justify-center gap-2 pt-1">
                       {workspaceConnected && workspaceAccessToken ? (
@@ -1593,7 +1593,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                           type="button"
                           disabled={busyAction !== null}
                           onClick={() => void handleCheckEmailNow()}
-                          className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                          className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                         >
                           <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Check {targetInboxAddress} Now</span>
@@ -1603,7 +1603,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                           type="button"
                           disabled={busyAction !== null}
                           onClick={() => void handleConnectGmail()}
-                          className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                          className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                         >
                           <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Connect Gmail ({targetInboxAddress})</span>
@@ -1612,7 +1612,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="h-8 px-3.5 rounded border border-[#C2C8DF] bg-white text-xs font-semibold text-[#1B2340]"
+                        className="h-8 px-3.5 rounded border border-studio-border-strong bg-studio-surface text-xs font-semibold text-studio-ink"
                       >
                         Import JSON File
                       </button>
@@ -1623,7 +1623,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#D9DDEC] bg-[#F8F9FC] text-[11px] font-semibold text-[#5E698E]">
+                      <tr className="border-b border-studio-border bg-studio-muted/60 text-[11px] font-semibold text-studio-ink-muted">
                         <th className="py-2.5 px-4 whitespace-nowrap">Date</th>
                         <th className="py-2.5 px-4 whitespace-nowrap">Time</th>
                         <th className="py-2.5 px-4 whitespace-nowrap">Logged By</th>
@@ -1635,7 +1635,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                         <th className="py-2.5 px-4 whitespace-nowrap">Completed By</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E8F3] text-xs">
+                    <tbody className="divide-y divide-studio-border text-xs">
                       {filteredMaintenanceEntries.map((entry) => {
                         const completed = isEntryCompleted(entry);
                         const infoText = getMaintenanceInformationText(entry);
@@ -1650,54 +1650,54 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
                         return (
                           <tr
                             key={entry.id}
-                            className="hover:bg-[#F8F9FC] transition-colors align-top"
+                            className="hover:bg-studio-surface-hover transition-colors align-top"
                           >
-                            <td className="py-3 px-4 font-mono tabular-nums text-[#434E72] whitespace-nowrap">
+                            <td className="py-3 px-4 font-mono tabular-nums text-studio-ink-secondary whitespace-nowrap">
                               {entry.dateReported || '—'}
                             </td>
-                            <td className="py-3 px-4 font-mono tabular-nums text-[#434E72] whitespace-nowrap">
+                            <td className="py-3 px-4 font-mono tabular-nums text-studio-ink-secondary whitespace-nowrap">
                               {entry.time || '—'}
                             </td>
-                            <td className="py-3 px-4 font-semibold text-[#1B2340] whitespace-nowrap">
+                            <td className="py-3 px-4 font-semibold text-studio-ink whitespace-nowrap">
                               {entry.loggedBy || '—'}
                             </td>
-                            <td className="py-3 px-4 text-[#434E72] whitespace-nowrap">
+                            <td className="py-3 px-4 text-studio-ink-secondary whitespace-nowrap">
                               {entry.reportedBy || '—'}
                             </td>
                             <td className="py-3 px-4 min-w-[240px] max-w-[380px]">
                               {infoText ? (
-                                <p className="text-[#1B2340] leading-relaxed whitespace-pre-line">
+                                <p className="text-studio-ink leading-relaxed whitespace-pre-line">
                                   {infoText}
                                 </p>
                               ) : (
-                                <span className="text-[#7B84A6]">—</span>
+                                <span className="text-studio-ink-muted">—</span>
                               )}
                               {renderAttachmentList(entry.files)}
                             </td>
                             <td className="py-3 px-4 min-w-[200px] max-w-[320px]">
                               {replyText ? (
-                                <p className="text-[#434E72] leading-relaxed whitespace-pre-line">
+                                <p className="text-studio-ink-secondary leading-relaxed whitespace-pre-line">
                                   {replyText}
                                 </p>
                               ) : (
-                                <span className="text-[#7B84A6]">—</span>
+                                <span className="text-studio-ink-muted">—</span>
                               )}
                             </td>
                             <td className="py-3 px-4 whitespace-nowrap">
                               <span
                                 className={
                                   completed
-                                    ? 'text-[#15803D] font-semibold'
-                                    : 'text-[#B45309] font-semibold'
+                                    ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                                    : 'text-amber-700 dark:text-amber-400 font-semibold'
                                 }
                               >
                                 {completed ? 'Yes' : 'No'}
                               </span>
                             </td>
-                            <td className="py-3 px-4 font-mono tabular-nums text-[#434E72] whitespace-nowrap">
+                            <td className="py-3 px-4 font-mono tabular-nums text-studio-ink-secondary whitespace-nowrap">
                               {entry.completedDate || '—'}
                             </td>
-                            <td className="py-3 px-4 text-[#434E72] whitespace-nowrap">
+                            <td className="py-3 px-4 text-studio-ink-secondary whitespace-nowrap">
                               {completedBy || '—'}
                             </td>
                           </tr>
@@ -1709,7 +1709,7 @@ export const StaffCommunicationsMirrorView: React.FC<StaffCommunicationsMirrorVi
               )}
 
               {(mirror?.lastSyncNote || mirror?.lastAutoSyncStatus) && (
-                <div className="px-4 py-2.5 border-t border-[#D9DDEC] bg-[#F8F9FC] text-[11px] text-[#5E698E] flex flex-wrap items-center justify-between gap-2">
+                <div className="px-4 py-2.5 border-t border-studio-border bg-studio-muted/60 text-[11px] text-studio-ink-muted flex flex-wrap items-center justify-between gap-2">
                   <span>{mirror.lastSyncNote ?? mirror.lastAutoSyncStatus}</span>
                   <span>Drag &amp; drop a BSCP JSON file anywhere here for instant update</span>
                 </div>

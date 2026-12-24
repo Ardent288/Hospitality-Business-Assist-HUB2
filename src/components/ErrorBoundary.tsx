@@ -42,21 +42,23 @@ export class ErrorBoundary extends React.Component<
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F4F5FA] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-[#D9DDEC] rounded-md p-6 space-y-4">
-            <div className="flex items-center gap-2 text-[#B91C1C]">
+        <div className="min-h-screen bg-studio-canvas text-studio-ink flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-studio-surface border border-studio-border rounded-lg p-6 space-y-4">
+            <div className="flex items-center gap-2 text-red-600 dark:text-red-400">
               <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <h1 className="text-base font-bold">HBA AI Workspace Notice</h1>
+              <h1 className="text-base font-bold">HBA Hub Workspace Notice</h1>
             </div>
-            <p className="text-xs text-[#434E72] leading-relaxed">{this.state.message}</p>
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E8F3]">
+            <p className="text-xs text-studio-ink-secondary leading-relaxed">
+              {this.state.message}
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-studio-border">
               <button
                 type="button"
                 onClick={() => {
                   this.setState({ hasError: false, message: '' });
                   window.location.reload();
                 }}
-                className="h-9 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5"
+                className="h-9 px-4 rounded-md bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Reload Workspace</span>

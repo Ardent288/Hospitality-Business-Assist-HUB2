@@ -61,28 +61,28 @@ function getRemainingBarColor(pct: number, isRateLimited: boolean): {
 } {
   if (isRateLimited || pct <= 0) {
     return {
-      barClass: 'bg-[#DC2626]',
-      textClass: 'text-[#B91C1C]',
+      barClass: 'bg-red-600',
+      textClass: 'text-red-700 dark:text-red-400',
       statusLabel: 'Cooldown',
     };
   }
   if (pct <= 15) {
     return {
-      barClass: 'bg-[#DC2626]',
-      textClass: 'text-[#B91C1C]',
+      barClass: 'bg-red-600',
+      textClass: 'text-red-700 dark:text-red-400',
       statusLabel: 'Low',
     };
   }
   if (pct <= 35) {
     return {
-      barClass: 'bg-[#D97706]',
-      textClass: 'text-[#B45309]',
+      barClass: 'bg-amber-600',
+      textClass: 'text-amber-700 dark:text-amber-400',
       statusLabel: 'Moderate',
     };
   }
   return {
-    barClass: 'bg-[#16A34A]',
-    textClass: 'text-[#15803D]',
+    barClass: 'bg-emerald-600',
+    textClass: 'text-emerald-700 dark:text-emerald-400',
     statusLabel: 'Healthy',
   };
 }
@@ -277,13 +277,13 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
     : 'Ready';
 
   const renderDetailedBody = (showCloseButton: boolean) => (
-    <div className="space-y-3.5 text-xs text-[#1B2340]">
-      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E8F3]">
+    <div className="space-y-3.5 text-xs text-studio-ink">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-studio-border">
         <div>
-          <div className="font-bold text-sm text-[#1B2340]">
+          <div className="font-bold text-sm text-studio-ink">
             Model &amp; API Usage Left
           </div>
-          <div className="text-[11px] text-[#5E698E]">
+          <div className="text-[11px] text-studio-ink-muted">
             Live rolling 60s rate window &amp; daily Midnight PT quota reset
           </div>
         </div>
@@ -293,7 +293,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
             onClick={() => void refresh()}
             disabled={loading}
             title="Refresh live usage counters"
-            className="h-7 px-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[11px] font-medium text-[#1B2340] inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="h-7 px-2 rounded-md border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-medium text-studio-ink inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <RefreshCw
               className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`}
@@ -306,7 +306,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
               type="button"
               onClick={() => setPopoverOpen(false)}
               aria-label="Close usage details"
-              className="w-7 h-7 inline-flex items-center justify-center rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-[#434E72]"
+              className="w-7 h-7 inline-flex items-center justify-center rounded-md border border-studio-border bg-studio-surface hover:bg-studio-muted text-studio-ink-secondary"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -316,10 +316,10 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
 
       {/* Quota Tier Selector */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium text-[#434E72]">
+        <span className="text-[11px] font-medium text-studio-ink-secondary">
           API Key Quota Tier
         </span>
-        <div className="inline-flex items-center gap-1 p-0.5 bg-[#EEF0F7] rounded">
+        <div className="inline-flex items-center gap-1 p-0.5 bg-studio-muted rounded-md">
           <button
             type="button"
             disabled={!authorized || savingTier}
@@ -327,8 +327,8 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
             aria-pressed={snapshot?.quotaTier !== 'paid_tier_1'}
             className={`px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
               snapshot?.quotaTier !== 'paid_tier_1'
-                ? 'bg-white text-[#2F3B69] font-semibold shadow-2xs'
-                : 'text-[#434E72] hover:text-[#1B2340]'
+                ? 'bg-studio-surface text-studio-accent-ink font-semibold shadow-2xs'
+                : 'text-studio-ink-secondary hover:text-studio-ink'
             }`}
           >
             Free Tier
@@ -340,8 +340,8 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
             aria-pressed={snapshot?.quotaTier === 'paid_tier_1'}
             className={`px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
               snapshot?.quotaTier === 'paid_tier_1'
-                ? 'bg-white text-[#2F3B69] font-semibold shadow-2xs'
-                : 'text-[#434E72] hover:text-[#1B2340]'
+                ? 'bg-studio-surface text-studio-accent-ink font-semibold shadow-2xs'
+                : 'text-studio-ink-secondary hover:text-studio-ink'
             }`}
           >
             Paid Tier 1
@@ -351,13 +351,13 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
 
       {/* Primary Active AI Model Gauge */}
       {activeModel && (
-        <div className="rounded border border-[#D9DDEC] bg-[#F8F9FC] p-3 space-y-2.5">
+        <div className="rounded-md border border-studio-border bg-studio-muted/50 p-3 space-y-2.5">
           <div className="flex items-baseline justify-between gap-2">
             <div className="min-w-0">
-              <div className="font-semibold text-[#1B2340] truncate">
+              <div className="font-semibold text-studio-ink truncate">
                 {activeModel.label}
               </div>
-              <div className="text-[11px] text-[#5E698E] font-mono truncate">
+              <div className="text-[11px] text-studio-ink-muted font-mono truncate">
                 {activeModel.modelId}
               </div>
             </div>
@@ -365,7 +365,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
               <span className={`font-mono text-base font-bold ${modelTone.textClass}`}>
                 {effectivePct}% left
               </span>
-              <div className="text-[10px] text-[#5E698E]">{modelTone.statusLabel}</div>
+              <div className="text-[10px] text-studio-ink-muted">{modelTone.statusLabel}</div>
             </div>
           </div>
 
@@ -375,7 +375,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
             aria-valuenow={effectivePct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 w-full rounded bg-[#E2E6F3] overflow-hidden"
+            className="h-2 w-full rounded bg-studio-border overflow-hidden"
           >
             <svg
               viewBox="0 0 100 8"
@@ -389,50 +389,50 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
                 width={Math.max(2, effectivePct)}
                 height="8"
                 className={
-                  modelTone.barClass === 'bg-[#DC2626]'
-                    ? 'fill-[#DC2626]'
-                    : modelTone.barClass === 'bg-[#D97706]'
-                    ? 'fill-[#D97706]'
-                    : 'fill-[#16A34A]'
+                  modelTone.barClass === 'bg-red-600'
+                    ? 'fill-red-500'
+                    : modelTone.barClass === 'bg-amber-600'
+                    ? 'fill-amber-500'
+                    : 'fill-emerald-500'
                 }
               />
             </svg>
           </div>
 
           {activeModel.lastQuotaError && isModelRateLimited && (
-            <div className="text-[11px] text-[#B91C1C] font-medium">
+            <div className="text-[11px] text-red-600 dark:text-red-400 font-medium">
               {activeModel.lastQuotaError}
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-[#E5E8F3] tabular-nums text-[11px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-studio-border tabular-nums text-[11px]">
             <div>
-              <div className="text-[#5E698E]">Per-Minute Window (RPM)</div>
-              <div className="font-mono font-semibold text-[#1B2340]">
+              <div className="text-studio-ink-muted">Per-Minute Window (RPM)</div>
+              <div className="font-mono font-semibold text-studio-ink">
                 {activeModel.requestsRemainingMinute} / {activeModel.rpmLimit} req left
               </div>
-              <div className="text-[#434E72]">
+              <div className="text-studio-ink-secondary">
                 {modelMinuteRemainingMs > 0
                   ? `Resets in ${formatMinuteCountdown(modelMinuteRemainingMs)}`
                   : 'Full (60s window clear)'}
               </div>
             </div>
             <div>
-              <div className="text-[#5E698E]">Daily Budget (RPD)</div>
-              <div className="font-mono font-semibold text-[#1B2340]">
+              <div className="text-studio-ink-muted">Daily Budget (RPD)</div>
+              <div className="font-mono font-semibold text-studio-ink">
                 {activeModel.requestsRemainingToday.toLocaleString()} /{' '}
                 {activeModel.rpdLimit.toLocaleString()} req left
               </div>
-              <div className="text-[#434E72]">
+              <div className="text-studio-ink-secondary">
                 Resets in {formatDailyCountdown(dailyRemainingMs, true)} (Midnight PT)
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E5E8F3] text-[11px] text-[#434E72] tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-studio-border text-[11px] text-studio-ink-secondary tabular-nums">
             <span>
               Tokens this min:{' '}
-              <strong className="font-mono text-[#1B2340]">
+              <strong className="font-mono text-studio-ink">
                 {formatCompactCount(activeModel.tokensLastMinute)}
               </strong>{' '}
               / {formatCompactCount(activeModel.tpmLimit)}
@@ -440,7 +440,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
             <span>·</span>
             <span>
               Tokens today:{' '}
-              <strong className="font-mono text-[#1B2340]">
+              <strong className="font-mono text-studio-ink">
                 {formatCompactCount(activeModel.tokensToday)}
               </strong>
             </span>
@@ -449,13 +449,13 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
       )}
 
       {/* Gmail Per-Minute Query Unit Gauge */}
-      <div className="rounded border border-[#D9DDEC] bg-[#F8F9FC] p-3 space-y-2">
+      <div className="rounded-md border border-studio-border bg-studio-muted/50 p-3 space-y-2">
         <div className="flex items-baseline justify-between gap-2">
           <div>
-            <div className="font-semibold text-[#1B2340]">
+            <div className="font-semibold text-studio-ink">
               Gmail Sync Query Budget
             </div>
-            <div className="text-[11px] text-[#5E698E]">
+            <div className="text-[11px] text-studio-ink-muted">
               {workspaceConnected
                 ? 'Per-user 60-second query unit limit'
                 : 'Connect Gmail & Drive to sync emailed reports'}
@@ -474,7 +474,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
           aria-valuenow={gmailUsage.remainingPercent}
           aria-valuemin={0}
           aria-valuemax={100}
-          className="h-1.5 w-full rounded bg-[#E2E6F3] overflow-hidden"
+          className="h-1.5 w-full rounded bg-studio-border overflow-hidden"
         >
           <svg
             viewBox="0 0 100 6"
@@ -488,25 +488,25 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
               width={Math.max(2, gmailUsage.remainingPercent)}
               height="6"
               className={
-                gmailTone.barClass === 'bg-[#DC2626]'
-                  ? 'fill-[#DC2626]'
-                  : gmailTone.barClass === 'bg-[#D97706]'
-                  ? 'fill-[#D97706]'
-                  : 'fill-[#16A34A]'
+                gmailTone.barClass === 'bg-red-600'
+                  ? 'fill-red-500'
+                  : gmailTone.barClass === 'bg-amber-600'
+                  ? 'fill-amber-500'
+                  : 'fill-emerald-500'
               }
             />
           </svg>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#434E72] tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-studio-ink-secondary tabular-nums">
           <span>
-            <strong className="font-mono text-[#1B2340]">
+            <strong className="font-mono text-studio-ink">
               {gmailUsage.unitsRemainingMinute.toLocaleString()}
             </strong>{' '}
             / {gmailUsage.unitsLimitPerMinute.toLocaleString()} units left (
             {gmailUsage.requestsLastMinute} calls/min)
           </span>
-          <span className="font-mono font-medium text-[#1B2340]">
+          <span className="font-mono font-medium text-studio-ink">
             {gmailRemainingMs > 0
               ? `Resets in ${formatMinuteCountdown(gmailRemainingMs)}`
               : 'Full (60s window clear)'}
@@ -517,10 +517,10 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
       {/* All HBA Models Compact Breakdown */}
       {snapshot && snapshot.models.length > 0 && (
         <div className="space-y-1.5">
-          <div className="text-[11px] font-semibold text-[#5E698E]">
+          <div className="text-[11px] font-semibold text-studio-ink-muted">
             All HBA Models (Remaining Today &amp; Per-Minute)
           </div>
-          <div className="border border-[#D9DDEC] rounded overflow-hidden divide-y divide-[#E5E8F3] bg-white">
+          <div className="border border-studio-border rounded-md overflow-hidden divide-y divide-studio-border bg-studio-surface">
             {snapshot.models.slice(0, 6).map((m) => {
               const mCooldown =
                 m.rateLimitedUntilMs && m.rateLimitedUntilMs > alignedServerNowMs
@@ -540,28 +540,28 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
                   className="px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] tabular-nums"
                 >
                   <div className="min-w-0 truncate">
-                    <span className="font-medium text-[#1B2340]">{m.label}</span>
+                    <span className="font-medium text-studio-ink">{m.label}</span>
                     {m.requiresPaidKey && snapshot.quotaTier === 'free' && (
-                      <span className="text-[#5E698E]"> · Paid key</span>
+                      <span className="text-studio-ink-muted"> · Paid key</span>
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0 font-mono">
-                    <span className="text-[#5E698E]">
+                    <span className="text-studio-ink-muted">
                       {m.requestsRemainingMinute}/{m.rpmLimit}m
                     </span>
-                    <span className="text-[#5E698E]">·</span>
-                    <span className="text-[#434E72]">
+                    <span className="text-studio-ink-muted">·</span>
+                    <span className="text-studio-ink-secondary">
                       {m.requestsRemainingToday}/{m.rpdLimit}d
                     </span>
                     <span className={`font-bold w-9 text-right ${tone.textClass}`}>
                       {m.effectiveRemainingPercent}%
                     </span>
                     {mCooldown > 0 ? (
-                      <span className="text-[#B91C1C] w-12 text-right">
+                      <span className="text-red-600 dark:text-red-400 w-12 text-right">
                         {formatMinuteCountdown(mCooldown)}
                       </span>
                     ) : mMinRem > 0 ? (
-                      <span className="text-[#2F3B69] w-12 text-right">
+                      <span className="text-studio-accent-ink w-12 text-right">
                         {formatMinuteCountdown(mMinRem)}
                       </span>
                     ) : null}
@@ -597,16 +597,16 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
           aria-expanded={popoverOpen}
           aria-haspopup="dialog"
           title={`Model & API Usage: ${effectivePct}% left (${primaryResetShortLabel}) — Click for live breakdown & reset timers`}
-          className="h-8 px-2.5 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#ECEDF7] text-xs text-[#1B2340] inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors tabular-nums"
+          className="h-8 px-2.5 rounded-md border border-studio-border bg-studio-surface hover:bg-studio-muted text-xs text-studio-ink inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors tabular-nums"
         >
-          <Gauge className="w-3.5 h-3.5 text-[#2F3B69] shrink-0" aria-hidden="true" />
+          <Gauge className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
           <span className="font-medium hidden md:inline">
             {showGmailAlert ? 'Gmail' : 'Model'}
           </span>
           <span className={`font-mono font-bold ${displayTone.textClass}`}>
             {displayPct}%
           </span>
-          <span className="hidden sm:inline-block w-8 h-1.5 rounded bg-[#E2E6F3] overflow-hidden shrink-0">
+          <span className="hidden sm:inline-block w-8 h-1.5 rounded bg-studio-border overflow-hidden shrink-0">
             <svg
               viewBox="0 0 100 6"
               preserveAspectRatio="none"
@@ -619,19 +619,19 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
                 width={Math.max(4, displayPct)}
                 height="6"
                 className={
-                  displayTone.barClass === 'bg-[#DC2626]'
-                    ? 'fill-[#DC2626]'
-                    : displayTone.barClass === 'bg-[#D97706]'
-                    ? 'fill-[#D97706]'
-                    : 'fill-[#16A34A]'
+                  displayTone.barClass === 'bg-red-600'
+                    ? 'fill-red-500'
+                    : displayTone.barClass === 'bg-amber-600'
+                    ? 'fill-amber-500'
+                    : 'fill-emerald-500'
                 }
               />
             </svg>
           </span>
-          <span className="hidden lg:inline text-[#5E698E]" aria-hidden="true">
+          <span className="hidden lg:inline text-studio-ink-muted" aria-hidden="true">
             ·
           </span>
-          <span className="hidden lg:inline font-mono text-[11px] text-[#434E72]">
+          <span className="hidden lg:inline font-mono text-[11px] text-studio-ink-secondary">
             {displayReset}
           </span>
         </button>
@@ -640,7 +640,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
           <div
             role="dialog"
             aria-label="Model and API Quota Usage"
-            className="absolute right-0 mt-1.5 w-[340px] sm:w-[400px] max-w-[calc(100vw-1.5rem)] z-50 rounded-md border border-[#C2C8DF] bg-white shadow-lg p-4"
+            className="absolute right-0 mt-1.5 w-[340px] sm:w-[400px] max-w-[calc(100vw-1.5rem)] z-50 rounded-lg border border-studio-border-strong bg-studio-surface text-studio-ink shadow-xl p-4"
           >
             {renderDetailedBody(true)}
           </div>
@@ -651,16 +651,16 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
 
   if (variant === 'sidebar') {
     return (
-      <div className="p-3 bg-white border-t border-[#D9DDEC] space-y-2 text-[11px] text-[#434E72]">
+      <div className="p-3 bg-studio-shell border-t border-studio-border space-y-2 text-[11px] text-studio-ink-secondary">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B2340]">
-            <Gauge className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 font-semibold text-studio-ink">
+            <Gauge className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
             <span>Model Usage Left</span>
           </span>
           <button
             type="button"
             onClick={() => setSidebarExpanded((prev) => !prev)}
-            className="text-[11px] font-medium text-[#2F3B69] hover:underline whitespace-nowrap shrink-0"
+            className="text-[11px] font-medium text-studio-accent-ink hover:underline whitespace-nowrap shrink-0"
           >
             {sidebarExpanded ? 'Less' : 'Breakdown'}
           </button>
@@ -669,7 +669,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
         {/* AI Model Remaining Bar */}
         <div className="space-y-1 tabular-nums">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-[#1B2340] font-medium">
+            <span className="truncate text-studio-ink font-medium">
               {activeModel?.label ?? 'Everyday Ops (Hydrogen)'}
             </span>
             <span className={`font-mono font-bold shrink-0 ${modelTone.textClass}`}>
@@ -682,7 +682,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
             aria-valuenow={effectivePct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1.5 w-full rounded bg-[#E2E6F3] overflow-hidden"
+            className="h-1.5 w-full rounded bg-studio-border overflow-hidden"
           >
             <svg
               viewBox="0 0 100 6"
@@ -696,41 +696,41 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
                 width={Math.max(3, effectivePct)}
                 height="6"
                 className={
-                  modelTone.barClass === 'bg-[#DC2626]'
-                    ? 'fill-[#DC2626]'
-                    : modelTone.barClass === 'bg-[#D97706]'
-                    ? 'fill-[#D97706]'
-                    : 'fill-[#16A34A]'
+                  modelTone.barClass === 'bg-red-600'
+                    ? 'fill-red-500'
+                    : modelTone.barClass === 'bg-amber-600'
+                    ? 'fill-amber-500'
+                    : 'fill-emerald-500'
                 }
               />
             </svg>
           </div>
-          <div className="flex items-center justify-between gap-1 text-[10px] text-[#5E698E] font-mono">
+          <div className="flex items-center justify-between gap-1 text-[10px] text-studio-ink-muted font-mono">
             <span>
               {activeModel
                 ? `${activeModel.requestsRemainingMinute}/${activeModel.rpmLimit}m · ${activeModel.requestsRemainingToday}/${activeModel.rpdLimit}d`
                 : '—'}
             </span>
-            <span className="text-[#1B2340] font-medium">{primaryResetShortLabel}</span>
+            <span className="text-studio-ink font-medium">{primaryResetShortLabel}</span>
           </div>
           {modelMinuteRemainingMs > 0 && dailyRemainingMs > 0 && (
-            <div className="flex items-center justify-between gap-1 text-[10px] text-[#5E698E] font-mono">
+            <div className="flex items-center justify-between gap-1 text-[10px] text-studio-ink-muted font-mono">
               <span>Daily reset (PT)</span>
               <span>{formatDailyCountdown(dailyRemainingMs)}</span>
             </div>
           )}
         </div>
 
-        {/* Gmail Sync Quota Bar (shown when connected or active in last 60s) */}
+        {/* Gmail Sync Quota Bar */}
         {(workspaceConnected || gmailUsage.requestsLastMinute > 0 || gmailUsage.isRateLimited) && (
-          <div className="pt-1.5 border-t border-[#EEF0F7] space-y-1 tabular-nums">
+          <div className="pt-1.5 border-t border-studio-border space-y-1 tabular-nums">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[#1B2340] font-medium">Gmail Sync Quota</span>
+              <span className="text-studio-ink font-medium">Gmail Sync Quota</span>
               <span className={`font-mono font-bold ${gmailTone.textClass}`}>
                 {gmailUsage.remainingPercent}% left
               </span>
             </div>
-            <div className="h-1.5 w-full rounded bg-[#E2E6F3] overflow-hidden">
+            <div className="h-1.5 w-full rounded bg-studio-border overflow-hidden">
               <svg
                 viewBox="0 0 100 6"
                 preserveAspectRatio="none"
@@ -743,18 +743,18 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
                   width={Math.max(3, gmailUsage.remainingPercent)}
                   height="6"
                   className={
-                    gmailTone.barClass === 'bg-[#DC2626]'
-                      ? 'fill-[#DC2626]'
-                      : gmailTone.barClass === 'bg-[#D97706]'
-                      ? 'fill-[#D97706]'
-                      : 'fill-[#16A34A]'
+                    gmailTone.barClass === 'bg-red-600'
+                      ? 'fill-red-500'
+                      : gmailTone.barClass === 'bg-amber-600'
+                      ? 'fill-amber-500'
+                      : 'fill-emerald-500'
                   }
                 />
               </svg>
             </div>
-            <div className="flex items-center justify-between gap-1 text-[10px] text-[#5E698E] font-mono">
+            <div className="flex items-center justify-between gap-1 text-[10px] text-studio-ink-muted font-mono">
               <span>{gmailUsage.requestsLastMinute} calls/min</span>
-              <span className="text-[#1B2340] font-medium">
+              <span className="text-studio-ink font-medium">
                 {gmailRemainingMs > 0
                   ? `Resets in ${formatMinuteCountdown(gmailRemainingMs)}`
                   : 'Window clear'}
@@ -764,18 +764,18 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
         )}
 
         {sidebarExpanded && (
-          <div className="pt-2 border-t border-[#E5E8F3] space-y-2">
+          <div className="pt-2 border-t border-studio-border space-y-2">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] text-[#5E698E]">Quota tier</span>
-              <div className="inline-flex items-center gap-1 p-0.5 bg-[#EEF0F7] rounded">
+              <span className="text-[10px] text-studio-ink-muted">Quota tier</span>
+              <div className="inline-flex items-center gap-1 p-0.5 bg-studio-muted rounded">
                 <button
                   type="button"
                   disabled={!authorized || savingTier}
                   onClick={() => void handleChangeTier('free')}
                   className={`px-1.5 py-0.5 text-[10px] rounded whitespace-nowrap ${
                     snapshot?.quotaTier !== 'paid_tier_1'
-                      ? 'bg-white text-[#2F3B69] font-semibold'
-                      : 'text-[#434E72]'
+                      ? 'bg-studio-surface text-studio-accent-ink font-semibold'
+                      : 'text-studio-ink-secondary'
                   }`}
                 >
                   Free
@@ -786,8 +786,8 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
                   onClick={() => void handleChangeTier('paid_tier_1')}
                   className={`px-1.5 py-0.5 text-[10px] rounded whitespace-nowrap ${
                     snapshot?.quotaTier === 'paid_tier_1'
-                      ? 'bg-white text-[#2F3B69] font-semibold'
-                      : 'text-[#434E72]'
+                      ? 'bg-studio-surface text-studio-accent-ink font-semibold'
+                      : 'text-studio-ink-secondary'
                   }`}
                 >
                   Paid Tier 1
@@ -797,14 +797,14 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
             {snapshot && (
               <div className="space-y-1 font-mono text-[10px] tabular-nums">
                 <div className="flex justify-between">
-                  <span className="font-sans text-[#5E698E]">Total calls today</span>
-                  <span className="text-[#1B2340] font-semibold">
+                  <span className="font-sans text-studio-ink-muted">Total calls today</span>
+                  <span className="text-studio-ink font-semibold">
                     {snapshot.totals.requestsToday.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="font-sans text-[#5E698E]">Tokens today</span>
-                  <span className="text-[#1B2340] font-semibold">
+                  <span className="font-sans text-studio-ink-muted">Tokens today</span>
+                  <span className="text-studio-ink font-semibold">
                     {formatCompactCount(snapshot.totals.tokensToday)}
                   </span>
                 </div>
@@ -818,7 +818,7 @@ export const ModelUsageGauge: React.FC<ModelUsageGaugeProps> = ({
 
   // Full panel variant for Settings & Status
   return (
-    <section className="bg-white border border-[#D9DDEC] rounded-md p-5">
+    <section className="bg-studio-surface border border-studio-border rounded-lg p-5">
       {renderDetailedBody(false)}
     </section>
   );

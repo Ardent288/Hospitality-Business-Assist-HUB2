@@ -288,7 +288,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
         };
 
   return (
-    <div className="bg-white border-b border-[#D9DDEC] p-3.5 space-y-3">
+    <div className="bg-studio-surface border-b border-studio-border p-3.5 space-y-3">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
@@ -301,7 +301,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
                   ? 'bg-[#0369A1] text-white'
                   : selectedItem.kind === 'pipe' && selectedItem.pipe.kind === 'main-100mm'
                   ? 'bg-[#F97316] text-white'
-                  : 'bg-[#FEF08A] text-[#1B2340] border border-[#CA8A04]'
+                  : 'bg-amber-200 dark:bg-amber-900/60 text-studio-ink border border-[#CA8A04]'
               }`}
             >
               {isFire ? (
@@ -312,23 +312,23 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
               <span>{badgeText}</span>
             </span>
             {selectedItem.kind === 'pipe' && (
-              <span className="text-[10px] font-mono font-semibold text-[#5E698E]">
+              <span className="text-[10px] font-mono font-semibold text-studio-ink-muted">
                 ≈ {selectedItem.pipe.lengthMeters} m ({selectedItem.pipe.points.length} pts)
               </span>
             )}
             {isCustomItem && (
-              <span className="px-1.5 py-0.5 rounded bg-[#E0F2FE] text-[#0369A1] text-[9.5px] font-bold uppercase">
+              <span className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 text-[9.5px] font-bold uppercase">
                 Custom
               </span>
             )}
             {isModifiedBuiltIn && (
-              <span className="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] text-[9.5px] font-bold uppercase">
+              <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold uppercase">
                 Edited
               </span>
             )}
           </div>
-          <h3 className="text-xs font-bold text-[#1B2340] leading-snug">{title}</h3>
-          <p className="text-[11px] text-[#5E698E]">
+          <h3 className="text-xs font-bold text-studio-ink leading-snug">{title}</h3>
+          <p className="text-[11px] text-studio-ink-muted">
             {precinct} · {sourceSheets}
           </p>
         </div>
@@ -337,7 +337,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close plumbing asset inspector"
-          className="p-1 rounded text-[#5E698E] hover:text-[#1B2340] hover:bg-[#F4F5FA] shrink-0"
+          className="p-1 rounded text-studio-ink-muted hover:text-studio-ink hover:bg-studio-muted shrink-0"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -345,15 +345,15 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
 
       {/* Isolation Procedure */}
       {(isolationProcedure || extraNotes) && (
-        <div className="rounded border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-2 space-y-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#0369A1]">
+        <div className="rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 px-2.5 py-2 space-y-1">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
             Water Isolation &amp; Plumbing Reference
           </div>
           {isolationProcedure && (
-            <p className="text-[11px] text-[#0C4A6E] leading-relaxed">{isolationProcedure}</p>
+            <p className="text-[11px] text-sky-900 dark:text-sky-300 leading-relaxed">{isolationProcedure}</p>
           )}
           {extraNotes && (
-            <p className="text-[10.5px] text-[#0369A1]/85 leading-snug pt-0.5">{extraNotes}</p>
+            <p className="text-[10.5px] text-sky-700/85 dark:text-sky-400/85 leading-snug pt-0.5">{extraNotes}</p>
           )}
         </div>
       )}
@@ -363,8 +363,8 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
         <div
           className={`rounded border px-2.5 py-2 text-[11px] ${
             liveGuestImpact.totalImpacted > 0
-              ? 'border-[#FED7AA] bg-[#FFF7ED] text-[#9A3412]'
-              : 'border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]'
+              ? 'border-orange-200 dark:border-orange-800/70 bg-orange-50 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300'
+              : 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
           }`}
         >
           <div className="flex items-center gap-1.5 font-bold">
@@ -396,7 +396,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
       {/* Paired / Enclosing Valves */}
       {relatedValves.length > 0 && (
         <div className="space-y-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#5E698E]">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-studio-ink-muted">
             Paired / Isolation Valves
           </div>
           <div className="flex flex-wrap gap-1">
@@ -410,8 +410,8 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
                 }}
                 className={`px-2 py-0.5 rounded text-[10.5px] font-semibold border transition-colors ${
                   rv.valveType === 'SV'
-                    ? 'bg-[#E0F2FE] border-[#7DD3FC] text-[#0369A1] hover:bg-[#BAE6FD]'
-                    : 'bg-[#FEF9C3] border-[#FDE047] text-[#854D0E] hover:bg-[#FEF08A]'
+                    ? 'bg-sky-100 dark:bg-sky-950/60 border-sky-300 dark:border-sky-700 text-sky-700 dark:text-sky-400 hover:bg-sky-200 dark:hover:bg-sky-900/60'
+                    : 'bg-yellow-50 dark:bg-amber-950/45 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60'
                 }`}
               >
                 {rv.code} · {rv.valveType === 'SV' ? 'Main SV' : rv.valveType}
@@ -424,7 +424,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
       {/* Affected Sites & Facilities */}
       {affectedSiteCodes.length > 0 && (
         <div className="space-y-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#5E698E]">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-studio-ink-muted">
             Affected Sites &amp; Facilities ({affectedSiteCodes.length})
           </div>
           <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto pr-1">
@@ -443,10 +443,10 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
                   }
                   className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border transition-colors ${
                     occ?.isShortStayOccupied
-                      ? 'bg-[#FEE2E2] border-[#FCA5A5] text-[#B91C1C] hover:bg-[#FECACA]'
+                      ? 'bg-red-100 dark:bg-red-950/60 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/60'
                       : occ && (occ.hasPendingArrival || occ.hasCheckedInArrival)
-                      ? 'bg-[#FFEDD5] border-[#FDBA74] text-[#C2410C] hover:bg-[#FED7AA]'
-                      : 'bg-[#F8F9FC] border-[#D9DDEC] text-[#1B2340] hover:bg-[#EEF2FF]'
+                      ? 'bg-orange-100 dark:bg-orange-950/60 border-orange-300 dark:border-orange-700 text-orange-700 dark:text-orange-400 hover:bg-orange-200 dark:hover:bg-orange-900/60'
+                      : 'bg-studio-muted/60 border-studio-border text-studio-ink hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
                   }`}
                 >
                   {code}
@@ -459,7 +459,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
 
       {/* Edit / Move / Remove / Restore Controls for Valves & Pipes */}
       {canEdit && (selectedItem.kind === 'valve' || selectedItem.kind === 'pipe') && (
-        <div className="pt-2 border-t border-[#EEF0F7] space-y-2">
+        <div className="pt-2 border-t border-studio-border space-y-2">
           {!confirmRemove ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <button
@@ -472,7 +472,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
                     onStartEditPipe(selectedItem.pipe);
                   }
                 }}
-                className="h-7 px-2.5 rounded border border-[#0369A1] bg-[#F0F9FF] hover:bg-[#E0F2FE] text-[11px] font-semibold text-[#0369A1] inline-flex items-center gap-1 disabled:opacity-50"
+                className="h-7 px-2.5 rounded border border-[#0369A1] bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-950/60 text-[11px] font-semibold text-sky-700 dark:text-sky-400 inline-flex items-center gap-1 disabled:opacity-50"
               >
                 <Edit3 className="w-3 h-3" aria-hidden="true" />
                 <span>{selectedItem.kind === 'pipe' ? 'Edit Pipe & Route' : 'Edit Valve'}</span>
@@ -483,7 +483,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
                   type="button"
                   disabled={saving}
                   onClick={() => onStartRepositionValve(selectedItem.valve)}
-                  className="h-7 px-2 rounded border border-[#C2C8DF] bg-white hover:bg-[#F4F5FA] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1 disabled:opacity-50"
+                  className="h-7 px-2 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1 disabled:opacity-50"
                 >
                   <Move className="w-3 h-3" aria-hidden="true" />
                   <span>Move on Map</span>
@@ -502,7 +502,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
                     void onRestoreBuiltIn(baseId, title);
                   }}
                   title="Revert this built-in plumbing asset back to the original 12-sheet PDF data"
-                  className="h-7 px-2 rounded border border-[#F59E0B] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[11px] font-semibold text-[#92400E] inline-flex items-center gap-1 disabled:opacity-50"
+                  className="h-7 px-2 rounded border border-[#F59E0B] bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-[11px] font-semibold text-amber-800 dark:text-amber-300 inline-flex items-center gap-1 disabled:opacity-50"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   <span>Restore Default</span>
@@ -513,15 +513,15 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
                 type="button"
                 disabled={saving}
                 onClick={() => setConfirmRemove(true)}
-                className="h-7 px-2 rounded border border-[#FCA5A5] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[11px] font-semibold text-[#B91C1C] inline-flex items-center gap-1 ml-auto disabled:opacity-50"
+                className="h-7 px-2 rounded border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/60 text-[11px] font-semibold text-red-700 dark:text-red-400 inline-flex items-center gap-1 ml-auto disabled:opacity-50"
               >
                 <Trash2 className="w-3 h-3" aria-hidden="true" />
                 <span>{isCustomItem ? 'Delete' : 'Remove'}</span>
               </button>
             </div>
           ) : (
-            <div className="rounded border border-[#FECACA] bg-[#FEF2F2] p-2 space-y-1.5">
-              <div className="text-[11px] font-semibold text-[#991B1B]">
+            <div className="rounded border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 p-2 space-y-1.5">
+              <div className="text-[11px] font-semibold text-red-800 dark:text-red-300">
                 {isCustomItem
                   ? `Permanently delete custom ${selectedItem.kind} "${badgeText}"?`
                   : `Remove "${badgeText}" from the plumbing layer? (You can restore it anytime from Removed Items.)`}
@@ -550,7 +550,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
                   type="button"
                   disabled={saving}
                   onClick={() => setConfirmRemove(false)}
-                  className="h-7 px-2 rounded border border-[#C2C8DF] bg-white hover:bg-[#F4F5FA] text-[11px] font-semibold text-[#1B2340]"
+                  className="h-7 px-2 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink"
                 >
                   Cancel
                 </button>
@@ -561,11 +561,11 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
       )}
 
       {/* Coordinates & Quick Actions */}
-      <div className="pt-2 border-t border-[#EEF0F7] flex flex-wrap items-center gap-1.5">
+      <div className="pt-2 border-t border-studio-border flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           onClick={() => onFocusCoords(anchorCoords.lat, anchorCoords.lng, 19)}
-          className="h-7 px-2 rounded border border-[#C2C8DF] bg-white hover:bg-[#F4F5FA] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+          className="h-7 px-2 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
         >
           <Crosshair className="w-3 h-3" aria-hidden="true" />
           <span>Zoom</span>
@@ -583,7 +583,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
                 selectedItem.valve.dms
               )
             }
-            className="h-7 px-2 rounded border border-[#C2C8DF] bg-white hover:bg-[#F4F5FA] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+            className="h-7 px-2 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
           >
             <Copy className="w-3 h-3" aria-hidden="true" />
             <span>{copiedId === selectedItem.valve.id ? 'Copied' : 'Copy GPS'}</span>
@@ -616,7 +616,7 @@ export const ParkPlumbingInspector: React.FC<ParkPlumbingInspectorProps> = ({
         <button
           type="button"
           onClick={onOpenSourcePdf}
-          className="h-7 px-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] hover:bg-[#EEF2FF] text-[11px] font-semibold text-[#2F3B69] inline-flex items-center gap-1 ml-auto"
+          className="h-7 px-2 rounded border border-studio-border bg-studio-muted/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-[11px] font-semibold text-studio-accent-ink inline-flex items-center gap-1 ml-auto"
           title="View original 12-page scanned park plumbing plans PDF"
         >
           <FileText className="w-3 h-3" aria-hidden="true" />
@@ -670,16 +670,16 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
         if (!canSubmit || saving) return;
         void onSave();
       }}
-      className="bg-white border-b-2 border-[#0284C7] p-3.5 space-y-2.5"
+      className="bg-studio-surface border-b-2 border-[#0284C7] p-3.5 space-y-2.5"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           {isPipe ? (
-            <Route className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
+            <Route className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
           ) : (
-            <MapPin className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
+            <MapPin className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
           )}
-          <h3 className="text-xs font-bold text-[#1B2340] truncate">
+          <h3 className="text-xs font-bold text-studio-ink truncate">
             {draft.mode === 'create'
               ? isPipe
                 ? 'Add Plumbing Pipe / Main'
@@ -693,7 +693,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
           type="button"
           onClick={onCancel}
           aria-label="Cancel plumbing edit"
-          className="p-1 rounded text-[#5E698E] hover:text-[#1B2340] hover:bg-[#F4F5FA]"
+          className="p-1 rounded text-studio-ink-muted hover:text-studio-ink hover:bg-studio-muted"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -701,8 +701,8 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
 
       {/* Pipe Vertex Guidance Banner */}
       {isPipe ? (
-        <div className="rounded border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-2 space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#0369A1]">
+        <div className="rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 px-2.5 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-sky-700 dark:text-sky-400">
             <span>
               Pipe Route: {draft.points.length} point{draft.points.length === 1 ? '' : 's'} · ≈{' '}
               {lengthMeters} m
@@ -712,7 +712,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
                 type="button"
                 disabled={draft.points.length === 0}
                 onClick={onUndoLastPipePoint}
-                className="h-6 px-1.5 rounded border border-[#7DD3FC] bg-white hover:bg-[#E0F2FE] text-[10px] font-semibold text-[#0369A1] inline-flex items-center gap-1 disabled:opacity-40"
+                className="h-6 px-1.5 rounded border border-sky-300 dark:border-sky-700 bg-studio-surface hover:bg-sky-100 dark:hover:bg-sky-950/60 text-[10px] font-semibold text-sky-700 dark:text-sky-400 inline-flex items-center gap-1 disabled:opacity-40"
               >
                 <Undo2 className="w-3 h-3" aria-hidden="true" />
                 <span>Undo</span>
@@ -721,33 +721,33 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
                 type="button"
                 disabled={draft.points.length === 0}
                 onClick={onClearPipePoints}
-                className="h-6 px-1.5 rounded border border-[#FECACA] bg-white hover:bg-[#FEE2E2] text-[10px] font-semibold text-[#B91C1C] disabled:opacity-40"
+                className="h-6 px-1.5 rounded border border-red-200 dark:border-red-800/70 bg-studio-surface hover:bg-red-100 dark:hover:bg-red-950/60 text-[10px] font-semibold text-red-700 dark:text-red-400 disabled:opacity-40"
               >
                 Clear
               </button>
             </div>
           </div>
-          <p className="text-[10.5px] text-[#0C4A6E] leading-snug">
+          <p className="text-[10.5px] text-sky-900 dark:text-sky-300 leading-snug">
             Click on the satellite map to append vertices, or drag the white vertex handles on the
             line to reshape the pipe route. Minimum 2 points required.
           </p>
         </div>
       ) : (
-        <div className="rounded border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-2 space-y-1">
+        <div className="rounded border border-sky-200 dark:border-sky-800/70 bg-sky-50 dark:bg-sky-950/40 px-2.5 py-2 space-y-1">
           <div className="flex items-center justify-between gap-2">
-            <div className="text-[10.5px] text-[#0C4A6E] font-mono">
+            <div className="text-[10.5px] text-sky-900 dark:text-sky-300 font-mono">
               GPS: {draft.lat.toFixed(6)}, {draft.lng.toFixed(6)}
             </div>
             <button
               type="button"
               onClick={onPickValveOnMap}
-              className="h-6 px-2 rounded border border-[#0369A1] bg-white hover:bg-[#E0F2FE] text-[10px] font-semibold text-[#0369A1] inline-flex items-center gap-1 shrink-0"
+              className="h-6 px-2 rounded border border-[#0369A1] bg-studio-surface hover:bg-sky-100 dark:hover:bg-sky-950/60 text-[10px] font-semibold text-sky-700 dark:text-sky-400 inline-flex items-center gap-1 shrink-0"
             >
               <Crosshair className="w-3 h-3" aria-hidden="true" />
               <span>Click Map</span>
             </button>
           </div>
-          <p className="text-[10.5px] text-[#0C4A6E] leading-snug">
+          <p className="text-[10.5px] text-sky-900 dark:text-sky-300 leading-snug">
             Drag the blue valve pin directly on the map, or click &ldquo;Click Map&rdquo; to place it.
           </p>
         </div>
@@ -756,7 +756,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
       {/* Code & Type Row */}
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-0.5">
-          <label className="block text-[10.5px] font-semibold text-[#1B2340]">
+          <label className="block text-[10.5px] font-semibold text-studio-ink">
             Code *
           </label>
           <input
@@ -768,12 +768,12 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
               onChange((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))
             }
             placeholder={isPipe ? 'e.g. BR-21' : 'e.g. GV-149'}
-            className="w-full h-7 px-2 rounded border border-[#C2C8DF] text-xs font-mono text-[#1B2340] focus:outline-none focus:border-[#0284C7]"
+            className="w-full h-7 px-2 rounded border border-studio-border-strong text-xs font-mono text-studio-ink focus:outline-none focus:border-[#0284C7]"
           />
         </div>
 
         <div className="space-y-0.5">
-          <label className="block text-[10.5px] font-semibold text-[#1B2340]">
+          <label className="block text-[10.5px] font-semibold text-studio-ink">
             {isPipe ? 'Pipe Type' : 'Valve / Asset Type'}
           </label>
           {isPipe ? (
@@ -800,7 +800,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
                       : prev.color,
                 }));
               }}
-              className="w-full h-7 px-1.5 rounded border border-[#C2C8DF] text-xs text-[#1B2340] bg-white"
+              className="w-full h-7 px-1.5 rounded border border-studio-border-strong text-xs text-studio-ink bg-studio-surface"
             >
               <option value="main-100mm">100mm Water Main</option>
               <option value="branch">Reticulation Branch</option>
@@ -813,7 +813,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
                 const nextType = e.target.value as PlumbingValveType;
                 onChange((prev) => ({ ...prev, subType: nextType }));
               }}
-              className="w-full h-7 px-1.5 rounded border border-[#C2C8DF] text-xs text-[#1B2340] bg-white"
+              className="w-full h-7 px-1.5 rounded border border-studio-border-strong text-xs text-studio-ink bg-studio-surface"
             >
               <option value="SV">SV — Main Stop Valve</option>
               <option value="GV">GV — Gate Valve</option>
@@ -828,7 +828,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
 
       {/* Label */}
       <div className="space-y-0.5">
-        <label className="block text-[10.5px] font-semibold text-[#1B2340]">
+        <label className="block text-[10.5px] font-semibold text-studio-ink">
           Description / Location Label *
         </label>
         <input
@@ -842,7 +842,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
               ? 'e.g. 50mm Poly Branch — Sites 149–155'
               : 'e.g. Gate Valve — Behind Site 149 Tap Post'
           }
-          className="w-full h-7 px-2 rounded border border-[#C2C8DF] text-xs text-[#1B2340] focus:outline-none focus:border-[#0284C7]"
+          className="w-full h-7 px-2 rounded border border-studio-border-strong text-xs text-studio-ink focus:outline-none focus:border-[#0284C7]"
         />
       </div>
 
@@ -850,7 +850,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
       {isPipe && (
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-0.5">
-            <label className="block text-[10.5px] font-semibold text-[#1B2340]">
+            <label className="block text-[10.5px] font-semibold text-studio-ink">
               Diameter / Spec
             </label>
             <input
@@ -861,11 +861,11 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
                 onChange((prev) => ({ ...prev, diameterLabel: e.target.value }))
               }
               placeholder="e.g. 100mm Main, 50mm Poly"
-              className="w-full h-7 px-2 rounded border border-[#C2C8DF] text-xs text-[#1B2340]"
+              className="w-full h-7 px-2 rounded border border-studio-border-strong text-xs text-studio-ink"
             />
           </div>
           <div className="space-y-0.5">
-            <label className="block text-[10.5px] font-semibold text-[#1B2340]">
+            <label className="block text-[10.5px] font-semibold text-studio-ink">
               Line Colour
             </label>
             <div className="flex items-center gap-1 pt-1 flex-wrap">
@@ -877,7 +877,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
                   onClick={() => onChange((prev) => ({ ...prev, color: sw.hex }))}
                   className={`w-5 h-5 rounded-full border-2 transition-transform ${
                     draft.color.toLowerCase() === sw.hex.toLowerCase()
-                      ? 'border-[#1B2340] scale-110'
+                      ? 'border-studio-border-strong scale-110'
                       : 'border-white shadow-xs'
                   }`}
                   style={{ backgroundColor: sw.hex }}
@@ -890,7 +890,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
 
       {/* Precinct */}
       <div className="space-y-0.5">
-        <label className="block text-[10.5px] font-semibold text-[#1B2340]">
+        <label className="block text-[10.5px] font-semibold text-studio-ink">
           Precinct
         </label>
         <select
@@ -900,7 +900,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
               : PLUMBING_PRECINCT_OPTIONS[6]
           }
           onChange={(e) => onChange((prev) => ({ ...prev, precinct: e.target.value }))}
-          className="w-full h-7 px-1.5 rounded border border-[#C2C8DF] text-xs text-[#1B2340] bg-white"
+          className="w-full h-7 px-1.5 rounded border border-studio-border-strong text-xs text-studio-ink bg-studio-surface"
         >
           {PLUMBING_PRECINCT_OPTIONS.map((p) => (
             <option key={p} value={p}>
@@ -912,7 +912,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
 
       {/* Affected / Served Sites */}
       <div className="space-y-0.5">
-        <label className="block text-[10.5px] font-semibold text-[#1B2340]">
+        <label className="block text-[10.5px] font-semibold text-studio-ink">
           {isPipe ? 'Served Sites / Facilities' : 'Isolated / Affected Sites'} (comma-separated)
         </label>
         <input
@@ -922,14 +922,14 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
             onChange((prev) => ({ ...prev, affectedSitesText: e.target.value }))
           }
           placeholder="e.g. 149, 150, 151, AMN-161, KITCH"
-          className="w-full h-7 px-2 rounded border border-[#C2C8DF] text-xs font-mono text-[#1B2340]"
+          className="w-full h-7 px-2 rounded border border-studio-border-strong text-xs font-mono text-studio-ink"
         />
       </div>
 
       {/* Isolation Procedure (Valves) */}
       {!isPipe && (
         <div className="space-y-0.5">
-          <label className="block text-[10.5px] font-semibold text-[#1B2340]">
+          <label className="block text-[10.5px] font-semibold text-studio-ink">
             Shutoff / Isolation Procedure
           </label>
           <textarea
@@ -940,14 +940,14 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
               onChange((prev) => ({ ...prev, isolationProcedure: e.target.value }))
             }
             placeholder="e.g. Turn valve clockwise 1/4 turn to shut off taps for Sites 149–152."
-            className="w-full px-2 py-1.5 rounded border border-[#C2C8DF] text-xs text-[#1B2340]"
+            className="w-full px-2 py-1.5 rounded border border-studio-border-strong text-xs text-studio-ink"
           />
         </div>
       )}
 
       {/* Field Notes */}
       <div className="space-y-0.5">
-        <label className="block text-[10.5px] font-semibold text-[#1B2340]">
+        <label className="block text-[10.5px] font-semibold text-studio-ink">
           Field Notes / Depth / Valve Box Details
         </label>
         <textarea
@@ -956,7 +956,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
           value={draft.notes}
           onChange={(e) => onChange((prev) => ({ ...prev, notes: e.target.value }))}
           placeholder="e.g. Green plastic valve box flush with grass 1.2m east of power pillar."
-          className="w-full px-2 py-1.5 rounded border border-[#C2C8DF] text-xs text-[#1B2340]"
+          className="w-full px-2 py-1.5 rounded border border-studio-border-strong text-xs text-studio-ink"
         />
       </div>
 
@@ -966,7 +966,7 @@ export const PlumbingItemEditorCard: React.FC<PlumbingItemEditorCardProps> = ({
           type="button"
           disabled={saving}
           onClick={onCancel}
-          className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#F4F5FA] text-[11px] font-semibold text-[#1B2340]"
+          className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink"
         >
           Cancel
         </button>
@@ -1000,9 +1000,9 @@ export const PlumbingRemovedItemsCard: React.FC<{
   if (removedItems.length === 0) return null;
 
   return (
-    <div className="bg-[#FFFBEB] border-b border-[#FDE68A] p-3 space-y-2">
+    <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/70 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] font-bold text-[#92400E] flex items-center gap-1.5">
+        <div className="text-[11px] font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Removed Built-In Plumbing Assets ({removedItems.length})</span>
         </div>
@@ -1010,7 +1010,7 @@ export const PlumbingRemovedItemsCard: React.FC<{
           type="button"
           onClick={onClose}
           aria-label="Close removed plumbing items list"
-          className="p-0.5 rounded text-[#92400E] hover:bg-[#FEF3C7]"
+          className="p-0.5 rounded text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60"
         >
           <X className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
@@ -1019,11 +1019,11 @@ export const PlumbingRemovedItemsCard: React.FC<{
         {removedItems.map((item) => (
           <div
             key={item.baseItemId}
-            className="flex items-center justify-between gap-2 bg-white border border-[#FDE68A] rounded px-2 py-1 text-[11px]"
+            className="flex items-center justify-between gap-2 bg-studio-surface border border-amber-200 dark:border-amber-800/70 rounded px-2 py-1 text-[11px]"
           >
             <div className="min-w-0">
-              <span className="font-mono font-bold text-[#1B2340] mr-1.5">{item.code}</span>
-              <span className="text-[#434E72] truncate">{item.label}</span>
+              <span className="font-mono font-bold text-studio-ink mr-1.5">{item.code}</span>
+              <span className="text-studio-ink-secondary truncate">{item.label}</span>
             </div>
             <button
               type="button"
@@ -1051,17 +1051,17 @@ export const PlumbingSourcePdfModal: React.FC<{
       role="dialog"
       aria-modal="true"
       aria-label="Original Park Plumbing Mains Scanned Plans"
-      className="fixed inset-0 z-50 bg-[#0F172A]/65 backdrop-blur-[1px] flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-[1px] flex items-center justify-center p-2 sm:p-4"
     >
-      <div className="bg-white border border-[#C2C8DF] rounded-lg shadow-xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden">
-        <div className="px-4 py-2.5 bg-[#1B2340] text-white flex items-center justify-between gap-3 shrink-0">
+      <div className="bg-studio-surface border border-studio-border-strong rounded-lg shadow-xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden">
+        <div className="px-4 py-2.5 bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <Wrench className="w-4 h-4 text-[#7DD3FC] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <h2 className="text-xs sm:text-sm font-bold truncate">
                 Bridport Park Plumbing Mains — Collated Source Plans (12 Sheets)
               </h2>
-              <p className="text-[10.5px] text-[#C2C8DF] truncate">
+              <p className="text-[10.5px] text-studio-ink-muted truncate">
                 Sheets 1–4: 100mm Water Main &amp; Branches · Sheets 5–8: Shutoff Tap Zones · Sheets 9–12: Main Stop Taps (SV)
               </p>
             </div>
@@ -1079,7 +1079,7 @@ export const PlumbingSourcePdfModal: React.FC<{
               type="button"
               onClick={onClose}
               aria-label="Close source plumbing plans viewer"
-              className="p-1.5 rounded text-[#C2C8DF] hover:text-white hover:bg-white/10"
+              className="p-1.5 rounded text-studio-ink-muted hover:text-white hover:bg-white/10"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>

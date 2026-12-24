@@ -2,26 +2,26 @@ import { AudioState, ConnectionStatus, KnowledgeApprovalStatus } from '../types/
 
 export const HBA_BRAND = {
   shortName: 'HBA',
-  productName: 'HBA Admin Hub',
+  productName: 'HBA Hub',
   fullName: 'Hospitality Business Assist',
-  subtitle: 'Hospitality Business Assist · HBA AI',
+  subtitle: 'Hospitality Business Assist · Studio Family',
   tagline: 'Resort & Park Professionals',
-  hubName: 'HBA Admin Hub',
+  hubName: 'HBA Hub',
   logoSrc: '/assets/aistudio/HBA_Logo_ef846827.png',
 } as const;
 
 export const HBA_COLORS = {
-  canvas: '#F4F5FA',
-  surface: '#FFFFFF',
-  surfaceMuted: '#EEF0F7',
-  border: '#D9DDEC',
-  borderStrong: '#C2C8DF',
-  inkPrimary: '#1B2340',
-  inkSecondary: '#434E72',
-  inkMuted: '#5E698E',
-  brandPrimary: '#2F3B69',
-  brandPrimaryHover: '#232D54',
-  brandTint: '#ECEDF7',
+  canvas: '#0B1220',
+  surface: '#131D31',
+  surfaceMuted: '#18243B',
+  border: '#23324D',
+  borderStrong: '#314568',
+  inkPrimary: '#F1F5F9',
+  inkSecondary: '#CBD5E1',
+  inkMuted: '#94A3B8',
+  brandPrimary: '#2563EB',
+  brandPrimaryHover: '#1D4ED8',
+  brandTint: '#1E2F52',
   approvedText: '#15803D',
   approvedBg: '#ECFDF5',
   approvedBorder: '#BBF7D0',
@@ -52,39 +52,39 @@ export function getConnectionStatusTone(status: ConnectionStatus): {
     case 'Connected':
     case 'Live (Daily Reports)':
       return {
-        textClass: 'text-[#15803D]',
-        bgClass: 'bg-[#ECFDF5]',
-        borderClass: 'border-[#BBF7D0]',
+        textClass: 'text-emerald-700 dark:text-emerald-400',
+        bgClass: 'bg-emerald-50 dark:bg-emerald-950/50',
+        borderClass: 'border-emerald-200 dark:border-emerald-800/70',
         label: status,
       };
     case 'Connecting':
       return {
-        textClass: 'text-[#2F3B69]',
-        bgClass: 'bg-[#ECEDF7]',
-        borderClass: 'border-[#BFC6E3]',
+        textClass: 'text-blue-700 dark:text-blue-400',
+        bgClass: 'bg-blue-50 dark:bg-blue-950/50',
+        borderClass: 'border-blue-200 dark:border-blue-800/70',
         label: 'Connecting',
       };
     case 'Demonstration':
       return {
-        textClass: 'text-[#B45309]',
-        bgClass: 'bg-[#FFFBEB]',
-        borderClass: 'border-[#FDE68A]',
+        textClass: 'text-amber-700 dark:text-amber-400',
+        bgClass: 'bg-amber-50 dark:bg-amber-950/50',
+        borderClass: 'border-amber-200 dark:border-amber-800/70',
         label: 'Demonstration',
       };
     case 'Not configured':
     case 'Not connected':
       return {
-        textClass: 'text-[#434E72]',
-        bgClass: 'bg-[#EEF0F7]',
-        borderClass: 'border-[#D9DDEC]',
+        textClass: 'text-slate-600 dark:text-slate-400',
+        bgClass: 'bg-slate-100 dark:bg-slate-800/70',
+        borderClass: 'border-slate-200 dark:border-slate-700',
         label: status,
       };
     case 'Unavailable':
     default:
       return {
-        textClass: 'text-[#B91C1C]',
-        bgClass: 'bg-[#FEF2F2]',
-        borderClass: 'border-[#FECACA]',
+        textClass: 'text-rose-700 dark:text-rose-400',
+        bgClass: 'bg-rose-50 dark:bg-rose-950/50',
+        borderClass: 'border-rose-200 dark:border-rose-800/70',
         label: 'Unavailable',
       };
   }
@@ -101,32 +101,32 @@ export function getApprovalTone(
 } {
   if (status === 'Approved' && groundingEligible) {
     return {
-      textClass: 'text-[#15803D]',
-      bgClass: 'bg-[#ECFDF5]',
-      borderClass: 'border-[#BBF7D0]',
+      textClass: 'text-emerald-700 dark:text-emerald-400',
+      bgClass: 'bg-emerald-50 dark:bg-emerald-950/50',
+      borderClass: 'border-emerald-200 dark:border-emerald-800/70',
       summary: 'Approved · Grounding eligible',
     };
   }
   if (status === 'Approved' && !groundingEligible) {
     return {
-      textClass: 'text-[#B45309]',
-      bgClass: 'bg-[#FFFBEB]',
-      borderClass: 'border-[#FDE68A]',
+      textClass: 'text-amber-700 dark:text-amber-400',
+      bgClass: 'bg-amber-50 dark:bg-amber-950/50',
+      borderClass: 'border-amber-200 dark:border-amber-800/70',
       summary: 'Approved · Grounding disabled',
     };
   }
   if (status === 'Review due' || status === 'Reference only') {
     return {
-      textClass: 'text-[#B45309]',
-      bgClass: 'bg-[#FFFBEB]',
-      borderClass: 'border-[#FDE68A]',
+      textClass: 'text-amber-700 dark:text-amber-400',
+      bgClass: 'bg-amber-50 dark:bg-amber-950/50',
+      borderClass: 'border-amber-200 dark:border-amber-800/70',
       summary: `${status} · Not grounding-eligible`,
     };
   }
   return {
-    textClass: 'text-[#434E72]',
-    bgClass: 'bg-[#EEF0F7]',
-    borderClass: 'border-[#D9DDEC]',
+    textClass: 'text-slate-600 dark:text-slate-400',
+    bgClass: 'bg-slate-100 dark:bg-slate-800/70',
+    borderClass: 'border-slate-200 dark:border-slate-700',
     summary: `${status} · Not grounding-eligible`,
   };
 }
@@ -141,59 +141,59 @@ export function getAudioStateMeta(state: AudioState): {
     case 'listening':
       return {
         label: 'Listening',
-        textClass: 'text-[#2F3B69]',
-        bgClass: 'bg-[#ECEDF7]',
-        borderClass: 'border-[#BFC6E3]',
+        textClass: 'text-blue-700 dark:text-blue-400',
+        bgClass: 'bg-blue-50 dark:bg-blue-950/50',
+        borderClass: 'border-blue-200 dark:border-blue-800/70',
       };
     case 'processing':
       return {
         label: 'Processing',
-        textClass: 'text-[#B45309]',
-        bgClass: 'bg-[#FFFBEB]',
-        borderClass: 'border-[#FDE68A]',
+        textClass: 'text-amber-700 dark:text-amber-400',
+        bgClass: 'bg-amber-50 dark:bg-amber-950/50',
+        borderClass: 'border-amber-200 dark:border-amber-800/70',
       };
     case 'speaking':
       return {
         label: 'Speaking',
-        textClass: 'text-[#15803D]',
-        bgClass: 'bg-[#ECFDF5]',
-        borderClass: 'border-[#BBF7D0]',
+        textClass: 'text-emerald-700 dark:text-emerald-400',
+        bgClass: 'bg-emerald-50 dark:bg-emerald-950/50',
+        borderClass: 'border-emerald-200 dark:border-emerald-800/70',
       };
     case 'paused':
       return {
         label: 'Paused',
-        textClass: 'text-[#B45309]',
-        bgClass: 'bg-[#FFFBEB]',
-        borderClass: 'border-[#FDE68A]',
+        textClass: 'text-amber-700 dark:text-amber-400',
+        bgClass: 'bg-amber-50 dark:bg-amber-950/50',
+        borderClass: 'border-amber-200 dark:border-amber-800/70',
       };
     case 'stopped':
       return {
         label: 'Stopped',
-        textClass: 'text-[#434E72]',
-        bgClass: 'bg-[#EEF0F7]',
-        borderClass: 'border-[#D9DDEC]',
+        textClass: 'text-slate-600 dark:text-slate-400',
+        bgClass: 'bg-slate-100 dark:bg-slate-800/70',
+        borderClass: 'border-slate-200 dark:border-slate-700',
       };
     case 'muted':
       return {
         label: 'Muted',
-        textClass: 'text-[#434E72]',
-        bgClass: 'bg-[#EEF0F7]',
-        borderClass: 'border-[#D9DDEC]',
+        textClass: 'text-slate-600 dark:text-slate-400',
+        bgClass: 'bg-slate-100 dark:bg-slate-800/70',
+        borderClass: 'border-slate-200 dark:border-slate-700',
       };
     case 'error':
       return {
         label: 'Voice error',
-        textClass: 'text-[#B91C1C]',
-        bgClass: 'bg-[#FEF2F2]',
-        borderClass: 'border-[#FECACA]',
+        textClass: 'text-rose-700 dark:text-rose-400',
+        bgClass: 'bg-rose-50 dark:bg-rose-950/50',
+        borderClass: 'border-rose-200 dark:border-rose-800/70',
       };
     case 'idle':
     default:
       return {
         label: 'Idle',
-        textClass: 'text-[#434E72]',
-        bgClass: 'bg-[#F8F9FC]',
-        borderClass: 'border-[#D9DDEC]',
+        textClass: 'text-slate-600 dark:text-slate-400',
+        bgClass: 'bg-slate-100 dark:bg-slate-800/60',
+        borderClass: 'border-slate-200 dark:border-slate-700',
       };
   }
 }

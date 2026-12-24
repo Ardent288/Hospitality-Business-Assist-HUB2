@@ -48,22 +48,92 @@ service cloud.firestore {
       );
     }
 
+    function isUserActive(u) {
+      return !('active' in u) || u.active == true;
+    }
+
+    function isActiveManager(u) {
+      return isUserActive(u) && u.role in ['admin', 'manager'];
+    }
+
+    function isActiveForProperty(u, propertyId) {
+      return isUserActive(u) &&
+        propertyId is string &&
+        propertyId in ['BSCP', 'DEMO-RMS'] &&
+        propertyId in u.assignedProperties;
+    }
+
+    function isActivePropertyEditor(u, propertyId, ownerUid) {
+      return isActiveForProperty(u, propertyId) &&
+        (ownerUid == request.auth.uid || u.role in ['admin', 'manager']);
+    }
+
+    function isActiveStatusGuardedEditor(u, propertyId, ownerUid, existingStatus) {
+      return isActiveForProperty(u, propertyId) &&
+        (ownerUid == request.auth.uid || (existingStatus != 'Completed' && u.role in ['admin', 'manager']));
+    }
+
+    function hasActiveUserProfile() {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isUserActive(get(/databases/$(database)/documents/users/$(request.auth.uid)).data);
+    }
+
     function hasManagerRole() {
       return isVerifiedUser() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'manager'];
+        isActiveManager(get(/databases/$(database)/documents/users/$(request.auth.uid)).data);
     }
 
     function canManageKnowledge() {
       return isAdmin() || hasManagerRole();
     }
 
-    function userHasAssignedProperty(propScope) {
-      return propScope == 'Organisation-wide' || (
+    // Strict property-scoped authorization check (enforced on get, list, create, update, delete)
+    function hasAssignedProperty(propertyId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isActiveForProperty(get(/databases/$(database)/documents/users/$(request.auth.uid)).data, propertyId);
+    }
+
+    function canModifyPropertyRecord(propertyId, ownerUid) {
+      return isAdmin() || (
         isVerifiedUser() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        propScope in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.assignedProperties
+        isActivePropertyEditor(
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+          propertyId,
+          ownerUid
+        )
       );
+    }
+
+    function canUpdateStatusGuardedRecord(propertyId, ownerUid, existingStatus) {
+      return isAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isActiveStatusGuardedEditor(
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+          propertyId,
+          ownerUid,
+          existingStatus
+        )
+      );
+    }
+
+    function userHasAssignedProperty(propScope) {
+      return propScope == 'Organisation-wide' || hasAssignedProperty(propScope);
+    }
+
+    function isValidCapabilityList(caps, maxItems) {
+      return caps is list &&
+        caps.size() <= maxItems &&
+        caps.hasOnly([
+          'dashboard.view', 'today.view', 'guests.view', 'enquiries.view',
+          'tasks.view', 'reports.view', 'assistant.view', 'automations.view',
+          'settings.view', 'knowledge.view', 'knowledge.manage',
+          'marketing.view', 'mapping.view', 'capture.view', 'capture.manage'
+        ]);
     }
 
     // =========================================================================
@@ -76,7 +146,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'uid', 'displayName', 'email', 'role',
-          'assignedProperties', 'capabilities', 'createdAt', 'updatedAt'
+          'assignedProperties', 'capabilities', 'active', 'createdAt', 'updatedAt'
         ]) &&
         data.uid is string && data.uid == userId && isValidId(data.uid) &&
         data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
@@ -84,12 +154,8 @@ service cloud.firestore {
         data.role in ['admin', 'manager', 'viewer'] &&
         data.assignedProperties is list && data.assignedProperties.size() <= 10 &&
         data.assignedProperties.hasOnly(['BSCP', 'DEMO-RMS']) &&
-        data.capabilities is list && data.capabilities.size() <= 15 &&
-        data.capabilities.hasOnly([
-          'dashboard.view', 'today.view', 'guests.view', 'enquiries.view',
-          'tasks.view', 'reports.view', 'assistant.view', 'automations.view',
-          'settings.view', 'knowledge.view', 'knowledge.manage'
-        ]) &&
+        isValidCapabilityList(data.capabilities, 15) &&
+        (!('active' in data) || data.active is bool) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -124,12 +190,8 @@ service cloud.firestore {
         data.authority is string && data.authority.size() >= 1 && data.authority.size() <= 140 &&
         data.sourceType is string && data.sourceType.size() >= 1 && data.sourceType.size() <= 80 &&
         data.propertyScope in ['Organisation-wide', 'BSCP', 'DEMO-RMS'] &&
-        data.accessScope is list && data.accessScope.size() >= 1 && data.accessScope.size() <= 12 &&
-        data.accessScope.hasOnly([
-          'dashboard.view', 'today.view', 'guests.view', 'enquiries.view',
-          'tasks.view', 'reports.view', 'assistant.view', 'automations.view',
-          'settings.view', 'knowledge.view', 'knowledge.manage'
-        ]) &&
+        data.accessScope is list && data.accessScope.size() >= 1 &&
+        isValidCapabilityList(data.accessScope, 15) &&
         data.approvalStatus in ['Approved', 'Draft', 'Reference only', 'Review due', 'Superseded'] &&
         data.groundingEligible is bool &&
         data.reviewStatus in ['Current', 'Draft', 'Review due', 'Superseded'] &&
@@ -335,22 +397,70 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    function isValidFieldNote(data, noteId) {
-      return data.keys().hasAll([
-          'id', 'propertyId', 'title', 'category', 'siteRef',
-          'textContent', 'transcript', 'aiSummary', 'drawingImageDataUrl',
-          'paperStyle', 'pinned', 'ownerUid', 'createdByName',
-          'updatedByUid', 'createdAt', 'updatedAt'
+    function isValidSpeakerSegment(seg) {
+      return seg is map &&
+        seg.keys().hasOnly(['id', 'speaker', 'timestamp', 'text']) &&
+        seg.id is string && seg.id.size() <= 48 &&
+        seg.speaker is string && seg.speaker.size() <= 48 &&
+        seg.timestamp is string && seg.timestamp.size() <= 12 &&
+        seg.text is string && seg.text.size() <= 1200;
+    }
+
+    function isValidFieldNoteMemories(m) {
+      return m is map &&
+        m.keys().hasOnly(['keyDecisions', 'peopleMentioned', 'sitesMentioned', 'highlights']) &&
+        m.keyDecisions is list && m.keyDecisions.size() <= 15 &&
+        (m.keyDecisions.size() == 0 || (m.keyDecisions[0] is string && m.keyDecisions[0].size() <= 220)) &&
+        m.peopleMentioned is list && m.peopleMentioned.size() <= 15 &&
+        (m.peopleMentioned.size() == 0 || (m.peopleMentioned[0] is string && m.peopleMentioned[0].size() <= 100)) &&
+        m.sitesMentioned is list && m.sitesMentioned.size() <= 15 &&
+        (m.sitesMentioned.size() == 0 || (m.sitesMentioned[0] is string && m.sitesMentioned[0].size() <= 60)) &&
+        m.highlights is list && m.highlights.size() <= 15 &&
+        (m.highlights.size() == 0 || (m.highlights[0] is string && m.highlights[0].size() <= 220));
+    }
+
+    function isValidFieldNoteReminder(r) {
+      return r is map &&
+        r.keys().hasOnly([
+          'id', 'text', 'dueDate', 'priority', 'siteRef',
+          'assignee', 'completed', 'snoozedUntil', 'pushedToMapNoteId'
         ]) &&
-        data.keys().hasOnly([
+        r.id is string && r.id.size() <= 48 &&
+        r.text is string && r.text.size() >= 1 && r.text.size() <= 260 &&
+        r.dueDate is string && r.dueDate.size() <= 10 &&
+        r.priority in ['Low', 'Medium', 'High', 'Urgent'] &&
+        r.siteRef is string && r.siteRef.size() <= 60 &&
+        r.assignee is string && r.assignee.size() <= 80 &&
+        r.completed is bool &&
+        r.snoozedUntil is string && r.snoozedUntil.size() <= 10 &&
+        r.pushedToMapNoteId is string && r.pushedToMapNoteId.size() <= 80;
+    }
+
+    function isValidDrawingImageDataUrl(url) {
+      return url is string &&
+        url.size() <= 500000 &&
+        (
+          url == '' ||
+          (
+            url.size() > 23 &&
+            (
+              url[0:22] == 'data:image/png;base64,' ||
+              url[0:23] in ['data:image/webp;base64,', 'data:image/jpeg;base64,']
+            )
+          )
+        );
+    }
+
+    function isValidFieldNote(data, noteId) {
+      return data.keys().hasOnly([
           'id', 'propertyId', 'title', 'category', 'siteRef',
           'textContent', 'transcript', 'aiSummary',
           'summaryTemplate', 'speakerSegments', 'memories', 'reminders',
           'drawingImageDataUrl', 'paperStyle', 'pinned', 'ownerUid',
           'createdByName', 'updatedByUid', 'createdAt', 'updatedAt'
         ]) &&
-        data.id is string && data.id == noteId && isValidId(data.id) &&
-        data.propertyId is string && data.propertyId in ['BSCP', 'DEMO-RMS'] &&
+        data.id == noteId &&
+        data.propertyId in ['BSCP', 'DEMO-RMS'] &&
         data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
         data.category in ['General', 'Park Works', 'Guest / Ops', 'Meeting', 'Inspection'] &&
         data.siteRef is string && data.siteRef.size() <= 80 &&
@@ -368,70 +478,42 @@ service cloud.firestore {
           !('speakerSegments' in data) || (
             data.speakerSegments is list &&
             data.speakerSegments.size() <= 80 &&
-            (
-              data.speakerSegments.size() == 0 || (
-                data.speakerSegments[0] is map &&
-                data.speakerSegments[0].keys().hasOnly(['id', 'speaker', 'timestamp', 'text']) &&
-                data.speakerSegments[0].id is string && data.speakerSegments[0].id.size() <= 48 &&
-                data.speakerSegments[0].speaker is string && data.speakerSegments[0].speaker.size() <= 48 &&
-                data.speakerSegments[0].timestamp is string && data.speakerSegments[0].timestamp.size() <= 12 &&
-                data.speakerSegments[0].text is string && data.speakerSegments[0].text.size() <= 1200
-              )
-            )
+            (data.speakerSegments.size() == 0 || isValidSpeakerSegment(data.speakerSegments[0]))
           )
         ) &&
-        (
-          !('memories' in data) || (
-            data.memories is map &&
-            data.memories.keys().hasAll(['keyDecisions', 'peopleMentioned', 'sitesMentioned', 'highlights']) &&
-            data.memories.keys().hasOnly(['keyDecisions', 'peopleMentioned', 'sitesMentioned', 'highlights']) &&
-            data.memories.keyDecisions is list && data.memories.keyDecisions.size() <= 15 &&
-            (data.memories.keyDecisions.size() == 0 || (data.memories.keyDecisions[0] is string && data.memories.keyDecisions[0].size() <= 220)) &&
-            data.memories.peopleMentioned is list && data.memories.peopleMentioned.size() <= 15 &&
-            (data.memories.peopleMentioned.size() == 0 || (data.memories.peopleMentioned[0] is string && data.memories.peopleMentioned[0].size() <= 100)) &&
-            data.memories.sitesMentioned is list && data.memories.sitesMentioned.size() <= 15 &&
-            (data.memories.sitesMentioned.size() == 0 || (data.memories.sitesMentioned[0] is string && data.memories.sitesMentioned[0].size() <= 60)) &&
-            data.memories.highlights is list && data.memories.highlights.size() <= 15 &&
-            (data.memories.highlights.size() == 0 || (data.memories.highlights[0] is string && data.memories.highlights[0].size() <= 220))
-          )
-        ) &&
+        (!('memories' in data) || isValidFieldNoteMemories(data.memories)) &&
         (
           !('reminders' in data) || (
             data.reminders is list &&
             data.reminders.size() <= 25 &&
-            (
-              data.reminders.size() == 0 || (
-                data.reminders[0] is map &&
-                data.reminders[0].keys().hasOnly([
-                  'id', 'text', 'dueDate', 'priority', 'siteRef',
-                  'assignee', 'completed', 'snoozedUntil', 'pushedToMapNoteId'
-                ]) &&
-                data.reminders[0].id is string && data.reminders[0].id.size() <= 48 &&
-                data.reminders[0].text is string && data.reminders[0].text.size() >= 1 && data.reminders[0].text.size() <= 260 &&
-                data.reminders[0].dueDate is string && data.reminders[0].dueDate.size() <= 10 &&
-                data.reminders[0].priority in ['Low', 'Medium', 'High', 'Urgent'] &&
-                data.reminders[0].siteRef is string && data.reminders[0].siteRef.size() <= 60 &&
-                data.reminders[0].assignee is string && data.reminders[0].assignee.size() <= 80 &&
-                data.reminders[0].completed is bool &&
-                data.reminders[0].snoozedUntil is string && data.reminders[0].snoozedUntil.size() <= 10 &&
-                data.reminders[0].pushedToMapNoteId is string && data.reminders[0].pushedToMapNoteId.size() <= 80
-              )
-            )
+            (data.reminders.size() == 0 || isValidFieldNoteReminder(data.reminders[0]))
           )
         ) &&
-        data.drawingImageDataUrl is string &&
-        data.drawingImageDataUrl.size() <= 500000 &&
-        (
-          data.drawingImageDataUrl == '' ||
-          data.drawingImageDataUrl.matches('^data:image/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$')
-        ) &&
+        isValidDrawingImageDataUrl(data.drawingImageDataUrl) &&
         data.paperStyle in ['ruled', 'grid', 'dot', 'blank'] &&
         data.pinned is bool &&
-        data.ownerUid is string && isValidId(data.ownerUid) &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
         data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120 &&
-        data.updatedByUid is string && isValidId(data.updatedByUid) &&
+        data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
+    }
+
+    function isValidFieldNoteUpdate(req, prev, noteId) {
+      return req.id == prev.id &&
+        req.propertyId == prev.propertyId &&
+        req.ownerUid == prev.ownerUid &&
+        req.createdByName == prev.createdByName &&
+        req.createdAt == prev.createdAt &&
+        req.updatedByUid == request.auth.uid &&
+        req.updatedAt == request.time &&
+        req.diff(prev).affectedKeys().hasOnly([
+          'title', 'category', 'siteRef', 'textContent', 'transcript',
+          'aiSummary', 'summaryTemplate', 'speakerSegments', 'memories',
+          'reminders', 'drawingImageDataUrl', 'paperStyle', 'pinned',
+          'updatedByUid', 'updatedAt'
+        ]) &&
+        isValidFieldNote(req, noteId);
     }
 
     function isValidDashboardSlotSnapshot(s, expectedSlot) {
@@ -625,7 +707,7 @@ service cloud.firestore {
     // 1. User Profiles (PII isolated; no self-assigned privilege escalation)
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
-      allow list: if isBootstrappedAdmin();
+      allow list: if isAdmin();
 
       allow create: if isValidId(userId) &&
         isVerifiedUser() &&
@@ -638,6 +720,7 @@ service cloud.firestore {
             request.auth.uid == userId &&
             incoming().email == request.auth.token.email &&
             incoming().role == 'viewer' &&
+            !('active' in incoming()) &&
             incoming().assignedProperties.hasOnly(['BSCP']) &&
             incoming().capabilities.hasOnly(['assistant.view', 'knowledge.view', 'today.view'])
           )
@@ -652,9 +735,9 @@ service cloud.firestore {
         (
           // Action: Admin Role & Property Assignment
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
-            'displayName', 'role', 'assignedProperties', 'capabilities', 'updatedAt'
+            'displayName', 'role', 'assignedProperties', 'capabilities', 'active', 'updatedAt'
           ])) ||
-          // Action: Self Display Name Update
+          // Action: Self Display Name Update (no privilege escalation permitted)
           (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'updatedAt'
           ]))
@@ -666,7 +749,7 @@ service cloud.firestore {
     // 2. Trusted Admin Grants
     match /admins/{adminUid} {
       allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
-      allow list: if isBootstrappedAdmin();
+      allow list: if isAdmin();
 
       allow create: if isValidId(adminUid) &&
         isVerifiedUser() &&
@@ -683,14 +766,14 @@ service cloud.firestore {
     match /knowledgeSources/{sourceId} {
       allow get: if isValidId(sourceId) &&
         isVerifiedUser() &&
-        (isAdmin() || existing().ownerUid == request.auth.uid || userHasAssignedProperty(existing().propertyScope));
+        (
+          isAdmin() ||
+          (resource == null && hasManagerRole()) ||
+          (resource != null && userHasAssignedProperty(existing().propertyScope))
+        );
 
       allow list: if isVerifiedUser() &&
-        (
-          isBootstrappedAdmin() ||
-          existing().ownerUid == request.auth.uid ||
-          existing().propertyScope == 'Organisation-wide'
-        );
+        (isAdmin() || userHasAssignedProperty(existing().propertyScope));
 
       allow create: if isValidId(sourceId) &&
         isVerifiedUser() &&
@@ -783,10 +866,10 @@ service cloud.firestore {
     match /propertyIntegrations/{propertyId} {
       allow get: if isValidId(propertyId) &&
         isVerifiedUser() &&
-        (isAdmin() || userHasAssignedProperty(propertyId));
+        (isAdmin() || hasAssignedProperty(propertyId));
 
       allow list: if isVerifiedUser() &&
-        (isBootstrappedAdmin() || existing().updatedByUid == request.auth.uid);
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow create: if isValidId(propertyId) &&
         isVerifiedUser() &&
@@ -814,14 +897,10 @@ service cloud.firestore {
     match /parkWorksFeatures/{featureId} {
       allow get: if isValidId(featureId) &&
         isVerifiedUser() &&
-        (isAdmin() || existing().createdByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow list: if isVerifiedUser() &&
-        (
-          isBootstrappedAdmin() ||
-          existing().createdByUid == request.auth.uid ||
-          existing().propertyId in ['BSCP', 'DEMO-RMS']
-        );
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow create: if isValidId(featureId) &&
         isVerifiedUser() &&
@@ -830,11 +909,11 @@ service cloud.firestore {
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+        (isAdmin() || hasAssignedProperty(incoming().propertyId));
 
       allow update: if isValidId(featureId) &&
         isVerifiedUser() &&
-        isValidParkWorksFeature(incoming(), featureId) &&
+        canUpdateStatusGuardedRecord(existing().propertyId, existing().createdByUid, existing().status) &&
         incoming().id == existing().id &&
         incoming().propertyId == existing().propertyId &&
         incoming().createdByUid == existing().createdByUid &&
@@ -842,53 +921,40 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (
-          isAdmin() ||
-          existing().createdByUid == request.auth.uid ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
-        ) &&
-        (existing().status != 'Completed' || isAdmin() || existing().createdByUid == request.auth.uid) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'code', 'label', 'featureType', 'status', 'priority',
           'lat', 'lng', 'dms', 'precinct', 'notes',
           'geometryType', 'polygon', 'startDate', 'endDate',
           'updatedByUid', 'updatedAt'
-        ]);
+        ]) &&
+        isValidParkWorksFeature(incoming(), featureId);
 
       allow delete: if isValidId(featureId) &&
         isVerifiedUser() &&
-        (
-          isAdmin() ||
-          existing().createdByUid == request.auth.uid ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
-        );
+        canModifyPropertyRecord(existing().propertyId, existing().createdByUid);
     }
 
     // 7. Park Planning & Works Notes Attached to Mapped Features
     match /parkWorksNotes/{noteId} {
       allow get: if isValidId(noteId) &&
         isVerifiedUser() &&
-        (isAdmin() || existing().createdByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow list: if isVerifiedUser() &&
-        (
-          isBootstrappedAdmin() ||
-          existing().createdByUid == request.auth.uid ||
-          existing().propertyId in ['BSCP', 'DEMO-RMS']
-        );
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow create: if isValidId(noteId) &&
         isVerifiedUser() &&
-        isValidParkWorksNote(incoming(), noteId) &&
+        (isAdmin() || hasAssignedProperty(incoming().propertyId)) &&
         incoming().createdByUid == request.auth.uid &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+        isValidParkWorksNote(incoming(), noteId);
 
       allow update: if isValidId(noteId) &&
         isVerifiedUser() &&
-        isValidParkWorksNote(incoming(), noteId) &&
+        canUpdateStatusGuardedRecord(existing().propertyId, existing().createdByUid, existing().status) &&
         incoming().id == existing().id &&
         incoming().propertyId == existing().propertyId &&
         incoming().featureId == existing().featureId &&
@@ -899,142 +965,100 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (
-          isAdmin() ||
-          existing().createdByUid == request.auth.uid ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
-        ) &&
-        (existing().status != 'Completed' || isAdmin() || existing().createdByUid == request.auth.uid) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'body', 'workType', 'status', 'priority',
           'targetDate', 'updatedByUid', 'updatedAt'
-        ]);
+        ]) &&
+        isValidParkWorksNote(incoming(), noteId);
 
       allow delete: if isValidId(noteId) &&
         isVerifiedUser() &&
-        (
-          isAdmin() ||
-          existing().createdByUid == request.auth.uid ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
-        );
+        canModifyPropertyRecord(existing().propertyId, existing().createdByUid);
     }
 
     // 8. Built-In Park Feature Edits, Done Status, Priority & Soft-Delete Overrides
     match /parkFeatureOverrides/{overrideId} {
       allow get: if isValidId(overrideId) &&
         isVerifiedUser() &&
-        (isAdmin() || existing().updatedByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+        (
+          isAdmin() ||
+          (resource == null && hasActiveUserProfile()) ||
+          (resource != null && hasAssignedProperty(existing().propertyId))
+        );
 
       allow list: if isVerifiedUser() &&
-        (
-          isBootstrappedAdmin() ||
-          existing().updatedByUid == request.auth.uid ||
-          existing().propertyId in ['BSCP', 'DEMO-RMS']
-        );
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow create: if isValidId(overrideId) &&
         isVerifiedUser() &&
-        isValidParkFeatureOverride(incoming(), overrideId) &&
+        (isAdmin() || hasAssignedProperty(incoming().propertyId)) &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+        isValidParkFeatureOverride(incoming(), overrideId);
 
       allow update: if isValidId(overrideId) &&
         isVerifiedUser() &&
-        isValidParkFeatureOverride(incoming(), overrideId) &&
+        (isAdmin() || hasAssignedProperty(existing().propertyId)) &&
         incoming().id == existing().id &&
         incoming().propertyId == existing().propertyId &&
         incoming().baseFeatureId == existing().baseFeatureId &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (
-          isAdmin() ||
-          existing().updatedByUid == request.auth.uid ||
-          userHasAssignedProperty(existing().propertyId)
-        ) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'code', 'label', 'category', 'status', 'priority',
           'lat', 'lng', 'dms', 'precinct', 'notes', 'deleted',
           'startDate', 'endDate',
           'updatedByUid', 'updatedByName', 'updatedAt'
-        ]);
+        ]) &&
+        isValidParkFeatureOverride(incoming(), overrideId);
 
       allow delete: if isValidId(overrideId) &&
         isVerifiedUser() &&
-        (
-          isAdmin() ||
-          existing().updatedByUid == request.auth.uid ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
-        );
+        canModifyPropertyRecord(existing().propertyId, existing().updatedByUid);
     }
 
     // 9. Operational Field Notes (Typed, Digital Pen Canvas, Voice Transcripts & AI Summaries)
     match /fieldNotes/{noteId} {
       allow get: if isValidId(noteId) &&
         isVerifiedUser() &&
-        (isAdmin() || existing().ownerUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow list: if isVerifiedUser() &&
-        (
-          isBootstrappedAdmin() ||
-          existing().ownerUid == request.auth.uid ||
-          existing().propertyId in ['BSCP', 'DEMO-RMS']
-        );
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow create: if isValidId(noteId) &&
         isVerifiedUser() &&
-        isValidFieldNote(incoming(), noteId) &&
+        (isAdmin() || hasAssignedProperty(incoming().propertyId)) &&
         incoming().ownerUid == request.auth.uid &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+        isValidFieldNote(incoming(), noteId);
 
       allow update: if isValidId(noteId) &&
         isVerifiedUser() &&
-        isValidFieldNote(incoming(), noteId) &&
-        incoming().id == existing().id &&
-        incoming().propertyId == existing().propertyId &&
-        incoming().ownerUid == existing().ownerUid &&
-        incoming().createdByName == existing().createdByName &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().updatedByUid == request.auth.uid &&
-        incoming().updatedAt == request.time &&
-        (
-          isAdmin() ||
-          existing().ownerUid == request.auth.uid ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
-        ) &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'category', 'siteRef', 'textContent', 'transcript',
-          'aiSummary', 'summaryTemplate', 'speakerSegments', 'memories',
-          'reminders', 'drawingImageDataUrl', 'paperStyle', 'pinned',
-          'updatedByUid', 'updatedAt'
-        ]);
+        canModifyPropertyRecord(existing().propertyId, existing().ownerUid) &&
+        isValidFieldNoteUpdate(request.resource.data, resource.data, noteId);
 
       allow delete: if isValidId(noteId) &&
         isVerifiedUser() &&
-        (
-          isAdmin() ||
-          existing().ownerUid == request.auth.uid ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
-        );
+        canModifyPropertyRecord(existing().propertyId, existing().ownerUid);
     }
 
     // 10. Complete Daily Dashboard Snapshot Reports (07:00, 12:00 & 16:00 History Archive)
     match /dailyDashboardReports/{reportId} {
       allow get: if isValidId(reportId) &&
         isVerifiedUser() &&
-        (isAdmin() || resource == null || existing().updatedByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+        (
+          isAdmin() ||
+          (resource == null && hasActiveUserProfile()) ||
+          (resource != null && hasAssignedProperty(existing().propertyId))
+        );
 
       allow list: if isVerifiedUser() &&
-        (
-          isBootstrappedAdmin() ||
-          existing().updatedByUid == request.auth.uid ||
-          existing().propertyId in ['BSCP', 'DEMO-RMS']
-        );
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow create: if isValidId(reportId) &&
         isVerifiedUser() &&
@@ -1042,7 +1066,7 @@ service cloud.firestore {
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+        (isAdmin() || hasAssignedProperty(incoming().propertyId));
 
       allow update: if isValidId(reportId) &&
         isVerifiedUser() &&
@@ -1053,7 +1077,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || userHasAssignedProperty(existing().propertyId)) &&
+        (isAdmin() || hasAssignedProperty(existing().propertyId)) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'propertyName', 'timezone', 'latestSlot',
           'slot0700', 'slot1200', 'slot1600',
@@ -1064,7 +1088,7 @@ service cloud.firestore {
         isVerifiedUser() &&
         (
           isAdmin() ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+          (hasManagerRole() && hasAssignedProperty(existing().propertyId))
         );
     }
 
@@ -1072,14 +1096,14 @@ service cloud.firestore {
     match /parkPlumbingItems/{itemId} {
       allow get: if isValidId(itemId) &&
         isVerifiedUser() &&
-        (isAdmin() || resource == null || existing().updatedByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+        (
+          isAdmin() ||
+          (resource == null && hasActiveUserProfile()) ||
+          (resource != null && hasAssignedProperty(existing().propertyId))
+        );
 
       allow list: if isVerifiedUser() &&
-        (
-          isBootstrappedAdmin() ||
-          existing().updatedByUid == request.auth.uid ||
-          existing().propertyId in ['BSCP', 'DEMO-RMS']
-        );
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow create: if isValidId(itemId) &&
         isVerifiedUser() &&
@@ -1087,7 +1111,7 @@ service cloud.firestore {
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+        (isAdmin() || hasAssignedProperty(incoming().propertyId));
 
       allow update: if isValidId(itemId) &&
         isVerifiedUser() &&
@@ -1099,11 +1123,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (
-          isAdmin() ||
-          existing().updatedByUid == request.auth.uid ||
-          userHasAssignedProperty(existing().propertyId)
-        ) &&
+        (isAdmin() || hasAssignedProperty(existing().propertyId)) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'deleted', 'code', 'label', 'subType', 'diameterLabel', 'color',
           'precinct', 'lat', 'lng', 'points', 'affectedSites',
@@ -1115,8 +1135,10 @@ service cloud.firestore {
         isVerifiedUser() &&
         (
           isAdmin() ||
-          existing().updatedByUid == request.auth.uid ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+          (
+            hasAssignedProperty(existing().propertyId) &&
+            (existing().updatedByUid == request.auth.uid || hasManagerRole())
+          )
         );
     }
 
@@ -1124,14 +1146,14 @@ service cloud.firestore {
     match /parkMapLayers/{layerId} {
       allow get: if isValidId(layerId) &&
         isVerifiedUser() &&
-        (isAdmin() || resource == null || existing().createdByUid == request.auth.uid || userHasAssignedProperty(existing().propertyId));
+        (
+          isAdmin() ||
+          (resource == null && hasActiveUserProfile()) ||
+          (resource != null && hasAssignedProperty(existing().propertyId))
+        );
 
       allow list: if isVerifiedUser() &&
-        (
-          isBootstrappedAdmin() ||
-          existing().createdByUid == request.auth.uid ||
-          existing().propertyId in ['BSCP', 'DEMO-RMS']
-        );
+        (isAdmin() || hasAssignedProperty(existing().propertyId));
 
       allow create: if isValidId(layerId) &&
         isVerifiedUser() &&
@@ -1140,7 +1162,7 @@ service cloud.firestore {
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || userHasAssignedProperty(incoming().propertyId));
+        (isAdmin() || hasAssignedProperty(incoming().propertyId));
 
       allow update: if isValidId(layerId) &&
         isVerifiedUser() &&
@@ -1154,11 +1176,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (
-          isAdmin() ||
-          existing().createdByUid == request.auth.uid ||
-          userHasAssignedProperty(existing().propertyId)
-        ) &&
+        (isAdmin() || hasAssignedProperty(existing().propertyId)) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'name', 'visible', 'opacity', 'color', 'notes',
           'bounds', 'imagePlacement', 'vectorItems', 'featureCount',
@@ -1169,8 +1187,10 @@ service cloud.firestore {
         isVerifiedUser() &&
         (
           isAdmin() ||
-          existing().createdByUid == request.auth.uid ||
-          (hasManagerRole() && userHasAssignedProperty(existing().propertyId))
+          (
+            hasAssignedProperty(existing().propertyId) &&
+            (existing().createdByUid == request.auth.uid || hasManagerRole())
+          )
         );
     }
   }

@@ -31,7 +31,11 @@
         },
         "capabilities": {
           "type": "array",
-          "description": "Bounded list (max 15) of HBA capability strings."
+          "description": "Bounded list (max 15) of HBA capability strings matching src/types/hba.ts HbaCapability."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Optional account active flag (defaults to active when omitted for legacy profiles; admin-managed only)."
         },
         "createdAt": {
           "type": "string",
@@ -114,7 +118,7 @@
         },
         "accessScope": {
           "type": "array",
-          "description": "Bounded capability allowlist (max 12)."
+          "description": "Bounded capability allowlist (max 15) matching src/types/hba.ts HbaCapability."
         },
         "approvalStatus": {
           "type": "string",

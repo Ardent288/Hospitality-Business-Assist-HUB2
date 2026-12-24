@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bot, Clock, Loader2, Sparkles } from 'lucide-react';
+import { Bot, Clock, Loader2 } from 'lucide-react';
 
 interface AiWorkingGaugeProps {
   isWorking: boolean;
@@ -46,29 +46,29 @@ export const AiWorkingGauge: React.FC<AiWorkingGaugeProps> = ({
     <aside
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-50 bg-[#1B2340] text-white border border-[#3E4D82] rounded-lg shadow-xl p-4 w-80 space-y-3 animate-fade-in"
+      className="fixed bottom-4 right-4 z-50 bg-studio-surface text-studio-ink border border-studio-border-strong rounded-lg shadow-xl p-4 w-80 max-w-[calc(100vw-2rem)] space-y-3"
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded bg-[#2F3B69] flex items-center justify-center shrink-0">
-            <Bot className="w-4 h-4 text-emerald-400 animate-pulse" aria-hidden="true" />
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-md bg-studio-accent-tint text-studio-accent-ink flex items-center justify-center shrink-0">
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
           </div>
-          <div>
-            <div className="text-xs font-bold text-white flex items-center gap-1.5">
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-studio-ink flex items-center gap-1.5">
               <span>HBA AI Working</span>
-              <Sparkles className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+              <Bot className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
             </div>
-            <div className="text-[11px] text-[#C2C8DF] truncate max-w-[190px]">
+            <div className="text-[11px] text-studio-ink-muted truncate max-w-[180px]">
               {taskLabel}
             </div>
           </div>
         </div>
 
         <div className="text-right shrink-0">
-          <div className="text-xs font-mono font-bold text-emerald-400 tabular-nums">
+          <div className="text-xs font-mono font-bold text-studio-accent-ink tabular-nums">
             {progress}%
           </div>
-          <div className="text-[10px] text-[#A2ACCD] tabular-nums flex items-center gap-1">
+          <div className="text-[10px] text-studio-ink-muted tabular-nums flex items-center gap-1">
             <Clock className="w-3 h-3" aria-hidden="true" />
             <span>~{secondsRemaining}s left</span>
           </div>
@@ -76,20 +76,27 @@ export const AiWorkingGauge: React.FC<AiWorkingGaugeProps> = ({
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-[#2F3B69] h-2 rounded-full overflow-hidden">
+      <div className="w-full bg-studio-muted h-1.5 rounded-full overflow-hidden">
         <div
-          className="bg-emerald-400 h-full transition-all duration-300 ease-out"
+          className="bg-studio-accent h-full transition-all duration-300 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <div className="flex items-center justify-between text-[10px] text-[#A2ACCD] pt-1 border-t border-[#3E4D82]">
-        <span>Est. finish: {new Date(Date.now() + secondsRemaining * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+      <div className="flex items-center justify-between text-[10px] text-studio-ink-muted pt-1 border-t border-studio-border">
+        <span>
+          Est. finish:{' '}
+          {new Date(Date.now() + secondsRemaining * 1000).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          })}
+        </span>
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="hover:text-white underline"
+            className="hover:text-studio-ink underline"
           >
             Dismiss
           </button>

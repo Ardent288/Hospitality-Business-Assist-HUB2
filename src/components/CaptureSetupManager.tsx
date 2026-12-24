@@ -333,11 +333,11 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-      <div className="px-4 py-3 border-b border-[#D9DDEC] flex items-center justify-between gap-3">
+    <div className="max-w-5xl mx-auto bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+      <div className="px-4 py-3 border-b border-studio-border flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-[#1B2340]">Manage Capture Projects, Properties & Setup</h2>
-          <p className="text-[11px] text-[#5E698E] mt-0.5">
+          <h2 className="text-sm font-bold text-studio-ink">Manage Capture Projects, Properties & Setup</h2>
+          <p className="text-[11px] text-studio-ink-muted mt-0.5">
             Add projects, properties/sites, reusable tags, source devices, and project types for field captures.
           </p>
         </div>
@@ -345,20 +345,20 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close setup manager"
-          className="w-9 h-9 rounded border border-[#C2C8DF] inline-flex items-center justify-center shrink-0 hover:bg-[#F4F5FA]"
+          className="w-9 h-9 rounded border border-studio-border-strong inline-flex items-center justify-center shrink-0 hover:bg-studio-muted"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="px-4 pt-3 border-b border-[#D9DDEC] bg-[#F8F9FC] flex flex-wrap gap-2">
+      <div className="px-4 pt-3 border-b border-studio-border bg-studio-muted/60 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => { setActiveTab('projects'); setError(''); }}
           className={`px-3 py-2 text-xs font-bold border-b-2 inline-flex items-center gap-1.5 transition-colors ${
             activeTab === 'projects'
-              ? 'border-[#2F3B69] text-[#1B2340] bg-white rounded-t'
-              : 'border-transparent text-[#5E698E] hover:text-[#1B2340]'
+              ? 'border-studio-accent text-studio-ink bg-studio-surface rounded-t'
+              : 'border-transparent text-studio-ink-muted hover:text-studio-ink'
           }`}
         >
           <FolderPlus className="w-3.5 h-3.5" /> Projects ({projects.length})
@@ -368,8 +368,8 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
           onClick={() => { setActiveTab('properties'); setError(''); }}
           className={`px-3 py-2 text-xs font-bold border-b-2 inline-flex items-center gap-1.5 transition-colors ${
             activeTab === 'properties'
-              ? 'border-[#2F3B69] text-[#1B2340] bg-white rounded-t'
-              : 'border-transparent text-[#5E698E] hover:text-[#1B2340]'
+              ? 'border-studio-accent text-studio-ink bg-studio-surface rounded-t'
+              : 'border-transparent text-studio-ink-muted hover:text-studio-ink'
           }`}
         >
           <Building2 className="w-3.5 h-3.5" /> Properties & Sites ({allPropertyOptions.length})
@@ -379,8 +379,8 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
           onClick={() => { setActiveTab('presets'); setError(''); }}
           className={`px-3 py-2 text-xs font-bold border-b-2 inline-flex items-center gap-1.5 transition-colors ${
             activeTab === 'presets'
-              ? 'border-[#2F3B69] text-[#1B2340] bg-white rounded-t'
-              : 'border-transparent text-[#5E698E] hover:text-[#1B2340]'
+              ? 'border-studio-accent text-studio-ink bg-studio-surface rounded-t'
+              : 'border-transparent text-studio-ink-muted hover:text-studio-ink'
           }`}
         >
           <Tag className="w-3.5 h-3.5" /> Tags, Devices & Types ({presets.length})
@@ -388,7 +388,7 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
       </div>
 
       {error && (
-        <div className="mx-4 mt-3 border border-[#E9B4B4] bg-[#FFF7F7] rounded p-2.5 text-xs text-[#991B1B]">
+        <div className="mx-4 mt-3 border border-red-200 dark:border-red-800/70 bg-red-50/70 dark:bg-red-950/30 rounded p-2.5 text-xs text-red-800 dark:text-red-300">
           {error}
         </div>
       )}
@@ -396,45 +396,45 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
       <div className="p-4">
         {activeTab === 'projects' && (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4">
-            <form onSubmit={(e) => void handleProjectSubmit(e)} className="border border-[#D9DDEC] rounded p-3.5 space-y-3 bg-[#FCFDFE]">
+            <form onSubmit={(e) => void handleProjectSubmit(e)} className="border border-studio-border rounded p-3.5 space-y-3 bg-studio-surface">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[#2F3B69]">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-studio-accent-ink">
                   {editingProjectId ? 'Edit Project' : 'Add New Project'}
                 </h3>
                 {editingProjectId && (
-                  <button type="button" onClick={resetProjectForm} className="text-[11px] font-semibold text-[#5E698E] hover:text-[#1B2340]">
+                  <button type="button" onClick={resetProjectForm} className="text-[11px] font-semibold text-studio-ink-muted hover:text-studio-ink">
                     Cancel edit
                   </button>
                 )}
               </div>
-              <label className="block text-xs font-semibold text-[#434E72]">
+              <label className="block text-xs font-semibold text-studio-ink-secondary">
                 Project Name *
                 <input
                   value={projectName}
                   onChange={(e) => setProjectName(e.target.value)}
                   placeholder="e.g. Bridport Foreshore Upgrade"
-                  className="mt-1 w-full h-10 rounded border border-[#C2C8DF] bg-white px-3 text-sm"
+                  className="mt-1 w-full h-10 rounded border border-studio-border-strong bg-studio-surface px-3 text-sm"
                   disabled={!canManage}
                 />
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="block text-xs font-semibold text-[#434E72]">
+                <label className="block text-xs font-semibold text-studio-ink-secondary">
                   Project Code (optional)
                   <input
                     value={projectCode}
                     onChange={(e) => setProjectCode(e.target.value)}
                     placeholder="Auto-generated if blank"
                     disabled={!canManage || Boolean(editingProjectId)}
-                    className="mt-1 w-full h-10 rounded border border-[#C2C8DF] bg-white px-3 text-sm disabled:bg-[#F4F5FA]"
+                    className="mt-1 w-full h-10 rounded border border-studio-border-strong bg-studio-surface px-3 text-sm text-studio-ink disabled:bg-studio-muted"
                   />
                 </label>
-                <label className="block text-xs font-semibold text-[#434E72]">
+                <label className="block text-xs font-semibold text-studio-ink-secondary">
                   Project Type
                   <select
                     value={projectType}
                     onChange={(e) => setProjectType(e.target.value)}
                     disabled={!canManage}
-                    className="mt-1 w-full h-10 rounded border border-[#C2C8DF] bg-white px-3 text-sm"
+                    className="mt-1 w-full h-10 rounded border border-studio-border-strong bg-studio-surface px-3 text-sm"
                   >
                     {projectTypeOptions.map((type) => (
                       <option key={type} value={type}>{type}</option>
@@ -442,13 +442,13 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                   </select>
                 </label>
               </div>
-              <label className="block text-xs font-semibold text-[#434E72]">
+              <label className="block text-xs font-semibold text-studio-ink-secondary">
                 Status
                 <select
                   value={projectStatus}
                   onChange={(e) => setProjectStatus(e.target.value as CaptureProject['status'])}
                   disabled={!canManage}
-                  className="mt-1 w-full h-10 rounded border border-[#C2C8DF] bg-white px-3 text-sm"
+                  className="mt-1 w-full h-10 rounded border border-studio-border-strong bg-studio-surface px-3 text-sm"
                 >
                   <option value="ACTIVE">ACTIVE</option>
                   <option value="DRAFT">DRAFT</option>
@@ -457,7 +457,7 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                 </select>
               </label>
               <div>
-                <p className="text-xs font-semibold text-[#434E72] mb-1.5">Linked Properties (optional)</p>
+                <p className="text-xs font-semibold text-studio-ink-secondary mb-1.5">Linked Properties (optional)</p>
                 <div className="flex flex-wrap gap-2">
                   {allPropertyOptions.map((prop) => {
                     const checked = projectPropertyIds.includes(prop.id);
@@ -465,7 +465,7 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                       <label
                         key={prop.id}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs cursor-pointer ${
-                          checked ? 'border-[#2F3B69] bg-[#ECEDF7] text-[#1B2340] font-semibold' : 'border-[#D9DDEC] bg-white text-[#5E698E]'
+                          checked ? 'border-studio-accent bg-studio-accent-tint text-studio-ink font-semibold' : 'border-studio-border bg-studio-surface text-studio-ink-muted'
                         }`}
                       >
                         <input
@@ -486,54 +486,54 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                   })}
                 </div>
               </div>
-              <label className="block text-xs font-semibold text-[#434E72]">
+              <label className="block text-xs font-semibold text-studio-ink-secondary">
                 Description / Notes
                 <textarea
                   value={projectDescription}
                   onChange={(e) => setProjectDescription(e.target.value)}
                   placeholder="Scope, client, location notes or purpose"
-                  className="mt-1 w-full min-h-20 rounded border border-[#C2C8DF] bg-white px-3 py-2 text-sm"
+                  className="mt-1 w-full min-h-20 rounded border border-studio-border-strong bg-studio-surface px-3 py-2 text-sm"
                   disabled={!canManage}
                 />
               </label>
               <button
                 type="submit"
                 disabled={!canManage || busy}
-                className="h-10 px-4 rounded bg-[#2F3B69] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-50"
+                className="h-10 px-4 rounded bg-studio-accent text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-50"
               >
                 {editingProjectId ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 {editingProjectId ? 'Save Project Changes' : 'Add Project'}
               </button>
             </form>
 
-            <div className="border border-[#D9DDEC] rounded overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC] text-xs font-bold text-[#1B2340]">
+            <div className="border border-studio-border rounded overflow-hidden">
+              <div className="px-3.5 py-2.5 bg-studio-muted/60 border-b border-studio-border text-xs font-bold text-studio-ink">
                 Saved Projects ({projects.length})
               </div>
-              <div className="divide-y divide-[#E7E9F2] max-h-[460px] overflow-y-auto">
+              <div className="divide-y divide-studio-border max-h-[460px] overflow-y-auto">
                 {projects.length === 0 ? (
-                  <p className="p-6 text-center text-xs text-[#5E698E]">No projects yet. Add one on the left.</p>
+                  <p className="p-6 text-center text-xs text-studio-ink-muted">No projects yet. Add one on the left.</p>
                 ) : projects.map((project) => {
                   const linkedCount = recordCountByProject.get(project.projectId) ?? 0;
                   return (
                     <div key={project.projectId} className="p-3 flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-bold text-[#1B2340]">{project.name}</p>
-                          <span className="px-1.5 py-0.5 rounded bg-[#ECEDF7] text-[#2F3B69] text-[10px] font-bold">
+                          <p className="text-sm font-bold text-studio-ink">{project.name}</p>
+                          <span className="px-1.5 py-0.5 rounded bg-studio-accent-tint text-studio-accent-ink text-[10px] font-bold">
                             {project.status}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#5E698E] mt-0.5">
+                        <p className="text-[11px] text-studio-ink-muted mt-0.5">
                           {project.projectId} · {project.projectType} · {linkedCount} capture{linkedCount === 1 ? '' : 's'}
                         </p>
                         {project.propertyIds && project.propertyIds.length > 0 && (
-                          <p className="text-[11px] text-[#434E72] mt-1">
+                          <p className="text-[11px] text-studio-ink-secondary mt-1">
                             Properties: {project.propertyIds.map((id) => allPropertyOptions.find((p) => p.id === id)?.name ?? id).join(', ')}
                           </p>
                         )}
                         {project.description && (
-                          <p className="text-[11px] text-[#5E698E] mt-1">{project.description}</p>
+                          <p className="text-[11px] text-studio-ink-muted mt-1">{project.description}</p>
                         )}
                       </div>
                       {canManage && (
@@ -542,9 +542,9 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                             type="button"
                             onClick={() => startEditProject(project)}
                             aria-label={`Edit ${project.name}`}
-                            className="w-8 h-8 rounded border border-[#C2C8DF] inline-flex items-center justify-center hover:bg-[#F4F5FA]"
+                            className="w-8 h-8 rounded border border-studio-border-strong inline-flex items-center justify-center hover:bg-studio-muted"
                           >
-                            <Pencil className="w-3.5 h-3.5 text-[#2F3B69]" />
+                            <Pencil className="w-3.5 h-3.5 text-studio-accent-ink" />
                           </button>
                           <button
                             type="button"
@@ -554,9 +554,9 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                               }
                             }}
                             aria-label={`Delete ${project.name}`}
-                            className="w-8 h-8 rounded border border-[#E9B4B4] inline-flex items-center justify-center hover:bg-[#FFF7F7]"
+                            className="w-8 h-8 rounded border border-red-200 dark:border-red-800/70 inline-flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-950/40"
                           >
-                            <Trash2 className="w-3.5 h-3.5 text-[#991B1B]" />
+                            <Trash2 className="w-3.5 h-3.5 text-red-800 dark:text-red-300" />
                           </button>
                         </div>
                       )}
@@ -570,50 +570,50 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
 
         {activeTab === 'properties' && (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4">
-            <form onSubmit={(e) => void handlePropertySubmit(e)} className="border border-[#D9DDEC] rounded p-3.5 space-y-3 bg-[#FCFDFE]">
+            <form onSubmit={(e) => void handlePropertySubmit(e)} className="border border-studio-border rounded p-3.5 space-y-3 bg-studio-surface">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[#2F3B69]">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-studio-accent-ink">
                   {editingPropertyId ? 'Edit Capture Property / Site' : 'Add New Property / Site'}
                 </h3>
                 {editingPropertyId && (
-                  <button type="button" onClick={resetPropertyForm} className="text-[11px] font-semibold text-[#5E698E] hover:text-[#1B2340]">
+                  <button type="button" onClick={resetPropertyForm} className="text-[11px] font-semibold text-studio-ink-muted hover:text-studio-ink">
                     Cancel edit
                   </button>
                 )}
               </div>
               {emulatorRestricted && (
-                <p className="text-[11px] text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded p-2">
+                <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded p-2">
                   Emulator sync mode restricts cloud sync to assigned emulator properties; custom properties remain local.
                 </p>
               )}
-              <label className="block text-xs font-semibold text-[#434E72]">
+              <label className="block text-xs font-semibold text-studio-ink-secondary">
                 Property / Site Name *
                 <input
                   value={propertyName}
                   onChange={(e) => setPropertyName(e.target.value)}
                   placeholder="e.g. Scottsdale Caravan Park"
-                  className="mt-1 w-full h-10 rounded border border-[#C2C8DF] bg-white px-3 text-sm"
+                  className="mt-1 w-full h-10 rounded border border-studio-border-strong bg-studio-surface px-3 text-sm"
                   disabled={!canManage}
                 />
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="block text-xs font-semibold text-[#434E72]">
+                <label className="block text-xs font-semibold text-studio-ink-secondary">
                   Short Code (optional)
                   <input
                     value={propertyCode}
                     onChange={(e) => setPropertyCode(e.target.value)}
                     placeholder="e.g. SCP"
                     disabled={!canManage || Boolean(editingPropertyId)}
-                    className="mt-1 w-full h-10 rounded border border-[#C2C8DF] bg-white px-3 text-sm disabled:bg-[#F4F5FA]"
+                    className="mt-1 w-full h-10 rounded border border-studio-border-strong bg-studio-surface px-3 text-sm text-studio-ink disabled:bg-studio-muted"
                   />
                 </label>
-                <label className="block text-xs font-semibold text-[#434E72]">
+                <label className="block text-xs font-semibold text-studio-ink-secondary">
                   Property Type
                   <select
                     value={propertyType}
                     onChange={(e) => setPropertyType(e.target.value)}
                     disabled={!canManage}
-                    className="mt-1 w-full h-10 rounded border border-[#C2C8DF] bg-white px-3 text-sm"
+                    className="mt-1 w-full h-10 rounded border border-studio-border-strong bg-studio-surface px-3 text-sm"
                   >
                     {DEFAULT_PROPERTY_TYPES.map((type) => (
                       <option key={type} value={type}>{type}</option>
@@ -621,41 +621,41 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                   </select>
                 </label>
               </div>
-              <label className="block text-xs font-semibold text-[#434E72]">
+              <label className="block text-xs font-semibold text-studio-ink-secondary">
                 Location / Address (optional)
                 <input
                   value={propertyLocation}
                   onChange={(e) => setPropertyLocation(e.target.value)}
                   placeholder="e.g. Bridport TAS 7262"
-                  className="mt-1 w-full h-10 rounded border border-[#C2C8DF] bg-white px-3 text-sm"
+                  className="mt-1 w-full h-10 rounded border border-studio-border-strong bg-studio-surface px-3 text-sm"
                   disabled={!canManage}
                 />
               </label>
-              <label className="block text-xs font-semibold text-[#434E72]">
+              <label className="block text-xs font-semibold text-studio-ink-secondary">
                 Notes (optional)
                 <textarea
                   value={propertyNotes}
                   onChange={(e) => setPropertyNotes(e.target.value)}
                   placeholder="Site access notes, manager contact, or reference details"
-                  className="mt-1 w-full min-h-20 rounded border border-[#C2C8DF] bg-white px-3 py-2 text-sm"
+                  className="mt-1 w-full min-h-20 rounded border border-studio-border-strong bg-studio-surface px-3 py-2 text-sm"
                   disabled={!canManage}
                 />
               </label>
               <button
                 type="submit"
                 disabled={!canManage || busy}
-                className="h-10 px-4 rounded bg-[#2F3B69] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-50"
+                className="h-10 px-4 rounded bg-studio-accent text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-50"
               >
                 {editingPropertyId ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 {editingPropertyId ? 'Save Property Changes' : 'Add Property / Site'}
               </button>
             </form>
 
-            <div className="border border-[#D9DDEC] rounded overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-[#F8F9FC] border-b border-[#D9DDEC] text-xs font-bold text-[#1B2340]">
+            <div className="border border-studio-border rounded overflow-hidden">
+              <div className="px-3.5 py-2.5 bg-studio-muted/60 border-b border-studio-border text-xs font-bold text-studio-ink">
                 Available Properties & Sites ({allPropertyOptions.length})
               </div>
-              <div className="divide-y divide-[#E7E9F2] max-h-[460px] overflow-y-auto">
+              <div className="divide-y divide-studio-border max-h-[460px] overflow-y-auto">
                 {allPropertyOptions.map((prop) => {
                   const linkedCount = recordCountByProperty.get(prop.id) ?? 0;
                   const customObj = customProperties.find((c) => c.propertyId === prop.id);
@@ -663,18 +663,18 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                     <div key={prop.id} className="p-3 flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-bold text-[#1B2340]">{prop.name}</p>
+                          <p className="text-sm font-bold text-studio-ink">{prop.name}</p>
                           <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                            prop.isSystemProperty ? 'bg-[#ECEDF7] text-[#2F3B69]' : 'bg-[#F0FDF4] text-[#166534]'
+                            prop.isSystemProperty ? 'bg-studio-accent-tint text-studio-accent-ink' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
                           }`}>
                             {prop.isSystemProperty ? 'HBA Property' : 'Custom Site'}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#5E698E] mt-0.5">
+                        <p className="text-[11px] text-studio-ink-muted mt-0.5">
                           {prop.id} · {prop.propertyType} · {linkedCount} capture{linkedCount === 1 ? '' : 's'}
                         </p>
-                        {prop.location && <p className="text-[11px] text-[#434E72] mt-0.5">{prop.location}</p>}
-                        {prop.notes && <p className="text-[11px] text-[#5E698E] mt-0.5">{prop.notes}</p>}
+                        {prop.location && <p className="text-[11px] text-studio-ink-secondary mt-0.5">{prop.location}</p>}
+                        {prop.notes && <p className="text-[11px] text-studio-ink-muted mt-0.5">{prop.notes}</p>}
                       </div>
                       {canManage && customObj && (
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -682,9 +682,9 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                             type="button"
                             onClick={() => startEditProperty(customObj)}
                             aria-label={`Edit ${prop.name}`}
-                            className="w-8 h-8 rounded border border-[#C2C8DF] inline-flex items-center justify-center hover:bg-[#F4F5FA]"
+                            className="w-8 h-8 rounded border border-studio-border-strong inline-flex items-center justify-center hover:bg-studio-muted"
                           >
-                            <Pencil className="w-3.5 h-3.5 text-[#2F3B69]" />
+                            <Pencil className="w-3.5 h-3.5 text-studio-accent-ink" />
                           </button>
                           <button
                             type="button"
@@ -694,9 +694,9 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                               }
                             }}
                             aria-label={`Delete ${prop.name}`}
-                            className="w-8 h-8 rounded border border-[#E9B4B4] inline-flex items-center justify-center hover:bg-[#FFF7F7]"
+                            className="w-8 h-8 rounded border border-red-200 dark:border-red-800/70 inline-flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-950/40"
                           >
-                            <Trash2 className="w-3.5 h-3.5 text-[#991B1B]" />
+                            <Trash2 className="w-3.5 h-3.5 text-red-800 dark:text-red-300" />
                           </button>
                         </div>
                       )}
@@ -711,11 +711,11 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
         {activeTab === 'presets' && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Quick Tags */}
-            <div className="border border-[#D9DDEC] rounded p-3.5 bg-[#FCFDFE] space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-[#2F3B69] inline-flex items-center gap-1.5">
+            <div className="border border-studio-border rounded p-3.5 bg-studio-surface space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-studio-accent-ink inline-flex items-center gap-1.5">
                 <Tag className="w-3.5 h-3.5" /> Quick Tags
               </h3>
-              <p className="text-[11px] text-[#5E698E]">
+              <p className="text-[11px] text-studio-ink-muted">
                 One-click tags shown in the New/Edit Capture form.
               </p>
               <div className="flex gap-1.5">
@@ -730,32 +730,32 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                   }}
                   placeholder="Add tag (e.g. foreshore)"
                   disabled={!canManage}
-                  className="flex-1 min-w-0 h-9 rounded border border-[#C2C8DF] bg-white px-2.5 text-xs"
+                  className="flex-1 min-w-0 h-9 rounded border border-studio-border-strong bg-studio-surface px-2.5 text-xs"
                 />
                 <button
                   type="button"
                   disabled={!canManage || busy || !newTagInput.trim()}
                   onClick={() => void handleAddPresetSubmit('TAG', newTagInput, () => setNewTagInput(''))}
-                  className="h-9 px-2.5 rounded bg-[#2F3B69] text-white text-xs font-bold disabled:opacity-50"
+                  className="h-9 px-2.5 rounded bg-studio-accent text-white text-xs font-bold disabled:opacity-50"
                 >
                   Add
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {DEFAULT_QUICK_TAGS.map((tag) => (
-                  <span key={tag} className="px-2 py-0.5 rounded bg-[#ECEDF7] text-[#434E72] text-[11px]">
+                  <span key={tag} className="px-2 py-0.5 rounded bg-studio-accent-tint text-studio-ink-secondary text-[11px]">
                     #{tag}
                   </span>
                 ))}
                 {customTags.map((preset) => (
-                  <span key={preset.presetId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[11px] font-semibold">
+                  <span key={preset.presetId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">
                     #{preset.label}
                     {canManage && (
                       <button
                         type="button"
                         onClick={() => void onDeletePreset(preset.presetId)}
                         aria-label={`Remove tag ${preset.label}`}
-                        className="hover:text-[#991B1B]"
+                        className="hover:text-red-800 dark:hover:text-red-300"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -766,11 +766,11 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
             </div>
 
             {/* Source Devices */}
-            <div className="border border-[#D9DDEC] rounded p-3.5 bg-[#FCFDFE] space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-[#2F3B69] inline-flex items-center gap-1.5">
+            <div className="border border-studio-border rounded p-3.5 bg-studio-surface space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-studio-accent-ink inline-flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5" /> Source Devices
               </h3>
-              <p className="text-[11px] text-[#5E698E]">
+              <p className="text-[11px] text-studio-ink-muted">
                 Quick-select capture hardware (drones, phones, 360 cameras, GNSS rovers).
               </p>
               <div className="flex gap-1.5">
@@ -785,32 +785,32 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                   }}
                   placeholder="e.g. DJI Mini 4 Pro"
                   disabled={!canManage}
-                  className="flex-1 min-w-0 h-9 rounded border border-[#C2C8DF] bg-white px-2.5 text-xs"
+                  className="flex-1 min-w-0 h-9 rounded border border-studio-border-strong bg-studio-surface px-2.5 text-xs"
                 />
                 <button
                   type="button"
                   disabled={!canManage || busy || !newDeviceInput.trim()}
                   onClick={() => void handleAddPresetSubmit('DEVICE', newDeviceInput, () => setNewDeviceInput(''))}
-                  className="h-9 px-2.5 rounded bg-[#2F3B69] text-white text-xs font-bold disabled:opacity-50"
+                  className="h-9 px-2.5 rounded bg-studio-accent text-white text-xs font-bold disabled:opacity-50"
                 >
                   Add
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {DEFAULT_SOURCE_DEVICES.map((device) => (
-                  <span key={device} className="px-2 py-0.5 rounded bg-[#ECEDF7] text-[#434E72] text-[11px]">
+                  <span key={device} className="px-2 py-0.5 rounded bg-studio-accent-tint text-studio-ink-secondary text-[11px]">
                     {device}
                   </span>
                 ))}
                 {customDevices.map((preset) => (
-                  <span key={preset.presetId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[11px] font-semibold">
+                  <span key={preset.presetId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">
                     {preset.label}
                     {canManage && (
                       <button
                         type="button"
                         onClick={() => void onDeletePreset(preset.presetId)}
                         aria-label={`Remove device ${preset.label}`}
-                        className="hover:text-[#991B1B]"
+                        className="hover:text-red-800 dark:hover:text-red-300"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -821,11 +821,11 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
             </div>
 
             {/* Project Types */}
-            <div className="border border-[#D9DDEC] rounded p-3.5 bg-[#FCFDFE] space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-[#2F3B69] inline-flex items-center gap-1.5">
+            <div className="border border-studio-border rounded p-3.5 bg-studio-surface space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-studio-accent-ink inline-flex items-center gap-1.5">
                 <FolderPlus className="w-3.5 h-3.5" /> Project Types
               </h3>
-              <p className="text-[11px] text-[#5E698E]">
+              <p className="text-[11px] text-studio-ink-muted">
                 Custom categories available when creating or editing projects.
               </p>
               <div className="flex gap-1.5">
@@ -840,32 +840,32 @@ export const CaptureSetupManager: React.FC<CaptureSetupManagerProps> = ({
                   }}
                   placeholder="e.g. Environmental Survey"
                   disabled={!canManage}
-                  className="flex-1 min-w-0 h-9 rounded border border-[#C2C8DF] bg-white px-2.5 text-xs"
+                  className="flex-1 min-w-0 h-9 rounded border border-studio-border-strong bg-studio-surface px-2.5 text-xs"
                 />
                 <button
                   type="button"
                   disabled={!canManage || busy || !newProjectTypeInput.trim()}
                   onClick={() => void handleAddPresetSubmit('PROJECT_TYPE', newProjectTypeInput, () => setNewProjectTypeInput(''))}
-                  className="h-9 px-2.5 rounded bg-[#2F3B69] text-white text-xs font-bold disabled:opacity-50"
+                  className="h-9 px-2.5 rounded bg-studio-accent text-white text-xs font-bold disabled:opacity-50"
                 >
                   Add
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {DEFAULT_PROJECT_TYPES.map((type) => (
-                  <span key={type} className="px-2 py-0.5 rounded bg-[#ECEDF7] text-[#434E72] text-[11px]">
+                  <span key={type} className="px-2 py-0.5 rounded bg-studio-accent-tint text-studio-ink-secondary text-[11px]">
                     {type}
                   </span>
                 ))}
                 {customProjectTypes.map((preset) => (
-                  <span key={preset.presetId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[11px] font-semibold">
+                  <span key={preset.presetId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">
                     {preset.label}
                     {canManage && (
                       <button
                         type="button"
                         onClick={() => void onDeletePreset(preset.presetId)}
                         aria-label={`Remove project type ${preset.label}`}
-                        className="hover:text-[#991B1B]"
+                        className="hover:text-red-800 dark:hover:text-red-300"
                       >
                         <X className="w-3 h-3" />
                       </button>

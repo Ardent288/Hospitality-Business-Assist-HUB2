@@ -497,10 +497,10 @@ export const HbaCaptureView: React.FC = () => {
 
   if (!canView) {
     return (
-      <div className="h-full overflow-y-auto p-4 sm:p-8 flex items-center justify-center bg-[#F4F5FA]">
-        <div className="max-w-lg w-full border border-[#E9B4B4] bg-white rounded-md p-6 text-center">
-          <p className="text-sm font-bold text-[#991B1B]">HBA Capture Restricted</p>
-          <p className="text-xs text-[#5E698E] mt-2">Your account is not permitted to view Capture records for this property.</p>
+      <div className="h-full overflow-y-auto p-4 sm:p-8 flex items-center justify-center bg-studio-canvas">
+        <div className="max-w-lg w-full border border-red-200 dark:border-red-800/70 bg-studio-surface rounded-md p-6 text-center">
+          <p className="text-sm font-bold text-red-800 dark:text-red-300">HBA Capture Restricted</p>
+          <p className="text-xs text-studio-ink-muted mt-2">Your account is not permitted to view Capture records for this property.</p>
         </div>
       </div>
     );
@@ -1077,12 +1077,12 @@ export const HbaCaptureView: React.FC = () => {
   };
 
   return (
-    <div className="h-full min-h-0 overflow-hidden bg-[#F4F5FA] flex flex-col">
-      <div className="px-3 sm:px-5 py-3 border-b border-[#D9DDEC] bg-white shrink-0">
+    <div className="h-full min-h-0 overflow-hidden bg-studio-canvas flex flex-col">
+      <div className="px-3 sm:px-5 py-3 border-b border-studio-border bg-studio-surface shrink-0">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg sm:text-xl font-bold text-[#1B2340]">HBA Capture</h1>
-            <p className="text-xs text-[#5E698E] mt-0.5">
+            <h1 className="text-lg sm:text-xl font-bold text-studio-ink">HBA Capture</h1>
+            <p className="text-xs text-studio-ink-muted mt-0.5">
               {offlineLocalAccess ? 'Offline · local drafts only · cloud records hidden' : captureEmulator || getCaptureSyncConfiguration().enabled
                 ? `Emulator-only sync · ${syncStatus.replaceAll('_', ' ')}`
                 : 'Development workspace · records remain LOCAL · cloud sync disabled'}
@@ -1090,18 +1090,18 @@ export const HbaCaptureView: React.FC = () => {
           </div>
           <div className="flex flex-wrap justify-end gap-2">
             {captureEmulator && currentEmulatorAccess && canManage && (
-              <button type="button" onClick={() => void reviewFirstSync()} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Review first sync</button>
+              <button type="button" onClick={() => void reviewFirstSync()} className="h-10 px-3 rounded border border-studio-border-strong text-xs font-bold">Review first sync</button>
             )}
             {(captureEmulator && currentEmulatorAccess && canManage || getCaptureSyncConfiguration().enabled) && (
               <>
-                <button type="button" onClick={() => void syncNow()} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Sync now</button>
-                {pendingSyncCount > 0 && <button type="button" onClick={() => void syncNow(true)} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Retry failed</button>}
+                <button type="button" onClick={() => void syncNow()} className="h-10 px-3 rounded border border-studio-border-strong text-xs font-bold">Sync now</button>
+                {pendingSyncCount > 0 && <button type="button" onClick={() => void syncNow(true)} className="h-10 px-3 rounded border border-studio-border-strong text-xs font-bold">Retry failed</button>}
               </>
             )}
-            <button type="button" onClick={() => previewExport('all')} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Preview all</button>
-            {selected && <button type="button" onClick={() => previewExport('selected')} className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Preview selected</button>}
-            <button type="button" disabled={exportBusy} onClick={() => void downloadExport('all')} className="h-10 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold">Export all ZIP</button>
-            {selected && <button type="button" disabled={exportBusy} onClick={() => void downloadExport('selected')} className="h-10 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold">Export selected ZIP</button>}
+            <button type="button" onClick={() => previewExport('all')} className="h-10 px-3 rounded border border-studio-border-strong text-xs font-bold">Preview all</button>
+            {selected && <button type="button" onClick={() => previewExport('selected')} className="h-10 px-3 rounded border border-studio-border-strong text-xs font-bold">Preview selected</button>}
+            <button type="button" disabled={exportBusy} onClick={() => void downloadExport('all')} className="h-10 px-3 rounded border border-studio-accent text-studio-accent-ink text-xs font-bold">Export all ZIP</button>
+            {selected && <button type="button" disabled={exportBusy} onClick={() => void downloadExport('selected')} className="h-10 px-3 rounded border border-studio-accent text-studio-accent-ink text-xs font-bold">Export selected ZIP</button>}
             {canManage && (
               <>
                 <button
@@ -1113,20 +1113,20 @@ export const HbaCaptureView: React.FC = () => {
                   }}
                   className={`h-10 px-3 rounded border text-xs font-bold inline-flex items-center gap-1.5 shrink-0 ${
                     setupManagerTab
-                      ? 'border-[#2F3B69] bg-[#ECEDF7] text-[#1B2340]'
-                      : 'border-[#2F3B69] text-[#2F3B69] hover:bg-[#F4F5FA]'
+                      ? 'border-studio-accent bg-studio-accent-tint text-studio-ink'
+                      : 'border-studio-accent text-studio-accent-ink hover:bg-studio-muted'
                   }`}
                 >
                   <FolderCog className="w-4 h-4" /> Projects & Properties
                 </button>
-                <button type="button" onClick={startCreate} className="h-10 px-3 rounded bg-[#2F3B69] text-white text-xs font-bold inline-flex items-center gap-2 shrink-0">
+                <button type="button" onClick={startCreate} className="h-10 px-3 rounded bg-studio-accent text-white text-xs font-bold inline-flex items-center gap-2 shrink-0">
                   <Plus className="w-4 h-4" /> New capture
                 </button>
               </>
             )}
           </div>
         </div>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#5E698E]">
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-studio-ink-muted">
           <span>{captureEmulator ? visibleRecords.length : records.length} local records</span>
           <span>{projects.length} projects</span>
           <span>{allPropertyOptions.length} properties</span>
@@ -1138,10 +1138,10 @@ export const HbaCaptureView: React.FC = () => {
               <span>{lastSuccessfulSync ? `Last sync ${new Date(lastSuccessfulSync).toLocaleString()}` : 'No successful sync'}</span>
             </>
           )}
-          {persistenceError && <span className="text-[#991B1B] font-semibold">{persistenceError}</span>}
+          {persistenceError && <span className="text-red-800 dark:text-red-300 font-semibold">{persistenceError}</span>}
         </div>
         {exportPreview && (!captureEmulator || exportScope === emulatorScope) && (
-          <div className="mt-2 rounded border border-[#D9DDEC] bg-[#F8F9FC] p-2 text-[11px]">
+          <div className="mt-2 rounded border border-studio-border bg-studio-muted/60 p-2 text-[11px]">
             <div className="flex flex-wrap gap-x-4">
               <span>Records: {exportPreview.recordCount}</span>
               <span>Spatial: {exportPreview.spatialCount}</span>
@@ -1150,14 +1150,14 @@ export const HbaCaptureView: React.FC = () => {
               <span>Invalid: {exportPreview.recordCount - exportPreview.validRecords.length}</span>
             </div>
             {exportPreview.issues.length > 0 && (
-              <div className="mt-1 text-[#991B1B]">{exportPreview.issues.map((issue) => issue.message).join(' · ')}</div>
+              <div className="mt-1 text-red-800 dark:text-red-300">{exportPreview.issues.map((issue) => issue.message).join(' · ')}</div>
             )}
-            {exportPreview.issues.length === 0 && <div className="mt-1 text-[#166534] font-semibold">Export preview is valid.</div>}
+            {exportPreview.issues.length === 0 && <div className="mt-1 text-emerald-800 dark:text-emerald-300 font-semibold">Export preview is valid.</div>}
           </div>
         )}
-        {exportError && <p className="mt-2 text-xs font-semibold text-[#991B1B]">{exportError}</p>}
+        {exportError && <p className="mt-2 text-xs font-semibold text-red-800 dark:text-red-300">{exportError}</p>}
         {firstSyncReview && captureEmulator && reviewScope === emulatorScope && (
-          <div className="mt-3 rounded border border-[#D9DDEC] p-3 text-xs">
+          <div className="mt-3 rounded border border-studio-border p-3 text-xs">
             <p>{firstSyncReview.records.length} records in this property; {pendingSyncCount} pending operations in this property.</p>
             {firstSyncReview.records.map(({ record, status }) => (
               <label key={record.recordId} className="flex items-center gap-2 mt-2">
@@ -1224,48 +1224,48 @@ export const HbaCaptureView: React.FC = () => {
           />
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-[minmax(320px,420px)_minmax(0,1fr)] gap-3 min-h-0">
-            <section className="bg-white border border-[#D9DDEC] rounded-md min-w-0 overflow-hidden">
-              <div className="p-3 border-b border-[#D9DDEC] space-y-2">
+            <section className="bg-studio-surface border border-studio-border rounded-md min-w-0 overflow-hidden">
+              <div className="p-3 border-b border-studio-border space-y-2">
                 <div className="relative">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A829D]" />
-                  <input aria-label="Search capture records" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search captures" className="w-full h-10 pl-9 pr-3 rounded border border-[#C2C8DF] text-sm" />
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-studio-ink-muted" />
+                  <input aria-label="Search capture records" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search captures" className="w-full h-10 pl-9 pr-3 rounded border border-studio-border-strong text-sm" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <select aria-label="Filter by capture type" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as CaptureRecordType | 'ALL')} className="h-9 min-w-0 rounded border border-[#C2C8DF] px-2 text-xs">
+                  <select aria-label="Filter by capture type" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as CaptureRecordType | 'ALL')} className="h-9 min-w-0 rounded border border-studio-border-strong px-2 text-xs">
                     <option value="ALL">All types</option>
                     {CAPTURE_RECORD_TYPES.map((type) => <option key={type} value={type}>{type.replaceAll('_', ' ')}</option>)}
                   </select>
-                  <select aria-label="Filter by project" value={projectFilter} onChange={(event) => setProjectFilter(event.target.value)} className="h-9 min-w-0 rounded border border-[#C2C8DF] px-2 text-xs">
+                  <select aria-label="Filter by project" value={projectFilter} onChange={(event) => setProjectFilter(event.target.value)} className="h-9 min-w-0 rounded border border-studio-border-strong px-2 text-xs">
                     <option value="ALL">All projects</option>
                     {projects.map((project) => <option key={project.projectId} value={project.projectId}>{project.name}</option>)}
                   </select>
-                  <select aria-label="Filter by property" value={propertyFilter} onChange={(event) => setPropertyFilter(event.target.value)} className="h-9 min-w-0 rounded border border-[#C2C8DF] px-2 text-xs">
+                  <select aria-label="Filter by property" value={propertyFilter} onChange={(event) => setPropertyFilter(event.target.value)} className="h-9 min-w-0 rounded border border-studio-border-strong px-2 text-xs">
                     <option value="ALL">All properties</option>
                     {allPropertyOptions.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
                   </select>
-                  <button type="button" onClick={() => setSortNewest((value) => !value)} className="h-9 rounded border border-[#C2C8DF] px-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+                  <button type="button" onClick={() => setSortNewest((value) => !value)} className="h-9 rounded border border-studio-border-strong px-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
                     <Filter className="w-3.5 h-3.5" /> {sortNewest ? 'Newest' : 'Oldest'}
                   </button>
                 </div>
               </div>
-              <div className="divide-y divide-[#E7E9F2] max-h-[480px] xl:max-h-[calc(100dvh-210px)] overflow-y-auto">
+              <div className="divide-y divide-studio-border max-h-[480px] xl:max-h-[calc(100dvh-210px)] overflow-y-auto">
                 {filtered.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#5E698E]">No Capture records match the current filters.</div>
+                  <div className="p-8 text-center text-xs text-studio-ink-muted">No Capture records match the current filters.</div>
                 ) : filtered.map((record) => (
                   <button
                     type="button"
                     key={record.recordId}
                     onClick={() => setSelectedId(record.recordId)}
-                    className={`w-full text-left p-3 transition-colors ${selectedId === record.recordId ? 'bg-[#ECEDF7]' : 'hover:bg-[#F8F9FC]'}`}
+                    className={`w-full text-left p-3 transition-colors ${selectedId === record.recordId ? 'bg-studio-accent-tint' : 'hover:bg-studio-surface-hover'}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#1B2340] truncate">{record.title}</p>
-                        <p className="text-[11px] text-[#5E698E] mt-1">{record.recordType.replaceAll('_', ' ')}</p>
+                        <p className="text-sm font-bold text-studio-ink truncate">{record.title}</p>
+                        <p className="text-[11px] text-studio-ink-muted mt-1">{record.recordType.replaceAll('_', ' ')}</p>
                       </div>
                       <StatusPills record={record} />
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#5E698E]">
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-studio-ink-muted">
                       <span>{record.projectId ? projects.find((project) => project.projectId === record.projectId)?.name ?? record.projectId : 'No project'}</span>
                       <span>{propertyLabel(record.propertyId)}</span>
                       <span>{new Date(record.timestamp).toLocaleString()}</span>
@@ -1276,7 +1276,7 @@ export const HbaCaptureView: React.FC = () => {
               </div>
             </section>
 
-            <section className="bg-white border border-[#D9DDEC] rounded-md min-w-0 overflow-hidden">
+            <section className="bg-studio-surface border border-studio-border rounded-md min-w-0 overflow-hidden">
               {selected ? (
                 <CaptureDetails
                   record={selected}
@@ -1304,7 +1304,7 @@ export const HbaCaptureView: React.FC = () => {
                   exportPreview={spatialPreview}
                 />
               ) : (
-                <div className="h-full min-h-[280px] flex items-center justify-center p-8 text-center text-xs text-[#5E698E]">
+                <div className="h-full min-h-[280px] flex items-center justify-center p-8 text-center text-xs text-studio-ink-muted">
                   Select a Capture record to view details.
                 </div>
               )}
@@ -1426,46 +1426,46 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-      <div className="px-4 py-3 border-b border-[#D9DDEC] flex items-center justify-between">
-        <h2 className="text-sm font-bold text-[#1B2340]">{isCreating ? 'New Capture draft' : 'Edit Capture draft'}</h2>
-        <button type="button" onClick={onCancel} aria-label="Close editor" className="w-9 h-9 rounded border border-[#C2C8DF] inline-flex items-center justify-center"><X className="w-4 h-4" /></button>
+    <div className="max-w-5xl mx-auto bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+      <div className="px-4 py-3 border-b border-studio-border flex items-center justify-between">
+        <h2 className="text-sm font-bold text-studio-ink">{isCreating ? 'New Capture draft' : 'Edit Capture draft'}</h2>
+        <button type="button" onClick={onCancel} aria-label="Close editor" className="w-9 h-9 rounded border border-studio-border-strong inline-flex items-center justify-center"><X className="w-4 h-4" /></button>
       </div>
       <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
         {validationErrors.length > 0 && (
-          <div className="md:col-span-2 border border-[#E9B4B4] bg-[#FFF7F7] rounded p-3 text-xs text-[#991B1B]">
+          <div className="md:col-span-2 border border-red-200 dark:border-red-800/70 bg-red-50/70 dark:bg-red-950/30 rounded p-3 text-xs text-red-800 dark:text-red-300">
             {validationErrors.map((error) => <div key={error}>• {error}</div>)}
           </div>
         )}
         {quickError && (
-          <div className="md:col-span-2 border border-[#E9B4B4] bg-[#FFF7F7] rounded p-2.5 text-xs text-[#991B1B]">
+          <div className="md:col-span-2 border border-red-200 dark:border-red-800/70 bg-red-50/70 dark:bg-red-950/30 rounded p-2.5 text-xs text-red-800 dark:text-red-300">
             {quickError}
           </div>
         )}
-        <label className="text-xs font-semibold text-[#434E72]">Record type
-          <select value={editing.recordType} onChange={(event) => setEditing({ ...editing, recordType: event.target.value as CaptureRecordType })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm">
+        <label className="text-xs font-semibold text-studio-ink-secondary">Record type
+          <select value={editing.recordType} onChange={(event) => setEditing({ ...editing, recordType: event.target.value as CaptureRecordType })} className="mt-1.5 w-full h-11 rounded border border-studio-border-strong px-3 text-sm">
             {CAPTURE_RECORD_TYPES.map((type) => <option key={type} value={type}>{type.replaceAll('_', ' ')}</option>)}
           </select>
         </label>
-        <label className="text-xs font-semibold text-[#434E72]">Title
-          <input value={editing.title} onChange={(event) => setEditing({ ...editing, title: event.target.value })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm" placeholder="Capture title" />
+        <label className="text-xs font-semibold text-studio-ink-secondary">Title
+          <input value={editing.title} onChange={(event) => setEditing({ ...editing, title: event.target.value })} className="mt-1.5 w-full h-11 rounded border border-studio-border-strong px-3 text-sm" placeholder="Capture title" />
         </label>
-        <label className="md:col-span-2 text-xs font-semibold text-[#434E72]">Description
-          <textarea value={editing.description ?? ''} onChange={(event) => setEditing({ ...editing, description: event.target.value })} className="mt-1.5 w-full min-h-24 rounded border border-[#C2C8DF] px-3 py-2 text-sm" placeholder="Observed information or context" />
+        <label className="md:col-span-2 text-xs font-semibold text-studio-ink-secondary">Description
+          <textarea value={editing.description ?? ''} onChange={(event) => setEditing({ ...editing, description: event.target.value })} className="mt-1.5 w-full min-h-24 rounded border border-studio-border-strong px-3 py-2 text-sm" placeholder="Observed information or context" />
         </label>
 
         <div>
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="capture-project-select" className="text-xs font-semibold text-[#434E72]">Project</label>
+            <label htmlFor="capture-project-select" className="text-xs font-semibold text-studio-ink-secondary">Project</label>
             <button
               type="button"
               onClick={() => { setShowQuickProject((v) => !v); setQuickError(''); }}
-              className="text-[11px] font-bold text-[#2F3B69] hover:underline inline-flex items-center gap-0.5"
+              className="text-[11px] font-bold text-studio-accent-ink hover:underline inline-flex items-center gap-0.5"
             >
               <Plus className="w-3 h-3" /> {showQuickProject ? 'Cancel' : 'Add project'}
             </button>
           </div>
-          <select id="capture-project-select" value={editing.projectId ?? ''} onChange={(event) => setEditing({ ...editing, projectId: event.target.value || undefined })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm">
+          <select id="capture-project-select" value={editing.projectId ?? ''} onChange={(event) => setEditing({ ...editing, projectId: event.target.value || undefined })} className="mt-1.5 w-full h-11 rounded border border-studio-border-strong px-3 text-sm">
             <option value="">No project</option>
             {projects.map((project) => <option key={project.projectId} value={project.projectId}>{project.name}</option>)}
           </select>
@@ -1476,13 +1476,13 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
                 onChange={(e) => setQuickProjectName(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleQuickProjectAdd(); } }}
                 placeholder="New project name"
-                className="flex-1 min-w-0 h-9 rounded border border-[#2F3B69] px-2.5 text-xs"
+                className="flex-1 min-w-0 h-9 rounded border border-studio-accent px-2.5 text-xs"
               />
               <button
                 type="button"
                 disabled={!quickProjectName.trim()}
                 onClick={() => void handleQuickProjectAdd()}
-                className="h-9 px-3 rounded bg-[#2F3B69] text-white text-xs font-bold disabled:opacity-50"
+                className="h-9 px-3 rounded bg-studio-accent text-white text-xs font-bold disabled:opacity-50"
               >
                 Add
               </button>
@@ -1492,18 +1492,18 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
 
         <div>
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="capture-property-select" className="text-xs font-semibold text-[#434E72]">Property / Site</label>
+            <label htmlFor="capture-property-select" className="text-xs font-semibold text-studio-ink-secondary">Property / Site</label>
             {allowCustomProperties && (
               <button
                 type="button"
                 onClick={() => { setShowQuickProperty((v) => !v); setQuickError(''); }}
-                className="text-[11px] font-bold text-[#2F3B69] hover:underline inline-flex items-center gap-0.5"
+                className="text-[11px] font-bold text-studio-accent-ink hover:underline inline-flex items-center gap-0.5"
               >
                 <Plus className="w-3 h-3" /> {showQuickProperty ? 'Cancel' : 'Add property'}
               </button>
             )}
           </div>
-          <select id="capture-property-select" value={editing.propertyId ?? ''} onChange={(event) => setEditing({ ...editing, propertyId: event.target.value || undefined })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm">
+          <select id="capture-property-select" value={editing.propertyId ?? ''} onChange={(event) => setEditing({ ...editing, propertyId: event.target.value || undefined })} className="mt-1.5 w-full h-11 rounded border border-studio-border-strong px-3 text-sm">
             <option value="">No property</option>
             {propertyOptions.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
           </select>
@@ -1514,13 +1514,13 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
                 onChange={(e) => setQuickPropertyName(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleQuickPropertyAdd(); } }}
                 placeholder="New property or site name"
-                className="flex-1 min-w-0 h-9 rounded border border-[#2F3B69] px-2.5 text-xs"
+                className="flex-1 min-w-0 h-9 rounded border border-studio-accent px-2.5 text-xs"
               />
               <button
                 type="button"
                 disabled={!quickPropertyName.trim()}
                 onClick={() => void handleQuickPropertyAdd()}
-                className="h-9 px-3 rounded bg-[#2F3B69] text-white text-xs font-bold disabled:opacity-50"
+                className="h-9 px-3 rounded bg-studio-accent text-white text-xs font-bold disabled:opacity-50"
               >
                 Add
               </button>
@@ -1529,8 +1529,8 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
         </div>
 
         <div className="md:col-span-2">
-          <label className="block text-xs font-semibold text-[#434E72]">Tags
-            <input value={editing.tags.join(', ')} onChange={(event) => setEditing({ ...editing, tags: event.target.value.split(',').map((tag) => tag.trim()).filter(Boolean) })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm" placeholder="field, access, observation" />
+          <label className="block text-xs font-semibold text-studio-ink-secondary">Tags
+            <input value={editing.tags.join(', ')} onChange={(event) => setEditing({ ...editing, tags: event.target.value.split(',').map((tag) => tag.trim()).filter(Boolean) })} className="mt-1.5 w-full h-11 rounded border border-studio-border-strong px-3 text-sm" placeholder="field, access, observation" />
           </label>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {quickTags.map((tag) => {
@@ -1542,8 +1542,8 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
                   onClick={() => toggleTag(tag)}
                   className={`px-2 py-0.5 rounded border text-[11px] font-semibold transition-colors ${
                     active
-                      ? 'border-[#2F3B69] bg-[#2F3B69] text-white'
-                      : 'border-[#D9DDEC] bg-[#F8F9FC] text-[#434E72] hover:border-[#2F3B69]'
+                      ? 'border-studio-accent bg-studio-accent text-white'
+                      : 'border-studio-border bg-studio-muted/60 text-studio-ink-secondary hover:border-studio-accent'
                   }`}
                 >
                   #{tag}
@@ -1553,15 +1553,15 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
           </div>
         </div>
 
-        <label className="text-xs font-semibold text-[#434E72]">Capture date/time
-          <input type="datetime-local" value={editing.timestamp.slice(0, 16)} onChange={(event) => setEditing({ ...editing, timestamp: new Date(event.target.value).toISOString() })} className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm" />
+        <label className="text-xs font-semibold text-studio-ink-secondary">Capture date/time
+          <input type="datetime-local" value={editing.timestamp.slice(0, 16)} onChange={(event) => setEditing({ ...editing, timestamp: new Date(event.target.value).toISOString() })} className="mt-1.5 w-full h-11 rounded border border-studio-border-strong bg-studio-surface text-studio-ink px-3 text-sm" />
         </label>
-        <label className="text-xs font-semibold text-[#434E72]">Verification status
+        <label className="text-xs font-semibold text-studio-ink-secondary">Verification status
           <select
             value={editing.verificationStatus}
             disabled={editing.collectionMethod === 'PHONE_GPS'}
             onChange={(event) => setEditing({ ...editing, verificationStatus: event.target.value as CaptureRecord['verificationStatus'] })}
-            className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm disabled:bg-[#F4F5FA]"
+            className="mt-1.5 w-full h-11 rounded border border-studio-border-strong bg-studio-surface text-studio-ink px-3 text-sm disabled:bg-studio-muted disabled:text-studio-ink-muted"
           >
             <option value="DRAFT">DRAFT</option>
             <option value="REVIEWED">REVIEWED</option>
@@ -1569,7 +1569,7 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
             <option value="UNVERIFIED">UNVERIFIED</option>
           </select>
         </label>
-        <label className="text-xs font-semibold text-[#434E72]">Collection method
+        <label className="text-xs font-semibold text-studio-ink-secondary">Collection method
           <select
             value={editing.collectionMethod}
             onChange={(event) => {
@@ -1580,28 +1580,28 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
                 verificationStatus: nextMethod === 'PHONE_GPS' ? 'UNVERIFIED' : editing.verificationStatus,
               });
             }}
-            className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm"
+            className="mt-1.5 w-full h-11 rounded border border-studio-border-strong px-3 text-sm"
           >
             {COLLECTION_METHODS.map((method) => (
               <option key={method} value={method}>{method.replaceAll('_', ' ')}</option>
             ))}
           </select>
         </label>
-        <label className="text-xs font-semibold text-[#434E72]">Source device
+        <label className="text-xs font-semibold text-studio-ink-secondary">Source device
           <input
             list="capture-source-devices-list"
             value={editing.sourceDevice ?? ''}
             onChange={(event) => setEditing({ ...editing, sourceDevice: event.target.value || undefined })}
             placeholder="e.g. iPhone, DJI Mini 4 Pro, Emlid RS3"
-            className="mt-1.5 w-full h-11 rounded border border-[#C2C8DF] px-3 text-sm"
+            className="mt-1.5 w-full h-11 rounded border border-studio-border-strong px-3 text-sm"
           />
           <datalist id="capture-source-devices-list">
             {sourceDevices.map((device) => <option key={device} value={device} />)}
           </datalist>
         </label>
 
-        <fieldset className="md:col-span-2 border border-[#D9DDEC] rounded p-3">
-          <legend className="px-1 text-xs font-bold text-[#434E72]">Location</legend>
+        <fieldset className="md:col-span-2 border border-studio-border rounded p-3">
+          <legend className="px-1 text-xs font-bold text-studio-ink-secondary">Location</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <CoordinateInput label="Latitude" value={editing.latitude} onChange={(value) => setEditing({ ...editing, latitude: value })} />
             <CoordinateInput label="Longitude" value={editing.longitude} onChange={(value) => setEditing({ ...editing, longitude: value })} />
@@ -1609,22 +1609,22 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
             <CoordinateInput label="Accuracy (m)" value={editing.horizontalAccuracy} onChange={(value) => setEditing({ ...editing, horizontalAccuracy: value })} />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" disabled={gpsBusy} onClick={onUseLocation} className="h-10 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold inline-flex items-center gap-2">
+            <button type="button" disabled={gpsBusy} onClick={onUseLocation} className="h-10 px-3 rounded border border-studio-accent text-studio-accent-ink text-xs font-bold inline-flex items-center gap-2">
               <LocateFixed className="w-4 h-4" /> {gpsBusy ? 'Capturing…' : 'Use current location'}
             </button>
-            <span className="text-[11px] text-[#5E698E]">CRS: EPSG:4326 · Phone GPS remains UNVERIFIED</span>
+            <span className="text-[11px] text-studio-ink-muted">CRS: EPSG:4326 · Phone GPS remains UNVERIFIED</span>
           </div>
-          {gpsError && <p className="mt-2 text-xs text-[#991B1B]">{gpsError}</p>}
+          {gpsError && <p className="mt-2 text-xs text-red-800 dark:text-red-300">{gpsError}</p>}
         </fieldset>
 
-        <fieldset className="md:col-span-2 border border-[#D9DDEC] rounded p-3">
-          <legend className="px-1 text-xs font-bold text-[#434E72]">Related entities (optional)</legend>
+        <fieldset className="md:col-span-2 border border-studio-border rounded p-3">
+          <legend className="px-1 text-xs font-bold text-studio-ink-secondary">Related entities (optional)</legend>
           <div className="grid grid-cols-1 sm:grid-cols-[180px_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
             <select
               aria-label="Related entity type"
               value={relEntityType}
               onChange={(e) => setRelEntityType(e.target.value as CaptureRelatedEntity['entityType'])}
-              className="h-9 rounded border border-[#C2C8DF] px-2 text-xs"
+              className="h-9 rounded border border-studio-border-strong px-2 text-xs"
             >
               {RELATED_ENTITY_TYPES.map((type) => (
                 <option key={type} value={type}>{type.replaceAll('_', ' ')}</option>
@@ -1634,19 +1634,19 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
               value={relEntityId}
               onChange={(e) => setRelEntityId(e.target.value)}
               placeholder="Entity reference / ID (e.g. Site 42, Valve SV-3)"
-              className="h-9 rounded border border-[#C2C8DF] px-2.5 text-xs"
+              className="h-9 rounded border border-studio-border-strong px-2.5 text-xs"
             />
             <input
               value={relRelationship}
               onChange={(e) => setRelRelationship(e.target.value)}
               placeholder="Relationship (optional, e.g. located at)"
-              className="h-9 rounded border border-[#C2C8DF] px-2.5 text-xs"
+              className="h-9 rounded border border-studio-border-strong px-2.5 text-xs"
             />
             <button
               type="button"
               disabled={!relEntityId.trim()}
               onClick={addRelatedEntity}
-              className="h-9 px-3 rounded border border-[#2F3B69] text-[#2F3B69] text-xs font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50"
+              className="h-9 px-3 rounded border border-studio-accent text-studio-accent-ink text-xs font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50"
             >
               <Link2 className="w-3.5 h-3.5" /> Link
             </button>
@@ -1654,15 +1654,15 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
           {editing.relatedEntities.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {editing.relatedEntities.map((entity, idx) => (
-                <span key={`${entity.entityType}-${entity.entityId}-${idx}`} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F8F9FC] border border-[#D9DDEC] text-xs text-[#1B2340]">
-                  <span className="font-bold text-[#2F3B69]">{entity.entityType.replaceAll('_', ' ')}:</span>
+                <span key={`${entity.entityType}-${entity.entityId}-${idx}`} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-studio-muted/60 border border-studio-border text-xs text-studio-ink">
+                  <span className="font-bold text-studio-accent-ink">{entity.entityType.replaceAll('_', ' ')}:</span>
                   <span>{entity.entityId}</span>
-                  {entity.relationship && <span className="text-[#5E698E]">({entity.relationship})</span>}
+                  {entity.relationship && <span className="text-studio-ink-muted">({entity.relationship})</span>}
                   <button
                     type="button"
                     onClick={() => setEditing({ ...editing, relatedEntities: editing.relatedEntities.filter((_, i) => i !== idx) })}
                     aria-label={`Remove linked ${entity.entityId}`}
-                    className="text-[#5E698E] hover:text-[#991B1B]"
+                    className="text-studio-ink-muted hover:text-red-800 dark:hover:text-red-300"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -1672,51 +1672,51 @@ const CaptureEditor: React.FC<CaptureEditorProps> = ({
           )}
         </fieldset>
 
-        <fieldset className="md:col-span-2 border border-[#D9DDEC] rounded p-3">
-          <legend className="px-1 text-xs font-bold text-[#434E72]">Staged media</legend>
+        <fieldset className="md:col-span-2 border border-studio-border rounded p-3">
+          <legend className="px-1 text-xs font-bold text-studio-ink-secondary">Staged media</legend>
           <div className="flex flex-wrap gap-2">
-            <label className="h-10 px-3 rounded border border-[#C2C8DF] text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
+            <label className="h-10 px-3 rounded border border-studio-border-strong text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
               <Paperclip className="w-4 h-4" /> Attach files
               <input type="file" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx" onChange={(event) => onAddMedia(event.target.files)} className="sr-only" />
             </label>
-            <button type="button" onClick={isRecording ? onStopVoice : onStartVoice} className={`h-10 px-3 rounded border text-xs font-bold inline-flex items-center gap-2 ${isRecording ? 'border-[#DC2626] text-[#991B1B]' : 'border-[#C2C8DF] text-[#434E72]'}`}>
+            <button type="button" onClick={isRecording ? onStopVoice : onStartVoice} className={`h-10 px-3 rounded border text-xs font-bold inline-flex items-center gap-2 ${isRecording ? 'border-red-600 dark:border-red-500 text-red-800 dark:text-red-300' : 'border-studio-border-strong text-studio-ink-secondary'}`}>
               {isRecording ? <Trash2 className="w-4 h-4" /> : <Mic className="w-4 h-4" />} {isRecording ? 'Stop recording' : 'Record voice note'}
             </button>
           </div>
-          {mediaError && <p className="mt-2 text-xs text-[#991B1B]">{mediaError}</p>}
+          {mediaError && <p className="mt-2 text-xs text-red-800 dark:text-red-300">{mediaError}</p>}
           {editing.media.length > 0 ? (
-            <div className="mt-3 divide-y divide-[#E7E9F2]">
+            <div className="mt-3 divide-y divide-studio-border">
               {editing.media.map((media) => (
                 <div key={media.mediaId} className="py-2 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold truncate">{media.filename}</p>
-                    <p className="text-[10px] text-[#5E698E]">{media.mediaType} · {Math.max(1, Math.round(media.size / 1024))} KB · STAGED LOCALLY</p>
+                    <p className="text-[10px] text-studio-ink-muted">{media.mediaType} · {Math.max(1, Math.round(media.size / 1024))} KB · STAGED LOCALLY</p>
                   </div>
-                  <button type="button" onClick={() => onRemoveMedia(media.mediaId)} aria-label={`Remove ${media.filename}`} className="w-9 h-9 rounded border border-[#C2C8DF] inline-flex items-center justify-center shrink-0"><Trash2 className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => onRemoveMedia(media.mediaId)} aria-label={`Remove ${media.filename}`} className="w-9 h-9 rounded border border-studio-border-strong inline-flex items-center justify-center shrink-0"><Trash2 className="w-4 h-4" /></button>
                 </div>
               ))}
             </div>
-          ) : <p className="mt-2 text-[11px] text-[#5E698E]">No media staged. Attachments are metadata-only for this interface.</p>}
+          ) : <p className="mt-2 text-[11px] text-studio-ink-muted">No media staged. Attachments are metadata-only for this interface.</p>}
         </fieldset>
       </div>
-      <div className="px-4 py-3 border-t border-[#D9DDEC] flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className="h-10 px-4 rounded border border-[#C2C8DF] text-xs font-bold">Cancel</button>
-        <button type="button" onClick={onSave} className="h-10 px-4 rounded bg-[#2F3B69] text-white text-xs font-bold inline-flex items-center gap-2"><Save className="w-4 h-4" /> Save local draft</button>
+      <div className="px-4 py-3 border-t border-studio-border flex justify-end gap-2">
+        <button type="button" onClick={onCancel} className="h-10 px-4 rounded border border-studio-border-strong text-xs font-bold">Cancel</button>
+        <button type="button" onClick={onSave} className="h-10 px-4 rounded bg-studio-accent text-white text-xs font-bold inline-flex items-center gap-2"><Save className="w-4 h-4" /> Save local draft</button>
       </div>
     </div>
   );
 };
 
 const CoordinateInput: React.FC<{ label: string; value?: number; onChange: (value: number | undefined) => void }> = ({ label, value, onChange }) => (
-  <label className="text-xs font-semibold text-[#434E72]">{label}
-    <input type="number" step="any" value={typeof value === 'number' ? value : ''} onChange={(event) => onChange(event.target.value === '' ? undefined : Number(event.target.value))} className="mt-1.5 w-full h-10 rounded border border-[#C2C8DF] px-3 text-sm" />
+  <label className="text-xs font-semibold text-studio-ink-secondary">{label}
+    <input type="number" step="any" value={typeof value === 'number' ? value : ''} onChange={(event) => onChange(event.target.value === '' ? undefined : Number(event.target.value))} className="mt-1.5 w-full h-10 rounded border border-studio-border-strong px-3 text-sm" />
   </label>
 );
 
 const StatusPills: React.FC<{ record: CaptureRecord }> = ({ record }) => (
   <div className="flex flex-col items-end gap-1 shrink-0">
-    <span className="px-2 py-0.5 rounded-full bg-[#ECEDF7] text-[#2F3B69] text-[10px] font-bold">{record.verificationStatus}</span>
-    <span className="px-2 py-0.5 rounded-full bg-[#F0FDF4] text-[#166534] text-[10px] font-bold">{record.syncStatus}</span>
+    <span className="px-2 py-0.5 rounded-full bg-studio-accent-tint text-studio-accent-ink text-[10px] font-bold">{record.verificationStatus}</span>
+    <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">{record.syncStatus}</span>
   </div>
 );
 
@@ -1733,25 +1733,25 @@ const CaptureDetails: React.FC<{
   exportPreview: CaptureRecord[];
 }> = ({ record, projects, propertyName, canManage, onEdit, onDelete, onResolveConflict, showExport, setShowExport, exportPreview }) => (
   <div className="h-full min-h-[280px]">
-    <div className="px-4 py-3 border-b border-[#D9DDEC] flex items-start justify-between gap-3">
+    <div className="px-4 py-3 border-b border-studio-border flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-[11px] text-[#5E698E]">{record.recordId}</p>
-        <h2 className="text-base font-bold text-[#1B2340] mt-0.5 truncate">{record.title}</h2>
+        <p className="text-[11px] text-studio-ink-muted">{record.recordId}</p>
+        <h2 className="text-base font-bold text-studio-ink mt-0.5 truncate">{record.title}</h2>
       </div>
       {canManage && (
         <div className="flex gap-2 shrink-0">
-          <button type="button" onClick={onEdit} className="h-9 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Edit</button>
-          <button type="button" onClick={onDelete} className="h-9 px-3 rounded border border-[#E9B4B4] text-[#991B1B] text-xs font-bold">Delete draft</button>
+          <button type="button" onClick={onEdit} className="h-9 px-3 rounded border border-studio-border-strong text-xs font-bold">Edit</button>
+          <button type="button" onClick={onDelete} className="h-9 px-3 rounded border border-red-200 dark:border-red-800/70 text-red-800 dark:text-red-300 text-xs font-bold">Delete draft</button>
         </div>
       )}
     </div>
     {record.syncStatus === 'CONFLICT' && canManage && (
-      <div className="mx-4 mt-3 border border-[#E9B4B4] bg-[#FFF7F7] rounded p-3">
-        <p className="text-xs font-bold text-[#991B1B]">Cloud conflict requires resolution</p>
-        <p className="text-[11px] text-[#5E698E] mt-1">Both local and cloud versions are preserved until you choose one.</p>
+      <div className="mx-4 mt-3 border border-red-200 dark:border-red-800/70 bg-red-50/70 dark:bg-red-950/30 rounded p-3">
+        <p className="text-xs font-bold text-red-800 dark:text-red-300">Cloud conflict requires resolution</p>
+        <p className="text-[11px] text-studio-ink-muted mt-1">Both local and cloud versions are preserved until you choose one.</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" onClick={() => onResolveConflict('KEEP_LOCAL')} className="h-9 px-3 rounded border border-[#991B1B] text-[#991B1B] text-xs font-bold">Keep local</button>
-          <button type="button" onClick={() => onResolveConflict('ACCEPT_CLOUD')} className="h-9 px-3 rounded border border-[#C2C8DF] text-xs font-bold">Accept cloud</button>
+          <button type="button" onClick={() => onResolveConflict('KEEP_LOCAL')} className="h-9 px-3 rounded border border-red-700 dark:border-red-500 text-red-800 dark:text-red-300 text-xs font-bold">Keep local</button>
+          <button type="button" onClick={() => onResolveConflict('ACCEPT_CLOUD')} className="h-9 px-3 rounded border border-studio-border-strong text-xs font-bold">Accept cloud</button>
         </div>
       </div>
     )}
@@ -1772,10 +1772,10 @@ const CaptureDetails: React.FC<{
       <div className="sm:col-span-2"><Detail label="Tags" value={record.tags.length ? record.tags.join(', ') : 'No tags'} /></div>
       {record.relatedEntities.length > 0 && (
         <div className="sm:col-span-2">
-          <p className="text-[10px] uppercase tracking-wide font-bold text-[#5E698E] mb-1">Related entities</p>
+          <p className="text-[10px] uppercase tracking-wide font-bold text-studio-ink-muted mb-1">Related entities</p>
           <div className="flex flex-wrap gap-1.5">
             {record.relatedEntities.map((entity, idx) => (
-              <span key={`${entity.entityType}-${entity.entityId}-${idx}`} className="px-2 py-0.5 rounded bg-[#F8F9FC] border border-[#D9DDEC] text-xs text-[#1B2340]">
+              <span key={`${entity.entityType}-${entity.entityId}-${idx}`} className="px-2 py-0.5 rounded bg-studio-muted/60 border border-studio-border text-xs text-studio-ink">
                 {entity.entityType.replaceAll('_', ' ')}: {entity.entityId}{entity.relationship ? ` (${entity.relationship})` : ''}
               </span>
             ))}
@@ -1783,23 +1783,23 @@ const CaptureDetails: React.FC<{
         </div>
       )}
       <div className="sm:col-span-2">
-        <p className="text-[10px] uppercase tracking-wide font-bold text-[#5E698E] mb-1">Media</p>
+        <p className="text-[10px] uppercase tracking-wide font-bold text-studio-ink-muted mb-1">Media</p>
         {record.media.length ? record.media.map((media) => (
-          <div key={media.mediaId} className="border border-[#E7E9F2] rounded p-2 mb-1 flex items-center gap-2">
+          <div key={media.mediaId} className="border border-studio-border rounded p-2 mb-1 flex items-center gap-2">
             {media.mediaType === 'PHOTO' ? <Camera className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
             <span className="min-w-0 truncate">{media.filename}</span>
-            <span className="ml-auto text-[10px] text-[#5E698E] shrink-0">STAGED</span>
+            <span className="ml-auto text-[10px] text-studio-ink-muted shrink-0">STAGED</span>
           </div>
-        )) : <p className="text-[#5E698E]">No media staged.</p>}
+        )) : <p className="text-studio-ink-muted">No media staged.</p>}
       </div>
     </div>
     {typeof record.latitude === 'number' && typeof record.longitude === 'number' && (
       <div className="px-4 pb-4">
-        <button type="button" onClick={() => setShowExport(!showExport)} className="h-9 px-3 rounded border border-[#C2C8DF] text-xs font-bold">
+        <button type="button" onClick={() => setShowExport(!showExport)} className="h-9 px-3 rounded border border-studio-border-strong text-xs font-bold">
           {showExport ? 'Hide export preview' : 'Preview spatial export'}
         </button>
         {showExport && (
-          <pre className="mt-2 max-h-64 overflow-auto rounded bg-[#1B2340] text-[#FAFAFF] p-3 text-[11px] whitespace-pre-wrap">{JSON.stringify(exportPreview, null, 2)}</pre>
+          <pre className="mt-2 max-h-64 overflow-auto rounded bg-slate-900 dark:bg-slate-800 text-white p-3 text-[11px] whitespace-pre-wrap">{JSON.stringify(exportPreview, null, 2)}</pre>
         )}
       </div>
     )}
@@ -1808,7 +1808,7 @@ const CaptureDetails: React.FC<{
 
 const Detail: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div>
-    <p className="text-[10px] uppercase tracking-wide font-bold text-[#5E698E] mb-1">{label}</p>
-    <p className="text-[#1B2340] break-words">{value}</p>
+    <p className="text-[10px] uppercase tracking-wide font-bold text-studio-ink-muted mb-1">{label}</p>
+    <p className="text-studio-ink break-words">{value}</p>
   </div>
 );

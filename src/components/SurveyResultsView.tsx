@@ -39,38 +39,38 @@ interface SurveyResultsViewProps {
 
 function getResolutionBadgeStyle(status: OperationalResolutionStatus): string {
   if (status === 'Done') {
-    return 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]';
+    return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70';
   }
   if (status === 'Investigated') {
-    return 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]';
+    return 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/70';
   }
-  return 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]';
+  return 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800/70';
 }
 
 function getSeverityBadgeStyle(severity: 'High' | 'Medium' | 'Low'): string {
   if (severity === 'High') {
-    return 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]';
+    return 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800/70';
   }
   if (severity === 'Medium') {
-    return 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]';
+    return 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/70';
   }
-  return 'bg-[#EEF0F7] text-[#434E72] border border-[#D9DDEC]';
+  return 'bg-studio-muted text-studio-ink-secondary border border-studio-border';
 }
 
 function formatScoreCell(val: number | null | undefined): { text: string; toneClass: string } {
   if (typeof val !== 'number' || !Number.isFinite(val)) {
-    return { text: '—', toneClass: 'text-[#5E698E]' };
+    return { text: '—', toneClass: 'text-studio-ink-muted' };
   }
   if (val <= 4) {
-    return { text: String(val), toneClass: 'text-[#B91C1C] font-bold bg-[#FEF2F2]' };
+    return { text: String(val), toneClass: 'text-red-700 dark:text-red-400 font-bold bg-red-50 dark:bg-red-950/40' };
   }
   if (val <= 6) {
-    return { text: String(val), toneClass: 'text-[#B45309] font-bold bg-[#FFFBEB]' };
+    return { text: String(val), toneClass: 'text-amber-700 dark:text-amber-400 font-bold bg-amber-50 dark:bg-amber-950/40' };
   }
   if (val >= 9) {
-    return { text: String(val), toneClass: 'text-[#15803D] font-semibold' };
+    return { text: String(val), toneClass: 'text-emerald-700 dark:text-emerald-400 font-semibold' };
   }
-  return { text: String(val), toneClass: 'text-[#1B2340]' };
+  return { text: String(val), toneClass: 'text-studio-ink' };
 }
 
 const SCORE_COLUMNS: Array<{ key: keyof SurveyScores; shortLabel: string; fullLabel: string }> = [
@@ -328,13 +328,13 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
 
   if (!canView || !activeProperty) {
     return (
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F4F5FA]">
-        <div className="max-w-2xl mx-auto bg-white border border-[#FECACA] rounded-md p-6">
-          <div className="flex items-center gap-2 text-[#B91C1C] font-bold text-base">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-studio-canvas">
+        <div className="max-w-2xl mx-auto bg-studio-surface border border-red-200 dark:border-red-800/70 rounded-md p-6">
+          <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-bold text-base">
             <Lock className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>Survey Results List Restricted</span>
           </div>
-          <p className="mt-2 text-sm text-[#434E72]">
+          <p className="mt-2 text-sm text-studio-ink-secondary">
             {denialReason ??
               `Account "${activeIdentity.name}" lacks permission to inspect property survey reports.`}
           </p>
@@ -347,30 +347,30 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
   const scaleMax = summary?.averages.scaleMax ?? 10;
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F4F5FA]">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-studio-canvas">
       <div className="max-w-6xl mx-auto space-y-5">
         {/* Top Header & Actions */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-bold text-[#1B2340]">
+              <h1 className="text-xl font-bold text-studio-ink">
                 Survey Results List — Issues &amp; Guest Praises
               </h1>
-              <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[#ECEDF7] text-[#2F3B69]">
+              <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-studio-accent-tint text-studio-accent-ink">
                 {activeProperty.name}
               </span>
               {hasSurveyReports && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70">
                   <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                   <span>Latest report verified</span>
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#434E72]">
+            <p className="text-xs text-studio-ink-secondary">
               {hasSurveyReports ? (
                 <>
                   Derived live from{' '}
-                  <span className="font-mono font-semibold text-[#2F3B69]">
+                  <span className="font-mono font-semibold text-studio-accent-ink">
                     {summary?.sourceReportNames.join(', ')}
                   </span>
                   {summary?.reportPeriodLabel ? ` · ${summary.reportPeriodLabel}` : ''}
@@ -394,12 +394,12 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
               type="button"
               disabled={uploadingFile || analyzingAi}
               onClick={() => fileInputRef.current?.click()}
-              className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-50 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-50 text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               {uploadingFile ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F3B69]" aria-hidden="true" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-studio-accent-ink" aria-hidden="true" />
               ) : (
-                <Upload className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                <Upload className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
               )}
               <span>{uploadingFile ? 'Uploading…' : 'Upload Survey Report'}</span>
             </button>
@@ -408,7 +408,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
               type="button"
               disabled={loading || analyzingAi || uploadingFile || !hasSurveyReports}
               onClick={() => void handleRunAiAnalysis()}
-              className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               {analyzingAi ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -422,10 +422,10 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
               type="button"
               disabled={loading || analyzingAi || uploadingFile}
               onClick={() => void loadSummary()}
-              className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] disabled:opacity-50 text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover disabled:opacity-50 text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 text-[#2F3B69] ${loading ? 'animate-spin' : ''}`}
+                className={`w-3.5 h-3.5 text-studio-accent-ink ${loading ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
               <span>Refresh</span>
@@ -439,7 +439,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                     `Review the latest Guest Survey Results List for ${activeProperty.name}: list the top urgent maintenance/cleanliness issues that need looking at (with booking numbers and dates), recurring themes across guests, and standout guest praises & staff mentions.`
                   )
                 }
-                className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
               >
                 <Bot className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Ask HBA AI</span>
@@ -453,8 +453,8 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
           <div
             className={`rounded-md border px-4 py-3 text-xs flex items-center justify-between gap-3 ${
               notice.tone === 'success'
-                ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#15803D]'
-                : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400'
+                : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-400'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -476,7 +476,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
         )}
 
         {error && (
-          <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#B91C1C] flex items-center gap-2">
+          <div className="rounded-md border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-400 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>
@@ -484,18 +484,18 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
 
         {/* Loading State */}
         {loading && !summary ? (
-          <div className="bg-white border border-[#D9DDEC] rounded-md p-10 flex flex-col items-center justify-center gap-2 text-xs text-[#434E72]">
-            <Loader2 className="w-6 h-6 animate-spin text-[#2F3B69]" aria-hidden="true" />
+          <div className="bg-studio-surface border border-studio-border rounded-md p-10 flex flex-col items-center justify-center gap-2 text-xs text-studio-ink-secondary">
+            <Loader2 className="w-6 h-6 animate-spin text-studio-accent-ink" aria-hidden="true" />
             <span>Checking saved Survey Results List for issues and guest praises…</span>
           </div>
         ) : !hasSurveyReports ? (
           /* Truthful Empty State when no survey report is uploaded for this property */
-          <div className="bg-white border border-[#D9DDEC] rounded-md p-8 text-center space-y-3">
-            <FileSpreadsheet className="w-9 h-9 text-[#2F3B69] mx-auto" aria-hidden="true" />
-            <h2 className="text-sm font-bold text-[#1B2340]">
+          <div className="bg-studio-surface border border-studio-border rounded-md p-8 text-center space-y-3">
+            <FileSpreadsheet className="w-9 h-9 text-studio-accent-ink mx-auto" aria-hidden="true" />
+            <h2 className="text-sm font-bold text-studio-ink">
               No Guest Survey Report Saved for {activeProperty.name}
             </h2>
-            <p className="text-xs text-[#434E72] max-w-lg mx-auto leading-relaxed">
+            <p className="text-xs text-studio-ink-secondary max-w-lg mx-auto leading-relaxed">
               Upload a NewBook <strong>Surveys Results List</strong> PDF/CSV in{' '}
               <strong>Reports &amp; NewBook</strong>, or pull your 07:00, 12:00 &amp; 16:00 emailed
               reports / Google Drive folder. Once saved, HBA automatically checks every response
@@ -506,7 +506,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                 type="button"
                 disabled={uploadingFile}
                 onClick={() => fileInputRef.current?.click()}
-                className="h-9 px-4 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-[#FAFAFF] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-9 px-4 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{uploadingFile ? 'Uploading…' : 'Upload Survey Report (.pdf / .csv / .xlsx)'}</span>
@@ -515,9 +515,9 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateView('reports')}
-                  className="h-9 px-4 rounded border border-[#C2C8DF] bg-white hover:bg-[#F8F9FC] text-[#1B2340] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="h-9 px-4 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-surface-hover text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                   <span>Open Reports Directory</span>
                 </button>
               )}
@@ -530,20 +530,20 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('issues')}
-                className={`text-left bg-white border rounded-md p-4 transition-colors ${
+                className={`text-left bg-studio-surface border rounded-md p-4 transition-colors ${
                   activeTab === 'issues'
-                    ? 'border-[#B91C1C] ring-1 ring-[#FECACA]'
-                    : 'border-[#D9DDEC] hover:border-[#C2C8DF]'
+                    ? 'border-red-600 dark:border-red-500 ring-1 ring-red-200 dark:ring-red-800'
+                    : 'border-studio-border hover:border-studio-border-strong'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#5E698E]">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-studio-ink-muted">
                   <span>Issues to Look At (Open)</span>
-                  <TriangleAlert className="w-4 h-4 text-[#B91C1C]" aria-hidden="true" />
+                  <TriangleAlert className="w-4 h-4 text-red-700 dark:text-red-400" aria-hidden="true" />
                 </div>
-                <div className="mt-1.5 text-2xl font-bold text-[#B91C1C] tabular-nums">
+                <div className="mt-1.5 text-2xl font-bold text-red-700 dark:text-red-400 tabular-nums">
                   {summary?.openIssuesCount ?? 0}
                 </div>
-                <div className="mt-1 text-[11px] text-[#5E698E]">
+                <div className="mt-1 text-[11px] text-studio-ink-muted">
                   {summary?.highSeverityOpenCount ?? 0} high-priority · {summary?.issuesCount ?? 0}{' '}
                   total flagged
                 </div>
@@ -552,35 +552,35 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('praises')}
-                className={`text-left bg-white border rounded-md p-4 transition-colors ${
+                className={`text-left bg-studio-surface border rounded-md p-4 transition-colors ${
                   activeTab === 'praises'
-                    ? 'border-[#15803D] ring-1 ring-[#A7F3D0]'
-                    : 'border-[#D9DDEC] hover:border-[#C2C8DF]'
+                    ? 'border-emerald-600 dark:border-emerald-500 ring-1 ring-emerald-200 dark:ring-emerald-800'
+                    : 'border-studio-border hover:border-studio-border-strong'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#5E698E]">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-studio-ink-muted">
                   <span>Praises of Guests</span>
-                  <ThumbsUp className="w-4 h-4 text-[#15803D]" aria-hidden="true" />
+                  <ThumbsUp className="w-4 h-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 </div>
-                <div className="mt-1.5 text-2xl font-bold text-[#15803D] tabular-nums">
+                <div className="mt-1.5 text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {summary?.praisesCount ?? 0}
                 </div>
-                <div className="mt-1 text-[11px] text-[#5E698E]">
+                <div className="mt-1 text-[11px] text-studio-ink-muted">
                   {summary?.staffMentionsCount ?? 0} explicit staff / team shout-outs
                 </div>
               </button>
 
-              <div className="bg-white border border-[#D9DDEC] rounded-md p-4">
-                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#5E698E]">
+              <div className="bg-studio-surface border border-studio-border rounded-md p-4">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-studio-ink-muted">
                   <span>Overall Satisfaction Avg</span>
                   <Star className="w-4 h-4 fill-amber-400 text-amber-500" aria-hidden="true" />
                 </div>
-                <div className="mt-1.5 text-2xl font-bold text-[#2F3B69] tabular-nums">
+                <div className="mt-1.5 text-2xl font-bold text-studio-accent-ink tabular-nums">
                   {summary?.averages.overall != null
                     ? `${summary.averages.overall} / ${scaleMax}`
                     : '—'}
                 </div>
-                <div className="mt-1 text-[11px] text-[#5E698E]">
+                <div className="mt-1 text-[11px] text-studio-ink-muted">
                   Staff {summary?.averages.staffService ?? '—'}/{scaleMax} · Clean{' '}
                   {summary?.averages.cleanliness ?? '—'}/{scaleMax}
                 </div>
@@ -589,32 +589,32 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('all')}
-                className={`text-left bg-white border rounded-md p-4 transition-colors ${
+                className={`text-left bg-studio-surface border rounded-md p-4 transition-colors ${
                   activeTab === 'all'
-                    ? 'border-[#2F3B69] ring-1 ring-[#C2C8DF]'
-                    : 'border-[#D9DDEC] hover:border-[#C2C8DF]'
+                    ? 'border-studio-accent ring-1 ring-studio-border-strong'
+                    : 'border-studio-border hover:border-studio-border-strong'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#5E698E]">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-studio-ink-muted">
                   <span>Total Survey Responses</span>
-                  <ClipboardList className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
+                  <ClipboardList className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
                 </div>
-                <div className="mt-1.5 text-2xl font-bold text-[#1B2340] tabular-nums">
+                <div className="mt-1.5 text-2xl font-bold text-studio-ink tabular-nums">
                   {summary?.totalResponses ?? 0}
                 </div>
-                <div className="mt-1 text-[11px] text-[#5E698E]">
+                <div className="mt-1 text-[11px] text-studio-ink-muted">
                   {summary?.commentsCount ?? 0} with written guest comments
                 </div>
               </button>
             </div>
 
             {/* 7-Dimension Satisfaction Breakdown Bar */}
-            <div className="bg-white border border-[#D9DDEC] rounded-md px-4 py-3">
+            <div className="bg-studio-surface border border-studio-border rounded-md px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5E698E]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-studio-ink-muted">
                   Category Satisfaction Averages (Out of {scaleMax})
                 </span>
-                <span className="text-[11px] text-[#5E698E]">
+                <span className="text-[11px] text-studio-ink-muted">
                   Computed across all {summary?.totalResponses ?? 0} verified survey responses
                 </span>
               </div>
@@ -623,17 +623,17 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                   const val = summary?.averages[col.key] ?? null;
                   const lowTone =
                     val !== null && val < 8.5
-                      ? 'border-[#FDE68A] bg-[#FFFBEB]'
-                      : 'border-[#E5E8F3] bg-[#F8F9FC]';
+                      ? 'border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40'
+                      : 'border-studio-border bg-studio-muted/60';
                   return (
                     <div
                       key={col.key}
                       className={`rounded border px-2.5 py-2 flex flex-col justify-between ${lowTone}`}
                     >
-                      <span className="text-[11px] text-[#434E72] truncate" title={col.fullLabel}>
+                      <span className="text-[11px] text-studio-ink-secondary truncate" title={col.fullLabel}>
                         {col.fullLabel}
                       </span>
-                      <span className="text-sm font-bold text-[#1B2340] tabular-nums mt-0.5">
+                      <span className="text-sm font-bold text-studio-ink tabular-nums mt-0.5">
                         {val !== null ? `${val} / ${scaleMax}` : '—'}
                       </span>
                     </div>
@@ -644,40 +644,40 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
 
             {/* AI Survey Insights Banner (shown once AI Deep Check has been run) */}
             {summary?.aiExecutiveSummary && (
-              <section className="bg-white border border-[#C2C8DF] rounded-md p-4 space-y-1.5">
+              <section className="bg-studio-surface border border-studio-border-strong rounded-md p-4 space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F3B69]">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-studio-accent-ink">
                     <Sparkles className="w-4 h-4" aria-hidden="true" />
                     <span>HBA AI Survey Insights Briefing</span>
                   </div>
                   {summary.aiAnalyzedAt && (
-                    <span className="text-[11px] text-[#5E698E]">
+                    <span className="text-[11px] text-studio-ink-muted">
                       Analysed {new Date(summary.aiAnalyzedAt).toLocaleString()}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#1B2340] leading-relaxed bg-[#F8F9FC] border border-[#E5E8F3] rounded p-3">
+                <p className="text-xs text-studio-ink leading-relaxed bg-studio-muted/60 border border-studio-border rounded p-3">
                   {summary.aiExecutiveSummary}
                 </p>
               </section>
             )}
 
             {/* Main Workspace Card: Sub-Tabs + Filters + Results */}
-            <div className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-4">
+            <div className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {/* 3 Sub-Tabs */}
-                <div className="inline-flex items-center gap-1 p-1 bg-[#EEF0F7] rounded flex-wrap">
+                <div className="inline-flex items-center gap-1 p-1 bg-studio-muted rounded flex-wrap">
                   <button
                     type="button"
                     onClick={() => setActiveTab('issues')}
                     aria-pressed={activeTab === 'issues'}
                     className={`px-3.5 py-1.5 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                       activeTab === 'issues'
-                        ? 'bg-white text-[#2F3B69] shadow-xs'
-                        : 'text-[#434E72] hover:text-[#1B2340]'
+                        ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                        : 'text-studio-ink-secondary hover:text-studio-ink'
                     }`}
                   >
-                    <TriangleAlert className="w-3.5 h-3.5 text-[#B91C1C]" aria-hidden="true" />
+                    <TriangleAlert className="w-3.5 h-3.5 text-red-700 dark:text-red-400" aria-hidden="true" />
                     <span>
                       Issues to Look At ({summary?.openIssuesCount ?? 0} open)
                     </span>
@@ -689,11 +689,11 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                     aria-pressed={activeTab === 'praises'}
                     className={`px-3.5 py-1.5 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                       activeTab === 'praises'
-                        ? 'bg-white text-[#2F3B69] shadow-xs'
-                        : 'text-[#434E72] hover:text-[#1B2340]'
+                        ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                        : 'text-studio-ink-secondary hover:text-studio-ink'
                     }`}
                   >
-                    <ThumbsUp className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                    <ThumbsUp className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                     <span>Guest Praises ({summary?.praisesCount ?? 0})</span>
                   </button>
 
@@ -703,11 +703,11 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                     aria-pressed={activeTab === 'all'}
                     className={`px-3.5 py-1.5 rounded text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                       activeTab === 'all'
-                        ? 'bg-white text-[#2F3B69] shadow-xs'
-                        : 'text-[#434E72] hover:text-[#1B2340]'
+                        ? 'bg-studio-surface text-studio-accent-ink shadow-xs'
+                        : 'text-studio-ink-secondary hover:text-studio-ink'
                     }`}
                   >
-                    <ClipboardList className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                    <ClipboardList className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                     <span>All Survey Results ({responses.length})</span>
                   </button>
                 </div>
@@ -716,7 +716,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative min-w-[210px]">
                     <Search
-                      className="w-3.5 h-3.5 text-[#5E698E] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      className="w-3.5 h-3.5 text-studio-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
                       aria-hidden="true"
                     />
                     <input
@@ -724,7 +724,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search guest, booking #, comment..."
-                      className="w-full h-8 pl-8 pr-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                      className="w-full h-8 pl-8 pr-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                     />
                   </div>
 
@@ -736,7 +736,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                           setIssueStatusFilter(e.target.value as 'active' | 'all' | 'done')
                         }
                         aria-label="Filter survey issues by resolution status"
-                        className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                        className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                       >
                         <option value="active">Open &amp; Investigated</option>
                         <option value="all">All statuses</option>
@@ -749,7 +749,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                           setSeverityFilter(e.target.value as 'All' | 'High' | 'Medium' | 'Low')
                         }
                         aria-label="Filter survey issues by severity"
-                        className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                        className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                       >
                         <option value="All">All severities</option>
                         <option value="High">High priority</option>
@@ -762,7 +762,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                           value={categoryFilter}
                           onChange={(e) => setCategoryFilter(e.target.value)}
                           aria-label="Filter survey issues by category"
-                          className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                          className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                         >
                           <option value="All">All categories</option>
                           {issueCategories.map((c) => (
@@ -783,8 +783,8 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                         aria-pressed={staffOnlyFilter}
                         className={`h-8 px-2.5 rounded border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                           staffOnlyFilter
-                            ? 'bg-[#2F3B69] text-white border-[#2F3B69]'
-                            : 'bg-white text-[#434E72] border-[#C2C8DF] hover:bg-[#F8F9FC]'
+                            ? 'bg-studio-accent text-white border-studio-accent'
+                            : 'bg-studio-surface text-studio-ink-secondary border-studio-border-strong hover:bg-studio-surface-hover'
                         }`}
                       >
                         <Award className="w-3.5 h-3.5" aria-hidden="true" />
@@ -796,7 +796,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                           value={categoryFilter}
                           onChange={(e) => setCategoryFilter(e.target.value)}
                           aria-label="Filter guest praises by category"
-                          className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                          className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                         >
                           <option value="All">All praise categories</option>
                           {praiseCategories.map((c) => (
@@ -816,8 +816,8 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                       aria-pressed={commentsOnlyFilter}
                       className={`h-8 px-2.5 rounded border text-xs font-semibold transition-colors ${
                         commentsOnlyFilter
-                          ? 'bg-[#2F3B69] text-white border-[#2F3B69]'
-                          : 'bg-white text-[#434E72] border-[#C2C8DF] hover:bg-[#F8F9FC]'
+                          ? 'bg-studio-accent text-white border-studio-accent'
+                          : 'bg-studio-surface text-studio-ink-secondary border-studio-border-strong hover:bg-studio-surface-hover'
                       }`}
                     >
                       Written Comments Only ({summary?.commentsCount ?? 0})
@@ -830,7 +830,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
               {activeTab === 'issues' && (
                 <div className="space-y-3">
                   {filteredIssues.length > 0 ? (
-                    <div className="divide-y divide-[#E5E8F3] border border-[#E5E8F3] rounded-md overflow-hidden bg-white">
+                    <div className="divide-y divide-studio-border border border-studio-border rounded-md overflow-hidden bg-studio-surface">
                       {filteredIssues.map((item) => {
                         const isEditing = editingIssueId === item.id;
                         const isSaving = savingId === item.id;
@@ -840,7 +840,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                           <div
                             key={item.id}
                             className={`p-4 transition-colors space-y-2.5 ${
-                              status === 'Done' ? 'bg-[#F8FAFC] opacity-85' : 'bg-white'
+                              status === 'Done' ? 'bg-studio-muted/60 opacity-85' : 'bg-studio-surface'
                             }`}
                           >
                             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -855,30 +855,30 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
 
                                 <div className="space-y-1.5 min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-xs font-bold text-[#1B2340]">
+                                    <span className="text-xs font-bold text-studio-ink">
                                       {item.title || item.category}
                                     </span>
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#EEF0F7] text-[#2F3B69]">
+                                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-studio-muted text-studio-accent-ink">
                                       {item.category}
                                     </span>
                                     {item.lowestCategoryLabel && (
-                                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800/70">
                                         {item.lowestCategoryLabel}
                                       </span>
                                     )}
                                   </div>
 
-                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#434E72]">
-                                    <span className="font-semibold text-[#1B2340]">
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-studio-ink-secondary">
+                                    <span className="font-semibold text-studio-ink">
                                       {item.guestName || 'Survey Respondent'}
                                     </span>
                                     {item.bookingRef && (
-                                      <span className="font-mono text-[#2F3B69]">
+                                      <span className="font-mono text-studio-accent-ink">
                                         Booking {item.bookingRef}
                                       </span>
                                     )}
                                     {item.site && (
-                                      <span className="font-medium text-[#2F3B69]">
+                                      <span className="font-medium text-studio-accent-ink">
                                         {item.site}
                                       </span>
                                     )}
@@ -891,19 +891,19 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                                   </div>
 
                                   <p
-                                    className={`text-xs leading-relaxed bg-[#F8F9FC] border border-[#E5E8F3] rounded p-3 ${
+                                    className={`text-xs leading-relaxed bg-studio-muted/60 border border-studio-border rounded p-3 ${
                                       status === 'Done'
-                                        ? 'line-through text-[#5E698E]'
-                                        : 'text-[#1B2340]'
+                                        ? 'line-through text-studio-ink-muted'
+                                        : 'text-studio-ink'
                                     }`}
                                   >
                                     &ldquo;{item.issueDescription}&rdquo;
                                   </p>
 
                                   {item.recommendedAction && status !== 'Done' && (
-                                    <div className="flex items-start gap-1.5 text-[11px] text-[#2F3B69] bg-[#EEF0F7]/70 border border-[#D9DDEC] rounded px-2.5 py-1.5">
+                                    <div className="flex items-start gap-1.5 text-[11px] text-studio-accent-ink bg-studio-muted/70 border border-studio-border rounded px-2.5 py-1.5">
                                       <Wrench
-                                        className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#2F3B69]"
+                                        className="w-3.5 h-3.5 shrink-0 mt-0.5 text-studio-accent-ink"
                                         aria-hidden="true"
                                       />
                                       <span>
@@ -926,9 +926,9 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                               </span>
                             </div>
 
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F0F2F7] text-[11px] text-[#5E698E]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-studio-border text-[11px] text-studio-ink-muted">
                               <div className="flex flex-wrap items-center gap-3">
-                                <span className="inline-flex items-center gap-1 font-medium text-[#2F3B69]">
+                                <span className="inline-flex items-center gap-1 font-medium text-studio-accent-ink">
                                   <Calendar className="w-3 h-3" aria-hidden="true" />
                                   <span>Answered: {item.receivedDate}</span>
                                 </span>
@@ -944,7 +944,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                                       type="button"
                                       disabled={isSaving}
                                       onClick={() => void handleQuickStatus(item, 'Investigated')}
-                                      className="h-7 px-2.5 rounded border border-[#BFDBFE] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                                      className="h-7 px-2.5 rounded border border-blue-200 dark:border-blue-800/70 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-950/60 text-blue-700 dark:text-blue-400 text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                                     >
                                       <SearchCheck className="w-3 h-3" aria-hidden="true" />
                                       <span>Mark Investigated</span>
@@ -955,7 +955,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                                       type="button"
                                       disabled={isSaving}
                                       onClick={() => void handleQuickStatus(item, 'Done')}
-                                      className="h-7 px-2.5 rounded border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#15803D] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                                      className="h-7 px-2.5 rounded border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                                     >
                                       <Check className="w-3 h-3" aria-hidden="true" />
                                       <span>Mark Done</span>
@@ -965,7 +965,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                                       type="button"
                                       disabled={isSaving}
                                       onClick={() => void handleQuickStatus(item, 'Open')}
-                                      className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#434E72] text-xs font-semibold disabled:opacity-50"
+                                      className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-ink-secondary text-xs font-semibold disabled:opacity-50"
                                     >
                                       Reopen
                                     </button>
@@ -978,7 +978,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                                       setStatusDraft(item.resolutionStatus);
                                       setNotesDraft(item.resolutionNotes ?? '');
                                     }}
-                                    className="h-7 px-2.5 rounded border border-[#D9DDEC] bg-white hover:bg-[#F8F9FC] text-[#2F3B69] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-50"
+                                    className="h-7 px-2.5 rounded border border-studio-border bg-studio-surface hover:bg-studio-surface-hover text-studio-accent-ink text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-50"
                                   >
                                     <MessageSquarePlus className="w-3 h-3" aria-hidden="true" />
                                     <span>{item.resolutionNotes ? 'Edit Notes' : 'Add Notes'}</span>
@@ -988,13 +988,13 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                             </div>
 
                             {item.resolutionNotes && !isEditing && (
-                              <div className="text-xs text-[#1B2340] bg-[#F8F9FC] border border-[#E5E8F3] rounded p-2.5">
-                                <span className="font-semibold text-[#2F3B69]">
+                              <div className="text-xs text-studio-ink bg-studio-muted/60 border border-studio-border rounded p-2.5">
+                                <span className="font-semibold text-studio-accent-ink">
                                   Investigation / Resolution Notes:{' '}
                                 </span>
                                 {item.resolutionNotes}
                                 {item.updatedBy && (
-                                  <span className="text-[#5E698E] ml-2">
+                                  <span className="text-studio-ink-muted ml-2">
                                     — {item.updatedBy}
                                     {item.updatedAt
                                       ? ` (${new Date(item.updatedAt).toLocaleString([], {
@@ -1010,9 +1010,9 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                             )}
 
                             {isEditing && (
-                              <div className="p-3 rounded border border-[#C2C8DF] bg-[#F8F9FC] space-y-2.5">
+                              <div className="p-3 rounded border border-studio-border-strong bg-studio-muted/60 space-y-2.5">
                                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                                  <span className="font-semibold text-[#1B2340]">Status:</span>
+                                  <span className="font-semibold text-studio-ink">Status:</span>
                                   {(
                                     ['Open', 'Investigated', 'Done'] as OperationalResolutionStatus[]
                                   ).map((opt) => (
@@ -1022,8 +1022,8 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                                       onClick={() => setStatusDraft(opt)}
                                       className={`px-2.5 py-1 rounded font-semibold border ${
                                         statusDraft === opt
-                                          ? 'bg-[#2F3B69] text-white border-[#2F3B69]'
-                                          : 'bg-white text-[#434E72] border-[#D9DDEC]'
+                                          ? 'bg-studio-accent text-white border-studio-accent'
+                                          : 'bg-studio-surface text-studio-ink-secondary border-studio-border'
                                       }`}
                                     >
                                       {opt}
@@ -1035,13 +1035,13 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                                   value={notesDraft}
                                   onChange={(e) => setNotesDraft(e.target.value)}
                                   placeholder="Add investigation findings, maintenance work order #, or guest follow-up notes..."
-                                  className="w-full p-2.5 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340]"
+                                  className="w-full p-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink"
                                 />
                                 <div className="flex items-center justify-end gap-2">
                                   <button
                                     type="button"
                                     onClick={() => setEditingIssueId(null)}
-                                    className="h-7 px-3 rounded border border-[#D9DDEC] bg-white text-xs text-[#434E72]"
+                                    className="h-7 px-3 rounded border border-studio-border bg-studio-surface text-xs text-studio-ink-secondary"
                                   >
                                     Cancel
                                   </button>
@@ -1049,7 +1049,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                                     type="button"
                                     disabled={isSaving}
                                     onClick={() => void handleSaveNotes(item.id)}
-                                    className="h-7 px-3 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold disabled:opacity-50"
+                                    className="h-7 px-3 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold disabled:opacity-50"
                                   >
                                     {isSaving ? 'Saving…' : 'Save Update'}
                                   </button>
@@ -1061,12 +1061,12 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                       })}
                     </div>
                   ) : (
-                    <div className="bg-[#F8F9FC] border border-[#E5E8F3] rounded-md p-8 text-center text-xs text-[#5E698E] space-y-2">
+                    <div className="bg-studio-muted/60 border border-studio-border rounded-md p-8 text-center text-xs text-studio-ink-muted space-y-2">
                       <CheckCircle2
-                        className="w-8 h-8 text-[#15803D] mx-auto"
+                        className="w-8 h-8 text-emerald-700 dark:text-emerald-400 mx-auto"
                         aria-hidden="true"
                       />
-                      <p className="font-semibold text-[#1B2340]">
+                      <p className="font-semibold text-studio-ink">
                         No matching survey issues needing attention
                       </p>
                       <p className="max-w-md mx-auto leading-relaxed">
@@ -1087,32 +1087,32 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                       {filteredPraises.map((item) => (
                         <div
                           key={item.id}
-                          className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-2.5 flex flex-col justify-between"
+                          className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-2.5 flex flex-col justify-between"
                         >
                           <div className="space-y-2">
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="text-xs font-bold text-[#1B2340]">
+                                  <span className="text-xs font-bold text-studio-ink">
                                     {item.guestName || 'Guest'}
                                   </span>
                                   {item.bookingRef && (
-                                    <span className="font-mono text-[11px] text-[#2F3B69]">
+                                    <span className="font-mono text-[11px] text-studio-accent-ink">
                                       {item.bookingRef}
                                     </span>
                                   )}
                                   {item.site && (
-                                    <span className="text-[11px] text-[#434E72]">
+                                    <span className="text-[11px] text-studio-ink-secondary">
                                       ({item.site})
                                     </span>
                                   )}
                                 </div>
-                                <span className="text-[10px] font-semibold text-[#15803D] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 rounded inline-block mt-1">
+                                <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 px-2 py-0.5 rounded inline-block mt-1">
                                   {item.category}
                                 </span>
                               </div>
 
-                              <div className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#FFFBEB] border border-[#FDE68A] text-amber-800 text-xs font-bold shrink-0 tabular-nums">
+                              <div className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-800 text-xs font-bold shrink-0 tabular-nums">
                                 <Star
                                   className="w-3.5 h-3.5 fill-amber-400 text-amber-500"
                                   aria-hidden="true"
@@ -1121,16 +1121,16 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                               </div>
                             </div>
 
-                            <p className="text-xs text-[#1B2340] leading-relaxed bg-[#F8F9FC] border border-[#E5E8F3] rounded p-3">
+                            <p className="text-xs text-studio-ink leading-relaxed bg-studio-muted/60 border border-studio-border rounded p-3">
                               &ldquo;{item.praiseComment}&rdquo;
                             </p>
 
                             {item.staffMentioned && (
-                              <div className="inline-flex items-center gap-1.5 text-[11px] text-[#2F3B69] font-medium bg-[#EEF0F7] border border-[#D9DDEC] px-2.5 py-1 rounded">
-                                <Award className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                              <div className="inline-flex items-center gap-1.5 text-[11px] text-studio-accent-ink font-medium bg-studio-muted border border-studio-border px-2.5 py-1 rounded">
+                                <Award className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                                 <span>
                                   Staff praised:{' '}
-                                  <strong className="font-bold text-[#1B2340]">
+                                  <strong className="font-bold text-studio-ink">
                                     {item.staffMentioned}
                                   </strong>
                                 </span>
@@ -1138,7 +1138,7 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                             )}
                           </div>
 
-                          <div className="pt-2 border-t border-[#E5E8F3] flex items-center justify-between text-[11px] text-[#5E698E]">
+                          <div className="pt-2 border-t border-studio-border flex items-center justify-between text-[11px] text-studio-ink-muted">
                             <span>Answered: {item.receivedDate}</span>
                             {item.sourceReport && (
                               <span className="font-mono truncate max-w-[180px]">
@@ -1150,9 +1150,9 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <div className="bg-[#F8F9FC] border border-[#E5E8F3] rounded-md p-8 text-center text-xs text-[#5E698E] space-y-2">
-                      <ThumbsUp className="w-8 h-8 text-[#2F3B69] mx-auto" aria-hidden="true" />
-                      <p className="font-semibold text-[#1B2340]">
+                    <div className="bg-studio-muted/60 border border-studio-border rounded-md p-8 text-center text-xs text-studio-ink-muted space-y-2">
+                      <ThumbsUp className="w-8 h-8 text-studio-accent-ink mx-auto" aria-hidden="true" />
+                      <p className="font-semibold text-studio-ink">
                         No matching guest praises found
                       </p>
                       <p className="max-w-md mx-auto leading-relaxed">
@@ -1166,11 +1166,11 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
 
               {/* TAB 3: ALL SURVEY RESULTS LIST (CHRONOLOGICAL NEWEST-FIRST) */}
               {activeTab === 'all' && (
-                <div className="border border-[#E5E8F3] rounded-md overflow-hidden">
+                <div className="border border-studio-border rounded-md overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#F8F9FC] border-b border-[#E5E8F3] text-[11px] text-[#5E698E]">
+                        <tr className="bg-studio-muted/60 border-b border-studio-border text-[11px] text-studio-ink-muted">
                           <th className="py-2.5 px-3 font-semibold whitespace-nowrap">Answered</th>
                           <th className="py-2.5 px-3 font-semibold whitespace-nowrap">Booking</th>
                           <th className="py-2.5 px-3 font-semibold">Guest</th>
@@ -1189,19 +1189,19 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E5E8F3]">
+                      <tbody className="divide-y divide-studio-border">
                         {filteredResponses.map((row) => (
-                          <tr key={row.id} className="hover:bg-[#F8F9FC] align-top">
-                            <td className="py-2.5 px-3 font-mono text-[11px] text-[#434E72] whitespace-nowrap">
+                          <tr key={row.id} className="hover:bg-studio-surface-hover align-top">
+                            <td className="py-2.5 px-3 font-mono text-[11px] text-studio-ink-secondary whitespace-nowrap">
                               {row.answeredDate}
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-[11px] text-[#2F3B69] whitespace-nowrap">
+                            <td className="py-2.5 px-3 font-mono text-[11px] text-studio-accent-ink whitespace-nowrap">
                               {row.bookingRef ?? '—'}
                             </td>
-                            <td className="py-2.5 px-3 font-medium text-[#1B2340] whitespace-nowrap">
+                            <td className="py-2.5 px-3 font-medium text-studio-ink whitespace-nowrap">
                               <div>{row.guestName}</div>
                               {row.site && (
-                                <div className="text-[10px] text-[#5E698E]">{row.site}</div>
+                                <div className="text-[10px] text-studio-ink-muted">{row.site}</div>
                               )}
                             </td>
                             {SCORE_COLUMNS.map((col) => {
@@ -1218,25 +1218,25 @@ export const SurveyResultsView: React.FC<SurveyResultsViewProps> = ({
                             <td className="py-2.5 px-3 whitespace-nowrap">
                               <div className="flex items-center gap-1">
                                 {row.hasIssue && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800/70">
                                     Issue
                                   </span>
                                 )}
                                 {row.hasPraise && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]">
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70">
                                     Praise
                                   </span>
                                 )}
                                 {!row.hasIssue && !row.hasPraise && (
-                                  <span className="text-[11px] text-[#5E698E]">—</span>
+                                  <span className="text-[11px] text-studio-ink-muted">—</span>
                                 )}
                               </div>
                             </td>
-                            <td className="py-2.5 px-3 text-[#1B2340] leading-relaxed">
+                            <td className="py-2.5 px-3 text-studio-ink leading-relaxed">
                               {row.comment ? (
                                 row.comment
                               ) : (
-                                <span className="text-[#5E698E] italic">No written comment</span>
+                                <span className="text-studio-ink-muted italic">No written comment</span>
                               )}
                             </td>
                           </tr>

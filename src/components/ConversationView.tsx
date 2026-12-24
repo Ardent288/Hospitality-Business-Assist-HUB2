@@ -106,7 +106,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
   onOpenKnowledgeLibrary,
 }) => {
   return (
-    <div className="flex flex-col flex-1 min-w-0 h-full bg-[#F4F5FA]">
+    <div className="flex flex-col flex-1 min-w-0 h-full bg-studio-canvas">
       <VoiceControlBar
         audioState={audioState}
         isListening={isListening}

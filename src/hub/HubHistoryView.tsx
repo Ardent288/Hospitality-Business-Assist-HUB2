@@ -231,13 +231,13 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
 
   if (!canHistory || !activeProperty) {
     return (
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F4F5FA]">
-        <div className="max-w-2xl mx-auto bg-white border border-[#FECACA] rounded-md p-6">
-          <div className="flex items-center gap-2 text-[#B91C1C] font-bold text-base">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-studio-canvas">
+        <div className="max-w-2xl mx-auto bg-studio-surface border border-red-200 dark:border-red-800/70 rounded-md p-6">
+          <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-bold text-base">
             <Lock className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>History &amp; Comparison Unavailable</span>
           </div>
-          <p className="mt-2 text-sm text-[#434E72]">
+          <p className="mt-2 text-sm text-studio-ink-secondary">
             {denialReason ??
               `Account "${activeIdentity.name}" does not hold dashboard.view capability for the selected property.`}
           </p>
@@ -476,20 +476,20 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
   const canCaptureForPrimaryDate = primaryDate === liveBriefingDate || primaryDate === todayLocalIso;
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F4F5FA]">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-studio-canvas">
       <div className="max-w-6xl mx-auto space-y-5">
         {/* Header & Primary Actions */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <History className="w-5 h-5 text-[#2F3B69]" aria-hidden="true" />
-              <h1 className="text-xl font-bold text-[#1B2340]">
+              <History className="w-5 h-5 text-studio-accent-ink" aria-hidden="true" />
+              <h1 className="text-xl font-bold text-studio-ink">
                 History &amp; Comparison Explorer
               </h1>
             </div>
-            <p className="text-xs text-[#434E72] mt-0.5 tabular-nums">
+            <p className="text-xs text-studio-ink-secondary mt-0.5 tabular-nums">
               Real saved Dashboard reports (07:00 Morning · 12:00 Midday · 16:00 Afternoon) for{' '}
-              <span className="font-semibold text-[#1B2340]">{activeProperty.name}</span> · Local
+              <span className="font-semibold text-studio-ink">{activeProperty.name}</span> · Local
               time {nowLocalHHMM} ({propertyTimezone}) · All financial figures Ex-GST
             </p>
           </div>
@@ -499,10 +499,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
               type="button"
               onClick={() => void loadServerReports()}
               disabled={loadingReports}
-              className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-50 text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5"
+              className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-50 text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 text-[#2F3B69] ${loadingReports ? 'animate-spin' : ''}`}
+                className={`w-3.5 h-3.5 text-studio-accent-ink ${loadingReports ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
               <span>Refresh</span>
@@ -513,9 +513,9 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                 type="button"
                 disabled={archivingReport}
                 onClick={() => void handleSaveCompleteReportToDirectory(primaryReport)}
-                className="h-9 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-50 text-xs font-semibold text-[#1B2340] inline-flex items-center gap-1.5"
+                className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-50 text-xs font-semibold text-studio-ink inline-flex items-center gap-1.5"
               >
-                <FolderCheck className="w-3.5 h-3.5 text-[#2F3B69]" aria-hidden="true" />
+                <FolderCheck className="w-3.5 h-3.5 text-studio-accent-ink" aria-hidden="true" />
                 <span>
                   {archivingReport ? 'Archiving…' : 'Save Complete Report to Directory'}
                 </span>
@@ -531,7 +531,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                     : `Review the saved Dashboard report for ${activeProperty.name} on ${primaryDate} (${primarySnapshot.slotLabel}, captured ${primarySnapshot.capturedTimeLocal}): Short Stay Sites Booked ${primarySnapshot.shortStayBooked}/${primarySnapshot.totalShortStaySites}, Full Park Booked ${primarySnapshot.fullParkOccupancyPercent ?? '—'}%, In-House Guests ${primarySnapshot.inHouseGuests}, Potential Total Guests ${primarySnapshot.potentialTotalGuests}, Arrivals ${primarySnapshot.checkedInCount}/${primarySnapshot.arrivalsCount}, Departures ${primarySnapshot.checkedOutCount}/${primarySnapshot.departuresCount}, Revenue Ex-GST ${formatCurrency(primarySnapshot.revenueExGst, primarySnapshot.revenueLabel)}.`;
                   onAskAssistant(summaryPrompt);
                 }}
-                className="h-9 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="h-9 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Discuss in AI</span>
@@ -545,10 +545,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
           <div
             className={`px-4 py-3 rounded-md border text-xs font-medium flex items-center justify-between gap-3 ${
               notice.tone === 'success'
-                ? 'bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0]'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/70'
                 : notice.tone === 'info'
-                ? 'bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]'
-                : 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
+                ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800/70'
+                : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800/70'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -570,13 +570,13 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
         )}
 
         {/* Capture Live Dashboard Snapshot Bar (Saves real Dashboard data for 7am / 12pm / 4pm) */}
-        <section className="bg-white border border-[#D9DDEC] rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
+        <section className="bg-studio-surface border border-studio-border rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <div className="text-xs font-bold text-[#1B2340] flex items-center gap-1.5">
-              <Save className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
+            <div className="text-xs font-bold text-studio-ink flex items-center gap-1.5">
+              <Save className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
               <span>Save Live Dashboard Snapshot into Daily Report ({formatDisplayDate(liveBriefingDate)})</span>
             </div>
-            <p className="text-[11px] text-[#5E698E] tabular-nums">
+            <p className="text-[11px] text-studio-ink-muted tabular-nums">
               {hasLiveDashboardData
                 ? `Live Dashboard ready: ${operationalContext?.poweredUnpoweredBookingsCount ?? 0} short-stay sites · ${operationalContext?.guestsCount ?? 0} in-house guests · ${operationalContext?.arrivalsCount ?? 0} arrivals · ${operationalContext?.departuresCount ?? 0} departures · ${operationalContext?.revenueLabel || 'No revenue loaded'}. Automatic 07:15, 12:15 & 16:15 briefings are archived automatically.`
                 : 'No live Dashboard briefing loaded yet. Open Dashboard and run Update or Rebuild AI Briefing first.'}
@@ -588,7 +588,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
               aria-label="Snapshot time slot to capture"
               value={selectedCaptureSlot}
               onChange={(e) => setSelectedCaptureSlot(e.target.value as DashboardSnapshotSlotKey)}
-              className="h-8 px-2.5 rounded border border-[#C2C8DF] bg-white text-xs font-medium text-[#1B2340]"
+              className="h-8 px-2.5 rounded border border-studio-border-strong bg-studio-surface text-xs font-medium text-studio-ink"
             >
               <option value="07:00">07:00 Morning (7am)</option>
               <option value="12:00">12:00 Midday (12pm)</option>
@@ -599,7 +599,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
               type="button"
               disabled={!hasLiveDashboardData || capturingSlot !== null}
               onClick={() => void handleCaptureSlot(selectedCaptureSlot, liveBriefingDate)}
-              className="h-8 px-3.5 rounded bg-[#2F3B69] hover:bg-[#232D54] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="h-8 px-3.5 rounded bg-studio-accent hover:bg-studio-accent-hover disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Save className="w-3.5 h-3.5" aria-hidden="true" />
               <span>
@@ -612,17 +612,17 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
         </section>
 
         {/* Primary & Comparison Date / Slot Controls */}
-        <section className="bg-white border border-[#D9DDEC] rounded-md p-4">
+        <section className="bg-studio-surface border border-studio-border rounded-md p-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Primary Target */}
             <div className="space-y-2">
-              <div className="text-xs font-bold text-[#1B2340]">Primary Saved Report</div>
+              <div className="text-xs font-bold text-studio-ink">Primary Saved Report</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select
                   aria-label="Primary report date"
                   value={primaryDate}
                   onChange={(e) => setPrimaryDate(e.target.value)}
-                  className="h-9 px-3 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] font-medium tabular-nums"
+                  className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink font-medium tabular-nums"
                 >
                   {dateOptions.map((d) => {
                     const rep = reportsByDate.get(d);
@@ -639,7 +639,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                   aria-label="Primary report slot"
                   value={primarySlotChoice}
                   onChange={(e) => setPrimarySlotChoice(e.target.value as SlotSelectionValue)}
-                  className="h-9 px-3 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] font-medium"
+                  className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink font-medium"
                 >
                   <option value="latest">Latest Saved Slot</option>
                   <option value="07:00">07:00 Morning (7am)</option>
@@ -652,11 +652,11 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
             {/* Comparison Target */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-bold text-[#1B2340]">Compare Against</div>
+                <div className="text-xs font-bold text-studio-ink">Compare Against</div>
                 <button
                   type="button"
                   onClick={() => setCompareEnabled((prev) => !prev)}
-                  className="text-[11px] font-semibold text-[#2F3B69] hover:underline"
+                  className="text-[11px] font-semibold text-studio-accent-ink hover:underline"
                 >
                   {compareEnabled ? 'Hide Comparison' : 'Enable Comparison'}
                 </button>
@@ -667,7 +667,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                   disabled={!compareEnabled}
                   value={compareDate}
                   onChange={(e) => setCompareDate(e.target.value)}
-                  className="h-9 px-3 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] font-medium tabular-nums disabled:opacity-50"
+                  className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink font-medium tabular-nums disabled:opacity-50"
                 >
                   {dateOptions.map((d) => {
                     const rep = reportsByDate.get(d);
@@ -685,7 +685,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                   disabled={!compareEnabled}
                   value={compareSlotChoice}
                   onChange={(e) => setCompareSlotChoice(e.target.value as SlotSelectionValue)}
-                  className="h-9 px-3 rounded border border-[#C2C8DF] bg-white text-xs text-[#1B2340] font-medium disabled:opacity-50"
+                  className="h-9 px-3 rounded border border-studio-border-strong bg-studio-surface text-xs text-studio-ink font-medium disabled:opacity-50"
                 >
                   <option value="latest">Latest Saved Slot</option>
                   <option value="07:00">07:00 Morning (7am)</option>
@@ -698,33 +698,33 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
         </section>
 
         {/* Complete Daily Report 7am · 12pm · 4pm Progression Strip for Primary Date */}
-        <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-          <div className="px-4 py-3 bg-[#F8F9FC] border-b border-[#D9DDEC] flex flex-wrap items-center justify-between gap-2">
+        <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+          <div className="px-4 py-3 bg-studio-muted/60 border-b border-studio-border flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-              <h2 className="text-sm font-bold text-[#1B2340]">
+              <Clock className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-studio-ink">
                 Complete Daily Report — {formatDateHeading(primaryDate, todayLocalIso)} (7am · 12pm
                 · 4pm)
               </h2>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[#5E698E] tabular-nums">
+              <span className="text-xs text-studio-ink-muted tabular-nums">
                 {countSavedSlots(primaryReport)} of 3 slots captured
               </span>
               {primaryReport && (
                 <button
                   type="button"
                   onClick={() => handleDownloadCompleteReport(primaryReport)}
-                  className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340] inline-flex items-center gap-1"
+                  className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink inline-flex items-center gap-1"
                 >
-                  <Download className="w-3 h-3 text-[#2F3B69]" aria-hidden="true" />
+                  <Download className="w-3 h-3 text-studio-accent-ink" aria-hidden="true" />
                   <span>Download .txt</span>
                 </button>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E5E8F3]">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-studio-border">
             {DASHBOARD_SLOTS.map((slotDef) => {
               const snap = getSlotFromReport(primaryReport, slotDef.key);
               const isSelectedSlot = primarySnapshot?.slot === slotDef.key;
@@ -732,7 +732,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                 <div
                   key={slotDef.key}
                   className={`p-4 space-y-2.5 transition-colors ${
-                    isSelectedSlot ? 'bg-[#F4F6FD]' : 'bg-white'
+                    isSelectedSlot ? 'bg-studio-accent-tint' : 'bg-studio-surface'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -741,17 +741,17 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                       onClick={() => setPrimarySlotChoice(slotDef.key)}
                       className="text-left group"
                     >
-                      <div className="text-xs font-bold text-[#1B2340] group-hover:text-[#2F3B69]">
+                      <div className="text-xs font-bold text-studio-ink group-hover:text-studio-accent-ink">
                         {slotDef.label}
                       </div>
-                      <div className="text-[11px] text-[#5E698E] tabular-nums">
+                      <div className="text-[11px] text-studio-ink-muted tabular-nums">
                         {snap
                           ? `Saved ${formatDisplayDate(snap.capturedDateLocal)} at ${snap.capturedTimeLocal}`
                           : 'Not captured yet'}
                       </div>
                     </button>
                     {snap ? (
-                      <span className="text-[11px] font-semibold text-[#15803D] inline-flex items-center gap-1 shrink-0">
+                      <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1 shrink-0">
                         <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Saved</span>
                       </span>
@@ -760,20 +760,20 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         type="button"
                         disabled={capturingSlot !== null}
                         onClick={() => void handleCaptureSlot(slotDef.key, primaryDate)}
-                        className="h-7 px-2.5 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] disabled:opacity-50 text-[11px] font-semibold text-[#2F3B69] shrink-0"
+                        className="h-7 px-2.5 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted disabled:opacity-50 text-[11px] font-semibold text-studio-accent-ink shrink-0"
                       >
                         {capturingSlot === slotDef.key ? 'Saving…' : `Capture ${slotDef.shortLabel}`}
                       </button>
                     ) : (
-                      <span className="text-[11px] text-[#7B84A6]">Pending</span>
+                      <span className="text-[11px] text-studio-ink-muted">Pending</span>
                     )}
                   </div>
 
                   {snap ? (
-                    <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] tabular-nums pt-1 border-t border-[#E5E8F3]">
+                    <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] tabular-nums pt-1 border-t border-studio-border">
                       <div>
-                        <dt className="text-[#5E698E]">Short Stay Booked</dt>
-                        <dd className="font-bold text-[#1B2340]">
+                        <dt className="text-studio-ink-muted">Short Stay Booked</dt>
+                        <dd className="font-bold text-studio-ink">
                           {snap.shortStayBooked} / {snap.totalShortStaySites}
                           {snap.shortStayOccupancyPercent !== null
                             ? ` (${snap.shortStayOccupancyPercent}%)`
@@ -781,8 +781,8 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#5E698E]">Full Park Booked</dt>
-                        <dd className="font-bold text-[#1B2340]">
+                        <dt className="text-studio-ink-muted">Full Park Booked</dt>
+                        <dd className="font-bold text-studio-ink">
                           {snap.bookedSitesCount !== null && snap.totalParkSites !== null
                             ? `${snap.bookedSitesCount}/${snap.totalParkSites} (${
                                 snap.fullParkOccupancyPercent ?? '—'
@@ -791,27 +791,27 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#5E698E]">In-House / Total</dt>
-                        <dd className="font-bold text-[#1B2340]">
+                        <dt className="text-studio-ink-muted">In-House / Total</dt>
+                        <dd className="font-bold text-studio-ink">
                           {snap.inHouseGuests} / {snap.potentialTotalGuests} guests
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#5E698E]">Arr / Dep</dt>
-                        <dd className="font-bold text-[#1B2340]">
+                        <dt className="text-studio-ink-muted">Arr / Dep</dt>
+                        <dd className="font-bold text-studio-ink">
                           {snap.checkedInCount}/{snap.arrivalsCount} · {snap.checkedOutCount}/
                           {snap.departuresCount}
                         </dd>
                       </div>
                       <div className="col-span-2">
-                        <dt className="text-[#5E698E]">Revenue (Ex-GST)</dt>
-                        <dd className="font-bold text-[#1B2340]">
+                        <dt className="text-studio-ink-muted">Revenue (Ex-GST)</dt>
+                        <dd className="font-bold text-studio-ink">
                           {formatCurrency(snap.revenueExGst, snap.revenueLabel)}
                         </dd>
                       </div>
                     </dl>
                   ) : (
-                    <p className="text-[11px] text-[#7B84A6] pt-1 border-t border-[#E5E8F3]">
+                    <p className="text-[11px] text-studio-ink-muted pt-1 border-t border-studio-border">
                       No saved Dashboard snapshot recorded for this time slot on{' '}
                       {formatDisplayDate(primaryDate)}.
                     </p>
@@ -823,9 +823,9 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
         </section>
 
         {/* Active Snapshot Banner */}
-        <div className="bg-[#2F3B69] text-white rounded-md px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-studio-accent text-white rounded-md px-5 py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#D9DDEC]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-studio-border-strong">
               <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
               <span>
                 Report Date: <strong className="text-white">{primaryDate}</strong> (
@@ -861,7 +861,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
           </div>
 
           {primarySnapshot && (
-            <div className="text-xs bg-white/10 px-3 py-1.5 rounded font-mono text-white tabular-nums">
+            <div className="text-xs bg-studio-surface/10 px-3 py-1.5 rounded font-mono text-white tabular-nums">
               Short Stay:{' '}
               <strong className="text-emerald-300">
                 {primarySnapshot.shortStayBooked}/{primarySnapshot.totalShortStaySites} (
@@ -881,18 +881,18 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
           {/* Short Stay Sites Booked */}
-          <article className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-2">
-            <div className="text-xs font-semibold text-[#5E698E]">Short Stay Sites Booked</div>
+          <article className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-2">
+            <div className="text-xs font-semibold text-studio-ink-muted">Short Stay Sites Booked</div>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-3xl font-bold text-[#1B2340] tabular-nums">
+              <div className="text-3xl font-bold text-studio-ink tabular-nums">
                 {primarySnapshot ? primarySnapshot.shortStayBooked : '—'}
               </div>
               {shortStayDelta !== null && (
                 <div
                   className={`text-xs font-bold px-2 py-0.5 rounded inline-flex items-center gap-0.5 tabular-nums ${
                     shortStayDelta >= 0
-                      ? 'bg-[#ECFDF5] text-[#15803D]'
-                      : 'bg-[#FEF2F2] text-[#B91C1C]'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400'
                   }`}
                 >
                   {shortStayDelta >= 0 ? (
@@ -904,7 +904,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                 </div>
               )}
             </div>
-            <div className="text-xs text-[#5E698E] tabular-nums">
+            <div className="text-xs text-studio-ink-muted tabular-nums">
               {primarySnapshot
                 ? `${primarySnapshot.shortStayBooked} of ${primarySnapshot.totalShortStaySites} short stay sites (${
                     primarySnapshot.shortStayOccupancyPercent ?? '—'
@@ -914,10 +914,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
           </article>
 
           {/* Full Park Booked % */}
-          <article className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-2">
-            <div className="text-xs font-semibold text-[#5E698E]">Booked % (Full Park)</div>
+          <article className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-2">
+            <div className="text-xs font-semibold text-studio-ink-muted">Booked % (Full Park)</div>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-3xl font-bold text-[#1B2340] tabular-nums">
+              <div className="text-3xl font-bold text-studio-ink tabular-nums">
                 {primarySnapshot?.fullParkOccupancyPercent !== null &&
                 primarySnapshot?.fullParkOccupancyPercent !== undefined
                   ? `${primarySnapshot.fullParkOccupancyPercent}%`
@@ -927,8 +927,8 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                 <div
                   className={`text-xs font-bold px-2 py-0.5 rounded inline-flex items-center gap-0.5 tabular-nums ${
                     fullParkOccDelta >= 0
-                      ? 'bg-[#ECFDF5] text-[#15803D]'
-                      : 'bg-[#FEF2F2] text-[#B91C1C]'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400'
                   }`}
                 >
                   {fullParkOccDelta >= 0 ? (
@@ -940,7 +940,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                 </div>
               )}
             </div>
-            <div className="text-xs text-[#5E698E] tabular-nums">
+            <div className="text-xs text-studio-ink-muted tabular-nums">
               {primarySnapshot &&
               primarySnapshot.bookedSitesCount !== null &&
               primarySnapshot.totalParkSites !== null
@@ -950,20 +950,20 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
           </article>
 
           {/* In-House Guests (Excl. Annuals) */}
-          <article className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-2">
-            <div className="text-xs font-semibold text-[#5E698E]">
+          <article className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-2">
+            <div className="text-xs font-semibold text-studio-ink-muted">
               In-House Guests (Excl. Annuals)
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-3xl font-bold text-[#1B2340] tabular-nums">
+              <div className="text-3xl font-bold text-studio-ink tabular-nums">
                 {primarySnapshot ? primarySnapshot.inHouseGuests : '—'}
               </div>
               {inHouseDelta !== null && (
                 <div
                   className={`text-xs font-bold px-2 py-0.5 rounded inline-flex items-center gap-0.5 tabular-nums ${
                     inHouseDelta >= 0
-                      ? 'bg-[#ECFDF5] text-[#15803D]'
-                      : 'bg-[#FEF2F2] text-[#B91C1C]'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400'
                   }`}
                 >
                   {inHouseDelta >= 0 ? (
@@ -975,7 +975,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                 </div>
               )}
             </div>
-            <div className="text-xs text-[#5E698E] tabular-nums">
+            <div className="text-xs text-studio-ink-muted tabular-nums">
               {primarySnapshot
                 ? `${primarySnapshot.inHouseBookingsCount} bookings · Potential total: ${primarySnapshot.potentialTotalGuests} guests`
                 : 'Awaiting saved report'}
@@ -983,10 +983,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
           </article>
 
           {/* Revenue (Ex-GST) */}
-          <article className="bg-white border border-[#D9DDEC] rounded-md p-4 space-y-2">
-            <div className="text-xs font-semibold text-[#5E698E]">Revenue (Ex-GST)</div>
+          <article className="bg-studio-surface border border-studio-border rounded-md p-4 space-y-2">
+            <div className="text-xs font-semibold text-studio-ink-muted">Revenue (Ex-GST)</div>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-2xl sm:text-3xl font-bold text-[#1B2340] tabular-nums truncate">
+              <div className="text-2xl sm:text-3xl font-bold text-studio-ink tabular-nums truncate">
                 {primarySnapshot
                   ? formatCurrency(primarySnapshot.revenueExGst, primarySnapshot.revenueLabel)
                   : '—'}
@@ -995,8 +995,8 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                 <div
                   className={`text-xs font-bold px-2 py-0.5 rounded inline-flex items-center gap-0.5 tabular-nums shrink-0 ${
                     revenueDelta >= 0
-                      ? 'bg-[#ECFDF5] text-[#15803D]'
-                      : 'bg-[#FEF2F2] text-[#B91C1C]'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400'
                   }`}
                 >
                   {revenueDelta >= 0 ? (
@@ -1008,7 +1008,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                 </div>
               )}
             </div>
-            <div className="text-xs text-[#5E698E] tabular-nums">
+            <div className="text-xs text-studio-ink-muted tabular-nums">
               {primarySnapshot
                 ? `Tax basis: Ex-GST · Saved ${primarySnapshot.capturedTimeLocal}`
                 : 'Awaiting saved report'}
@@ -1018,10 +1018,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
 
         {/* Detailed Side-by-Side Comparison Table */}
         {compareEnabled && (
-          <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#E5E8F3] flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-[#1B2340] inline-flex items-center gap-2">
-                <ChartBar className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
+          <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+            <div className="px-4 py-3 border-b border-studio-border flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-studio-ink inline-flex items-center gap-2">
+                <ChartBar className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
                 <span>
                   Side-by-Side Comparison: {formatDateHeading(primaryDate, todayLocalIso)} (
                   {primarySlotDisplay}) vs {formatDateHeading(compareDate, todayLocalIso)} (
@@ -1029,7 +1029,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                 </span>
               </h2>
               {!compareSnapshot && (
-                <span className="text-xs font-medium text-[#92400E]">
+                <span className="text-xs font-medium text-amber-800 dark:text-amber-300">
                   No saved report yet for {compareDate} ({compareSlotDisplay})
                 </span>
               )}
@@ -1038,7 +1038,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#F8F9FC] text-[#5E698E] border-b border-[#D9DDEC]">
+                  <tr className="bg-studio-muted/60 text-studio-ink-muted border-b border-studio-border">
                     <th scope="col" className="px-4 py-2.5 font-semibold">
                       Dashboard Operational Metric
                     </th>
@@ -1053,7 +1053,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E8F3] text-[#1B2340]">
+                <tbody className="divide-y divide-studio-border text-studio-ink">
                   <tr>
                     <td className="px-4 py-2.5 font-semibold">Saved Date &amp; Local Time</td>
                     <td className="px-4 py-2.5 tabular-nums font-mono text-[11px]">
@@ -1061,12 +1061,12 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         ? `${primarySnapshot.capturedDateLocal} ${primarySnapshot.capturedTimeLocal} (${primarySnapshot.captureSource})`
                         : '— (Not saved)'}
                     </td>
-                    <td className="px-4 py-2.5 tabular-nums font-mono text-[11px] text-[#434E72]">
+                    <td className="px-4 py-2.5 tabular-nums font-mono text-[11px] text-studio-ink-secondary">
                       {compareSnapshot
                         ? `${compareSnapshot.capturedDateLocal} ${compareSnapshot.capturedTimeLocal} (${compareSnapshot.captureSource})`
                         : '— (Not saved)'}
                     </td>
-                    <td className="px-4 py-2.5 text-[#5E698E]">
+                    <td className="px-4 py-2.5 text-studio-ink-muted">
                       {hasBothSnapshots ? 'Verified' : 'Incomplete'}
                     </td>
                   </tr>
@@ -1086,10 +1086,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                     <td
                       className={`px-4 py-2.5 tabular-nums font-semibold ${
                         shortStayDelta === null
-                          ? 'text-[#5E698E]'
+                          ? 'text-studio-ink-muted'
                           : shortStayDelta >= 0
-                          ? 'text-[#15803D]'
-                          : 'text-[#B91C1C]'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-red-700 dark:text-red-400'
                       }`}
                     >
                       {formatSignedNumber(shortStayDelta, ' sites')}
@@ -1113,10 +1113,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                     <td
                       className={`px-4 py-2.5 tabular-nums font-semibold ${
                         shortStayOccDelta === null
-                          ? 'text-[#5E698E]'
+                          ? 'text-studio-ink-muted'
                           : shortStayOccDelta >= 0
-                          ? 'text-[#15803D]'
-                          : 'text-[#B91C1C]'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-red-700 dark:text-red-400'
                       }`}
                     >
                       {formatSignedNumber(shortStayOccDelta, '%')}
@@ -1146,10 +1146,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                     <td
                       className={`px-4 py-2.5 tabular-nums font-semibold ${
                         fullParkOccDelta === null
-                          ? 'text-[#5E698E]'
+                          ? 'text-studio-ink-muted'
                           : fullParkOccDelta >= 0
-                          ? 'text-[#15803D]'
-                          : 'text-[#B91C1C]'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-red-700 dark:text-red-400'
                       }`}
                     >
                       {formatSignedNumber(fullParkOccDelta, '%')}
@@ -1171,10 +1171,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                     <td
                       className={`px-4 py-2.5 tabular-nums font-semibold ${
                         inHouseDelta === null
-                          ? 'text-[#5E698E]'
+                          ? 'text-studio-ink-muted'
                           : inHouseDelta >= 0
-                          ? 'text-[#15803D]'
-                          : 'text-[#B91C1C]'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-red-700 dark:text-red-400'
                       }`}
                     >
                       {formatSignedNumber(inHouseDelta, ' guests')}
@@ -1193,7 +1193,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         ? `${compareSnapshot.potentialTotalGuests} (${compareSnapshot.annualGuestsCount} annuals across ${compareSnapshot.annualSitesCount} sites)`
                         : '—'}
                     </td>
-                    <td className="px-4 py-2.5 tabular-nums text-[#2F3B69] font-semibold">
+                    <td className="px-4 py-2.5 tabular-nums text-studio-accent-ink font-semibold">
                       {formatSignedNumber(potentialGuestsDelta, ' guests')}
                     </td>
                   </tr>
@@ -1210,7 +1210,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         ? `${compareSnapshot.checkedInCount} / ${compareSnapshot.arrivalsCount}`
                         : '—'}
                     </td>
-                    <td className="px-4 py-2.5 tabular-nums text-[#434E72]">
+                    <td className="px-4 py-2.5 tabular-nums text-studio-ink-secondary">
                       {formatSignedNumber(arrivalsDelta, ' arr')}
                     </td>
                   </tr>
@@ -1229,7 +1229,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         ? `${compareSnapshot.checkedOutCount} / ${compareSnapshot.departuresCount}`
                         : '—'}
                     </td>
-                    <td className="px-4 py-2.5 tabular-nums text-[#434E72]">
+                    <td className="px-4 py-2.5 tabular-nums text-studio-ink-secondary">
                       {formatSignedNumber(departuresDelta, ' dep')}
                     </td>
                   </tr>
@@ -1249,10 +1249,10 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                     <td
                       className={`px-4 py-2.5 tabular-nums font-semibold ${
                         revenueDelta === null
-                          ? 'text-[#5E698E]'
+                          ? 'text-studio-ink-muted'
                           : revenueDelta >= 0
-                          ? 'text-[#15803D]'
-                          : 'text-[#B91C1C]'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-red-700 dark:text-red-400'
                       }`}
                     >
                       {formatSignedCurrency(revenueDelta)}
@@ -1271,19 +1271,19 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         ? `${compareSnapshot.attentionOpenCount} attention · ${compareSnapshot.tasksOpenCount} tasks (${compareSnapshot.highUrgencyCount} urgent)`
                         : '—'}
                     </td>
-                    <td className="px-4 py-2.5 text-[#5E698E]">—</td>
+                    <td className="px-4 py-2.5 text-studio-ink-muted">—</td>
                   </tr>
 
                   <tr>
                     <td className="px-4 py-2.5 font-semibold">Source PMS Reports</td>
-                    <td className="px-4 py-2.5 text-[11px] text-[#434E72]">
+                    <td className="px-4 py-2.5 text-[11px] text-studio-ink-secondary">
                       {primarySnapshot ? (
                         <div>
-                          <span className="font-semibold text-[#1B2340] tabular-nums">
+                          <span className="font-semibold text-studio-ink tabular-nums">
                             {primarySnapshot.sourceReportNames.length} reports
                           </span>
                           {primarySnapshot.sourceReportNames.length > 0 && (
-                            <div className="mt-0.5 font-mono text-[10px] text-[#5E698E] leading-relaxed">
+                            <div className="mt-0.5 font-mono text-[10px] text-studio-ink-muted leading-relaxed">
                               {primarySnapshot.sourceReportNames.join(', ')}
                             </div>
                           )}
@@ -1292,14 +1292,14 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         '—'
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-[11px] text-[#434E72]">
+                    <td className="px-4 py-2.5 text-[11px] text-studio-ink-secondary">
                       {compareSnapshot ? (
                         <div>
-                          <span className="font-semibold text-[#1B2340] tabular-nums">
+                          <span className="font-semibold text-studio-ink tabular-nums">
                             {compareSnapshot.sourceReportNames.length} reports
                           </span>
                           {compareSnapshot.sourceReportNames.length > 0 && (
-                            <div className="mt-0.5 font-mono text-[10px] text-[#5E698E] leading-relaxed">
+                            <div className="mt-0.5 font-mono text-[10px] text-studio-ink-muted leading-relaxed">
                               {compareSnapshot.sourceReportNames.join(', ')}
                             </div>
                           )}
@@ -1308,7 +1308,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                         '—'
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-[#5E698E]">
+                    <td className="px-4 py-2.5 text-studio-ink-muted">
                       {hasBothSnapshots ? 'Real Data' : '—'}
                     </td>
                   </tr>
@@ -1319,28 +1319,28 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
         )}
 
         {/* Saved Complete Daily Reports Archive */}
-        <section className="bg-white border border-[#D9DDEC] rounded-md overflow-hidden">
-          <div className="px-4 py-3 bg-[#F8F9FC] border-b border-[#D9DDEC] flex flex-wrap items-center justify-between gap-2">
+        <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">
+          <div className="px-4 py-3 bg-studio-muted/60 border-b border-studio-border flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#2F3B69]" aria-hidden="true" />
-              <h2 className="text-sm font-bold text-[#1B2340]">
+              <FileText className="w-4 h-4 text-studio-accent-ink" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-studio-ink">
                 Saved Complete Daily Dashboard Reports Archive
               </h2>
             </div>
-            <span className="text-xs text-[#5E698E] tabular-nums">
+            <span className="text-xs text-studio-ink-muted tabular-nums">
               {allReports.length} saved day{allReports.length === 1 ? '' : 's'}
             </span>
           </div>
 
           {allReports.length === 0 ? (
             <div className="p-6 text-center space-y-2">
-              <p className="text-xs text-[#434E72]">
+              <p className="text-xs text-studio-ink-secondary">
                 No daily dashboard reports have been archived yet for {activeProperty.name}.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigateView('dashboard')}
-                className="h-8 px-3 rounded border border-[#C2C8DF] bg-white hover:bg-[#ECEDF7] text-xs font-semibold text-[#2F3B69]"
+                className="h-8 px-3 rounded border border-studio-border-strong bg-studio-surface hover:bg-studio-muted text-xs font-semibold text-studio-accent-ink"
               >
                 Open Dashboard to Run Update
               </button>
@@ -1349,7 +1349,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#F8F9FC] text-[#5E698E] border-b border-[#D9DDEC]">
+                  <tr className="bg-studio-muted/60 text-studio-ink-muted border-b border-studio-border">
                     <th scope="col" className="px-4 py-2.5 font-semibold">
                       Report Date
                     </th>
@@ -1367,12 +1367,12 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E8F3] text-[#1B2340]">
+                <tbody className="divide-y divide-studio-border text-studio-ink">
                   {allReports.map((rep) => (
-                    <tr key={rep.reportDate} className="hover:bg-[#FAFAFC]">
+                    <tr key={rep.reportDate} className="hover:bg-studio-surface-hover">
                       <td className="px-4 py-2.5 font-semibold tabular-nums whitespace-nowrap">
                         <div>{rep.reportDate}</div>
-                        <div className="text-[11px] font-normal text-[#5E698E]">
+                        <div className="text-[11px] font-normal text-studio-ink-muted">
                           {formatDateHeading(rep.reportDate, todayLocalIso)}
                         </div>
                       </td>
@@ -1389,16 +1389,16 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                                 }}
                                 className="text-left hover:underline"
                               >
-                                <div className="font-semibold text-[#15803D]">
+                                <div className="font-semibold text-emerald-700 dark:text-emerald-400">
                                   Saved {s.capturedTimeLocal}
                                 </div>
-                                <div className="text-[11px] text-[#5E698E]">
+                                <div className="text-[11px] text-studio-ink-muted">
                                   {s.shortStayBooked}/{s.totalShortStaySites} SS · {s.inHouseGuests}{' '}
                                   guests
                                 </div>
                               </button>
                             ) : (
-                              <span className="text-[#9AA4C4]">—</span>
+                              <span className="text-studio-ink-muted">—</span>
                             )}
                           </td>
                         );
@@ -1411,7 +1411,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                               setPrimaryDate(rep.reportDate);
                               setPrimarySlotChoice(rep.latestSlot);
                             }}
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#1B2340]"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-ink"
                           >
                             View
                           </button>
@@ -1422,7 +1422,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                               setCompareDate(rep.reportDate);
                               setCompareSlotChoice(rep.latestSlot);
                             }}
-                            className="h-7 px-2 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[11px] font-semibold text-[#2F3B69]"
+                            className="h-7 px-2 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-[11px] font-semibold text-studio-accent-ink"
                           >
                             Compare
                           </button>
@@ -1430,7 +1430,7 @@ export const HubHistoryView: React.FC<HubHistoryViewProps> = ({
                             type="button"
                             onClick={() => handleDownloadCompleteReport(rep)}
                             title="Download complete daily report (.txt)"
-                            className="h-7 w-7 rounded border border-[#D9DDEC] bg-white hover:bg-[#ECEDF7] text-[#2F3B69] inline-flex items-center justify-center"
+                            className="h-7 w-7 rounded border border-studio-border bg-studio-surface hover:bg-studio-muted text-studio-accent-ink inline-flex items-center justify-center"
                           >
                             <Download className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
