@@ -37,6 +37,7 @@ import {
   generateDailyBriefingFromReports,
   getLatestDailyBriefing,
   listDailyDashboardReportsForProperty,
+  restorePersistedOperationalSnapshot,
   setPropertyFullParkSites,
   updateArrivalCheckInStatus,
   updateAttentionItemResolution,
@@ -1052,6 +1053,39 @@ async function startServer() {
     } catch (err) {
       res.status(400).json({
         error: err instanceof Error ? err.message : 'Unable to generate Daily Report Briefing.',
+      });
+    }
+  });
+
+  // Restore cloud-persisted Stay List / Arrivals / Departures snapshot after server restart
+  app.post('/api/briefing/restore-snapshot', async (req, res) => {
+    const userId = typeof req.body?.userId === 'string' ? req.body.userId : '';
+    const propertyId = typeof req.body?.propertyId === 'string' ? req.body.propertyId : '';
+    const snapshot = req.body?.snapshot && typeof req.body.snapshot === 'object' ? req.body.snapshot : null;
+    const ctx = await resolveSecurityContextFromRequest(req, userId, propertyId);
+
+    if (!ctx.authorized || !ctx.propertyAccessGranted || !ctx.property) {
+      res.status(403).json({ error: ctx.denialReason ?? 'Access denied.' });
+      return;
+    }
+
+    if (!snapshot) {
+      res.status(400).json({ error: 'snapshot payload is required.' });
+      return;
+    }
+
+    try {
+      const result = restorePersistedOperationalSnapshot(ctx, snapshot);
+      const operational = getAuthorisedOperationalContext(ctx);
+      res.json({
+        restored: result.restored,
+        reason: result.reason ?? null,
+        operational,
+      });
+    } catch (err) {
+      const status = err instanceof BriefingForbiddenError ? 403 : 400;
+      res.status(status).json({
+        error: err instanceof Error ? err.message : 'Unable to restore operational stays snapshot.',
       });
     }
   });

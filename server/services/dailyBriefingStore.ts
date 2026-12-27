@@ -20,6 +20,7 @@ import type {
   PropertyId,
   SavedReportFile,
   StaffCommunicationEntry,
+  StayingGuestRecord,
   SurveyIssueItem,
   SurveyPraiseItem,
 } from '../../src/types/hba.ts';
@@ -33,9 +34,12 @@ import {
 } from './reportDirectoryStore.ts';
 import { hasCapability, type ResolvedSecurityContext } from './securityGate.ts';
 import {
+  mergeMovementsIntoBriefing,
   mergeStayingListGuestsIntoBriefing,
   parseMovementRecordsFromReports,
+  resolveDailyMovementsForPropertySync,
   resolveStayingListForPropertySync,
+  type ParsedDailyMovementsResult,
   type ParsedMovementRecord,
   type ParsedStayingListResult,
 } from './stayingListParser.ts';
@@ -75,6 +79,265 @@ interface PropertyOperationalMeta {
   lastBriefedReportsSignature?: string | null;
   updatedBy?: string;
   updatedAt?: string;
+}
+
+export interface PersistedOperationalStaysSnapshot {
+  propertyId: PropertyId;
+  propertyName: string;
+  snapshotDate: string;
+  briefingGeneratedAt?: string;
+  stayingListSourceName?: string;
+  stayingListReportDate?: string;
+  sourceReportNames: string[];
+  occupancyLabel?: string;
+  bookedSitesCount?: number;
+  guestsCount: number;
+  inHouseBookingsCount: number;
+  potentialTotalGuestsCount: number;
+  stayingListBookingsCount: number;
+  annualGuestsCount: number;
+  annualSitesCount: number;
+  annualBookingsCount: number;
+  arrivalsCount: number;
+  checkedInCount: number;
+  departuresCount: number;
+  checkedOutCount: number;
+  guests: StayingGuestRecord[];
+  arrivals: DailyBriefingArrivalItem[];
+  departures: DailyBriefingDepartureItem[];
+  contentSignature?: string;
+  restoredAt: string;
+}
+
+const persistedSnapshotCache = new Map<string, PersistedOperationalStaysSnapshot>();
+
+function resolvePersistedSnapshotPath(propertyId: PropertyId): string {
+  const safeId = propertyId.replace(/[^a-zA-Z0-9_-]/g, '_');
+  return path.join(BRIEFINGS_DIR, `${safeId}-persisted-stays.json`);
+}
+
+export function getPersistedOperationalSnapshotSync(
+  propertyId: PropertyId
+): PersistedOperationalStaysSnapshot | null {
+  const cached = persistedSnapshotCache.get(propertyId);
+  if (cached) return cached;
+  try {
+    const filePath = resolvePersistedSnapshotPath(propertyId);
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    const parsed = JSON.parse(raw) as PersistedOperationalStaysSnapshot;
+    if (!parsed || parsed.propertyId !== propertyId || !Array.isArray(parsed.guests)) {
+      return null;
+    }
+    persistedSnapshotCache.set(propertyId, parsed);
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function savePersistedOperationalSnapshotSync(
+  snapshot: PersistedOperationalStaysSnapshot
+): void {
+  persistedSnapshotCache.set(snapshot.propertyId, snapshot);
+  try {
+    fs.mkdirSync(BRIEFINGS_DIR, { recursive: true });
+    const filePath = resolvePersistedSnapshotPath(snapshot.propertyId);
+    const tmp = `${filePath}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(snapshot, null, 2), 'utf-8');
+    fs.renameSync(tmp, filePath);
+  } catch (err) {
+    console.error(
+      '[DailyBriefingStore] Failed to cache persisted operational snapshot:',
+      err instanceof Error ? err.message : err
+    );
+  }
+}
+
+export function clearPersistedOperationalSnapshotForTest(propertyId: PropertyId): void {
+  persistedSnapshotCache.delete(propertyId);
+  try {
+    const filePath = resolvePersistedSnapshotPath(propertyId);
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  } catch {
+    // Ignore cleanup errors
+  }
+}
+
+function clampSafeInt(value: unknown, min: number, max: number): number {
+  const n = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 0;
+  return Math.max(min, Math.min(max, n));
+}
+
+export function restorePersistedOperationalSnapshot(
+  ctx: ResolvedSecurityContext,
+  input: Partial<PersistedOperationalStaysSnapshot>
+): { restored: boolean; reason?: string; snapshot: PersistedOperationalStaysSnapshot | null } {
+  if (!ctx.authorized || !ctx.propertyAccessGranted || !ctx.property) {
+    throw new BriefingForbiddenError(ctx.denialReason ?? 'Unauthorised property context.');
+  }
+
+  const propertyId = ctx.property.id;
+  if (input.propertyId && input.propertyId !== propertyId) {
+    throw new BriefingForbiddenError('Snapshot propertyId does not match the active authorised property.');
+  }
+
+  // Never overwrite a live on-disk Stay List that is already present on this server
+  const liveStaying = resolveStayingListForPropertySync(propertyId);
+  if (liveStaying && liveStaying.guests.length > 0) {
+    return {
+      restored: false,
+      reason: 'live-staying-list-present',
+      snapshot: getPersistedOperationalSnapshotSync(propertyId),
+    };
+  }
+
+  const rawGuests = Array.isArray(input.guests) ? input.guests.slice(0, 400) : [];
+  const rawArrivals = Array.isArray(input.arrivals) ? input.arrivals.slice(0, 150) : [];
+  const rawDepartures = Array.isArray(input.departures) ? input.departures.slice(0, 150) : [];
+
+  if (rawGuests.length === 0 && rawArrivals.length === 0 && rawDepartures.length === 0) {
+    return {
+      restored: false,
+      reason: 'empty-snapshot',
+      snapshot: getPersistedOperationalSnapshotSync(propertyId),
+    };
+  }
+
+  const guests: StayingGuestRecord[] = rawGuests.map((g, idx) => ({
+    id: typeof g?.id === 'string' && g.id.trim() ? g.id.trim().slice(0, 120) : `stay-${idx + 1}`,
+    bookingRef: typeof g?.bookingRef === 'string' ? g.bookingRef.trim().slice(0, 64) : undefined,
+    name: typeof g?.name === 'string' && g.name.trim() ? g.name.trim().slice(0, 160) : 'Guest',
+    site: typeof g?.site === 'string' ? g.site.trim().slice(0, 120) : '',
+    category: typeof g?.category === 'string' ? g.category.trim().slice(0, 80) : undefined,
+    siteGroup:
+      g?.siteGroup === 'powered_unpowered' ||
+      g?.siteGroup === 'annual' ||
+      g?.siteGroup === 'other_onsite' ||
+      g?.siteGroup === 'waitlist'
+        ? g.siteGroup
+        : undefined,
+    guestsCount:
+      typeof g?.guestsCount === 'number' && Number.isFinite(g.guestsCount)
+        ? clampSafeInt(g.guestsCount, 0, 50)
+        : undefined,
+    adults:
+      typeof g?.adults === 'number' && Number.isFinite(g.adults)
+        ? clampSafeInt(g.adults, 0, 50)
+        : undefined,
+    children:
+      typeof g?.children === 'number' && Number.isFinite(g.children)
+        ? clampSafeInt(g.children, 0, 50)
+        : undefined,
+    infants:
+      typeof g?.infants === 'number' && Number.isFinite(g.infants)
+        ? clampSafeInt(g.infants, 0, 50)
+        : undefined,
+    pets:
+      typeof g?.pets === 'number' && Number.isFinite(g.pets)
+        ? clampSafeInt(g.pets, 0, 20)
+        : undefined,
+    paxBreakdown: typeof g?.paxBreakdown === 'string' ? g.paxBreakdown.trim().slice(0, 60) : undefined,
+    mobilePhone: typeof g?.mobilePhone === 'string' ? g.mobilePhone.trim().slice(0, 48) : undefined,
+    phone: typeof g?.phone === 'string' ? g.phone.trim().slice(0, 48) : undefined,
+    email: typeof g?.email === 'string' ? g.email.trim().slice(0, 120) : undefined,
+    carRego: typeof g?.carRego === 'string' ? g.carRego.trim().slice(0, 40) : undefined,
+    isAnnual: Boolean(g?.isAnnual),
+    isWaitlist: Boolean(g?.isWaitlist),
+    groupName: typeof g?.groupName === 'string' && g.groupName.trim() ? g.groupName.trim().slice(0, 120) : undefined,
+    stayDates: typeof g?.stayDates === 'string' ? g.stayDates.trim().slice(0, 80) : '',
+    followUpNeeded: Boolean(g?.followUpNeeded),
+    note: typeof g?.note === 'string' ? g.note.trim().slice(0, 240) : '',
+  }));
+
+  const arrivals: DailyBriefingArrivalItem[] = rawArrivals.map((a, idx) => ({
+    id: typeof a?.id === 'string' && a.id.trim() ? a.id.trim().slice(0, 120) : `arr-${idx + 1}`,
+    guestName:
+      typeof a?.guestName === 'string' && a.guestName.trim()
+        ? a.guestName.trim().slice(0, 160)
+        : 'Arriving Guest',
+    site: typeof a?.site === 'string' ? a.site.trim().slice(0, 120) : '',
+    arrivalTime: typeof a?.arrivalTime === 'string' ? a.arrivalTime.trim().slice(0, 40) : '',
+    status: typeof a?.status === 'string' ? a.status.trim().slice(0, 60) : 'Expected',
+    note: typeof a?.note === 'string' ? a.note.trim().slice(0, 240) : '',
+    checkedIn: Boolean(a?.checkedIn),
+    checkedInAt: typeof a?.checkedInAt === 'string' ? a.checkedInAt.trim().slice(0, 40) : undefined,
+    checkedInBy: typeof a?.checkedInBy === 'string' ? a.checkedInBy.trim().slice(0, 120) : undefined,
+  }));
+
+  const departures: DailyBriefingDepartureItem[] = rawDepartures.map((d, idx) => ({
+    id: typeof d?.id === 'string' && d.id.trim() ? d.id.trim().slice(0, 120) : `dep-${idx + 1}`,
+    guestName:
+      typeof d?.guestName === 'string' && d.guestName.trim()
+        ? d.guestName.trim().slice(0, 160)
+        : 'Departing Guest',
+    site: typeof d?.site === 'string' ? d.site.trim().slice(0, 120) : '',
+    departureTime: typeof d?.departureTime === 'string' ? d.departureTime.trim().slice(0, 40) : '',
+    status: typeof d?.status === 'string' ? d.status.trim().slice(0, 60) : 'Scheduled',
+    checkedOut: Boolean(d?.checkedOut),
+    checkedOutAt:
+      typeof d?.checkedOutAt === 'string' ? d.checkedOutAt.trim().slice(0, 40) : undefined,
+    checkedOutBy:
+      typeof d?.checkedOutBy === 'string' ? d.checkedOutBy.trim().slice(0, 120) : undefined,
+  }));
+
+  const snapshotDate =
+    typeof input.snapshotDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.snapshotDate.trim())
+      ? input.snapshotDate.trim()
+      : new Date().toISOString().slice(0, 10);
+
+  const snapshot: PersistedOperationalStaysSnapshot = {
+    propertyId,
+    propertyName:
+      typeof input.propertyName === 'string' && input.propertyName.trim()
+        ? input.propertyName.trim().slice(0, 160)
+        : ctx.property.name,
+    snapshotDate,
+    briefingGeneratedAt:
+      typeof input.briefingGeneratedAt === 'string'
+        ? input.briefingGeneratedAt.trim().slice(0, 40)
+        : '',
+    stayingListSourceName:
+      typeof input.stayingListSourceName === 'string'
+        ? input.stayingListSourceName.trim().slice(0, 180)
+        : '',
+    stayingListReportDate:
+      typeof input.stayingListReportDate === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(input.stayingListReportDate.trim())
+        ? input.stayingListReportDate.trim()
+        : snapshotDate,
+    sourceReportNames: Array.isArray(input.sourceReportNames)
+      ? input.sourceReportNames
+          .filter((n): n is string => typeof n === 'string' && n.trim().length > 0)
+          .slice(0, 30)
+          .map((n) => n.trim().slice(0, 180))
+      : [],
+    occupancyLabel:
+      typeof input.occupancyLabel === 'string' ? input.occupancyLabel.trim().slice(0, 120) : '',
+    bookedSitesCount: clampSafeInt(input.bookedSitesCount, 0, 2000),
+    guestsCount: clampSafeInt(input.guestsCount, 0, 5000),
+    inHouseBookingsCount: clampSafeInt(input.inHouseBookingsCount, 0, 2000),
+    potentialTotalGuestsCount: clampSafeInt(input.potentialTotalGuestsCount, 0, 5000),
+    stayingListBookingsCount: clampSafeInt(input.stayingListBookingsCount, 0, 2000),
+    annualGuestsCount: clampSafeInt(input.annualGuestsCount, 0, 5000),
+    annualSitesCount: clampSafeInt(input.annualSitesCount, 0, 2000),
+    annualBookingsCount: clampSafeInt(input.annualBookingsCount, 0, 2000),
+    arrivalsCount: clampSafeInt(input.arrivalsCount ?? arrivals.length, 0, 1000),
+    checkedInCount: clampSafeInt(input.checkedInCount, 0, 1000),
+    departuresCount: clampSafeInt(input.departuresCount ?? departures.length, 0, 1000),
+    checkedOutCount: clampSafeInt(input.checkedOutCount, 0, 1000),
+    guests,
+    arrivals,
+    departures,
+    contentSignature:
+      typeof input.contentSignature === 'string' ? input.contentSignature.trim().slice(0, 128) : '',
+    restoredAt: new Date().toISOString(),
+  };
+
+  savePersistedOperationalSnapshotSync(snapshot);
+  return { restored: true, snapshot };
 }
 
 function normalizeHHMM(val: string): string | null {
@@ -416,6 +679,7 @@ function hydrateBriefingDefaults(
   }
 
   const parsedStaying = resolveStayingListForPropertySync(briefing.propertyId, latestReports);
+  const parsedMovements = resolveDailyMovementsForPropertySync(briefing.propertyId, latestReports);
   const movementMap = parseMovementRecordsFromReports(latestReports);
   const logsSnapshot = getOperationalLogsSnapshotSync(briefing.propertyId);
 
@@ -425,7 +689,7 @@ function hydrateBriefingDefaults(
     resolutionStatus: normalizeResolutionStatus(item.resolutionStatus),
   }));
 
-  const arrivals: DailyBriefingArrivalItem[] = (briefing.arrivals ?? []).map((a) => {
+  const fallbackArrivals: DailyBriefingArrivalItem[] = (briefing.arrivals ?? []).map((a) => {
     const checkedIn = inferCheckedInFromStatus(a.status, a.checkedIn);
     const digits = a.id.match(/\d{4,}/)?.[0];
     const matchedMove =
@@ -446,7 +710,7 @@ function hydrateBriefingDefaults(
     };
   });
 
-  const departures: DailyBriefingDepartureItem[] = (briefing.departures ?? []).map((d) => {
+  const fallbackDepartures: DailyBriefingDepartureItem[] = (briefing.departures ?? []).map((d) => {
     const checkedOut = inferCheckedOutFromStatus(d.status, d.checkedOut);
     const digits = d.id.match(/\d{4,}/)?.[0];
     const matchedMove =
@@ -467,6 +731,12 @@ function hydrateBriefingDefaults(
     };
   });
 
+  const mergedMovements = parsedMovements
+    ? mergeMovementsIntoBriefing(parsedMovements, fallbackArrivals, fallbackDepartures)
+    : { arrivals: fallbackArrivals, departures: fallbackDepartures };
+  const arrivals = mergedMovements.arrivals;
+  const departures = mergedMovements.departures;
+
   const tasks: DailyBriefingTaskItem[] = (briefing.tasks ?? []).map((t) => ({
     ...t,
     receivedDate: t.receivedDate || defaultDate,
@@ -486,14 +756,24 @@ function hydrateBriefingDefaults(
 
   const checkedInFromRows = arrivals.filter((a) => a.checkedIn).length;
   const checkedOutFromRows = departures.filter((d) => d.checkedOut).length;
-  const checkedInCount =
-    typeof briefing.metrics.checkedInCount === 'number' && Number.isFinite(briefing.metrics.checkedInCount)
-      ? Math.max(Math.round(briefing.metrics.checkedInCount), checkedInFromRows)
-      : checkedInFromRows;
-  const checkedOutCount =
-    typeof briefing.metrics.checkedOutCount === 'number' && Number.isFinite(briefing.metrics.checkedOutCount)
-      ? Math.max(Math.round(briefing.metrics.checkedOutCount), checkedOutFromRows)
-      : checkedOutFromRows;
+  const arrivalsCount = parsedMovements?.hasArrivalsSource
+    ? arrivals.length
+    : Math.max(briefing.metrics.arrivalsCount ?? arrivals.length, arrivals.length);
+  const departuresCount = parsedMovements?.hasDeparturesSource
+    ? departures.length
+    : Math.max(briefing.metrics.departuresCount ?? departures.length, departures.length);
+  const checkedInCount = parsedMovements?.hasArrivalsSource
+    ? checkedInFromRows
+    : typeof briefing.metrics.checkedInCount === 'number' &&
+      Number.isFinite(briefing.metrics.checkedInCount)
+    ? Math.max(Math.round(briefing.metrics.checkedInCount), checkedInFromRows)
+    : checkedInFromRows;
+  const checkedOutCount = parsedMovements?.hasDeparturesSource
+    ? checkedOutFromRows
+    : typeof briefing.metrics.checkedOutCount === 'number' &&
+      Number.isFinite(briefing.metrics.checkedOutCount)
+    ? Math.max(Math.round(briefing.metrics.checkedOutCount), checkedOutFromRows)
+    : checkedOutFromRows;
 
   let potentialTotalGuestsCount: number | undefined;
   let annualGuestsCount: number | undefined;
@@ -504,6 +784,9 @@ function hydrateBriefingDefaults(
   let inHouseBookingsCount: number | undefined;
   let hydratedGuests = briefing.guests ?? [];
   let executiveSummary = briefing.executiveSummary;
+
+  let hydratedStayingSourceName: string | null = null;
+  let hydratedStayingReportDate: string | null = null;
 
   if (parsedStaying) {
     potentialTotalGuestsCount = parsedStaying.potentialTotalGuestsCount;
@@ -517,6 +800,8 @@ function hydrateBriefingDefaults(
     annualBookingsCount = parsedStaying.annualBookingsCount;
     inHouseBookingsCount = parsedStaying.inHouseBookingsCount;
     hydratedGuests = mergeStayingListGuestsIntoBriefing(parsedStaying, hydratedGuests);
+    hydratedStayingSourceName = parsedStaying.sourceFileName;
+    hydratedStayingReportDate = parsedStaying.reportDate;
 
     if (/Active in-house bookings stand at \d+\s*\(excluding annuals\)/i.test(executiveSummary)) {
       executiveSummary = executiveSummary.replace(
@@ -525,14 +810,29 @@ function hydrateBriefingDefaults(
       );
     }
   } else {
-    hydratedGuests = [];
-    potentialTotalGuestsCount = undefined;
-    annualGuestsCount = undefined;
-    annualSitesCount = undefined;
-    inHouseCount = 0;
-    stayingListBookingsCount = undefined;
-    annualBookingsCount = undefined;
-    inHouseBookingsCount = undefined;
+    const persistedSnap = getPersistedOperationalSnapshotSync(briefing.propertyId);
+    if (persistedSnap && persistedSnap.guests.length > 0) {
+      hydratedGuests = persistedSnap.guests;
+      potentialTotalGuestsCount = persistedSnap.potentialTotalGuestsCount;
+      annualGuestsCount = persistedSnap.annualGuestsCount;
+      annualSitesCount = persistedSnap.annualSitesCount;
+      inHouseCount = persistedSnap.guestsCount;
+      stayingListBookingsCount = persistedSnap.stayingListBookingsCount;
+      annualBookingsCount = persistedSnap.annualBookingsCount;
+      inHouseBookingsCount = persistedSnap.inHouseBookingsCount;
+      hydratedStayingSourceName = persistedSnap.stayingListSourceName || null;
+      hydratedStayingReportDate =
+        persistedSnap.stayingListReportDate || persistedSnap.snapshotDate || null;
+    } else {
+      hydratedGuests = [];
+      potentialTotalGuestsCount = undefined;
+      annualGuestsCount = undefined;
+      annualSitesCount = undefined;
+      inHouseCount = 0;
+      stayingListBookingsCount = undefined;
+      annualBookingsCount = undefined;
+      inHouseBookingsCount = undefined;
+    }
   }
 
   const occ = computeFullParkOccupancy(
@@ -565,7 +865,9 @@ function hydrateBriefingDefaults(
     executiveSummary,
     metrics: {
       ...briefing.metrics,
+      arrivalsCount,
       checkedInCount,
+      departuresCount,
       checkedOutCount,
       potentialTotalGuestsCount,
       totalGuestsCount: potentialTotalGuestsCount,
@@ -583,8 +885,12 @@ function hydrateBriefingDefaults(
       annualPhysicalSitesCount: parsedStaying?.annualPhysicalSitesCount,
       waitlistGuestsExcludedCount: parsedStaying?.waitlistGuestsExcludedCount,
       waitlistBookingsExcludedCount: parsedStaying?.waitlistBookingsExcludedCount,
-      stayingListSourceName: parsedStaying?.sourceFileName ?? null,
-      stayingListReportDate: parsedStaying?.reportDate ?? null,
+      stayingListSourceName: hydratedStayingSourceName,
+      stayingListReportDate: hydratedStayingReportDate,
+      stayingListContactReferenceName: parsedStaying?.contactReferenceSourceName ?? null,
+      stayingListContactMatchedCount: parsedStaying?.contactCrossRefMatchedCount,
+      stayingListGroupBookingsCount: parsedStaying?.groupBookingsCount,
+      stayingListUsingFallback: parsedStaying?.usingFallbackBookingsStayingList,
       bookedSitesCount: occ.bookedSitesCount,
       totalParkSites: occ.totalParkSites,
       occupancyPercent: occ.occupancyPercent,
@@ -668,6 +974,7 @@ function normalizeBriefingResponse(
     configuredFullParkSites: number | null;
     previousBriefing: DailyReportBriefing | null;
     parsedStaying?: ParsedStayingListResult | null;
+    parsedMovements?: ParsedDailyMovementsResult | null;
     movementMap?: Map<string, ParsedMovementRecord>;
   }
 ): DailyReportBriefing {
@@ -739,8 +1046,8 @@ function normalizeBriefingResponse(
     );
   }
 
-  const arrivals: DailyBriefingArrivalItem[] = safeArr<Record<string, unknown>>(raw.arrivals)
-    .slice(0, 80)
+  const aiArrivals: DailyBriefingArrivalItem[] = safeArr<Record<string, unknown>>(raw.arrivals)
+    .slice(0, 250)
     .map((a, i) => {
       const id = str(a.id, `ARR-${i + 1}`, 40);
       const site = str(a.site, 'Unassigned', 80);
@@ -786,8 +1093,10 @@ function normalizeBriefingResponse(
       };
     });
 
-  const departures: DailyBriefingDepartureItem[] = safeArr<Record<string, unknown>>(raw.departures)
-    .slice(0, 80)
+  const aiDepartures: DailyBriefingDepartureItem[] = safeArr<Record<string, unknown>>(
+    raw.departures
+  )
+    .slice(0, 250)
     .map((d, i) => {
       const id = str(d.id, `DEP-${i + 1}`, 40);
       const site = str(d.site, 'Unassigned', 80);
@@ -831,6 +1140,17 @@ function normalizeBriefingResponse(
         checkedOutBy: checkedOut ? prevMatch?.checkedOutBy : undefined,
       };
     });
+
+  const mergedNormalizedMovements = meta.parsedMovements
+    ? mergeMovementsIntoBriefing(
+        meta.parsedMovements,
+        [...(sameDayPrevBriefing?.arrivals ?? []), ...aiArrivals],
+        [...(sameDayPrevBriefing?.departures ?? []), ...aiDepartures]
+      )
+    : { arrivals: aiArrivals, departures: aiDepartures };
+
+  const arrivals = mergedNormalizedMovements.arrivals;
+  const departures = mergedNormalizedMovements.departures;
 
   const rawGuestsList: DailyReportBriefing['guests'] = safeArr<Record<string, unknown>>(raw.guests)
     .slice(0, 160)
@@ -952,8 +1272,8 @@ function normalizeBriefingResponse(
       ? (raw.metrics as Record<string, unknown>)
       : {};
 
-  // In-House Guests = Bookings_Staying_List.pdf total minus annual guests in that list
-  // Potential Total Guests = all active guests on Bookings_Staying_List.pdf
+  // In-House Guests = Staying List total minus annual guests in that list (including Group Bookings)
+  // Potential Total Guests = all active guests on the Staying List (Bookings_Staying_List used only for contact cross-reference)
   const rawPotentialTotalGuests =
     optNum(rawMetrics.potentialTotalGuestsCount) ?? optNum(rawMetrics.totalGuestsCount);
   const rawAnnualGuests =
@@ -1021,19 +1341,24 @@ function normalizeBriefingResponse(
 
   const checkedInRowsCount = arrivals.filter((a) => a.checkedIn).length;
   const checkedOutRowsCount = departures.filter((d) => d.checkedOut).length;
-  const arrivalsTotal = Math.max(num(rawMetrics.arrivalsCount, arrivals.length), arrivals.length);
-  const departuresTotal = Math.max(
-    num(rawMetrics.departuresCount, departures.length),
-    departures.length
-  );
-  const checkedInCount = Math.min(
-    arrivalsTotal,
-    Math.max(num(rawMetrics.checkedInCount, checkedInRowsCount), checkedInRowsCount)
-  );
-  const checkedOutCount = Math.min(
-    departuresTotal,
-    Math.max(num(rawMetrics.checkedOutCount, checkedOutRowsCount), checkedOutRowsCount)
-  );
+  const arrivalsTotal = meta.parsedMovements?.hasArrivalsSource
+    ? arrivals.length
+    : Math.max(num(rawMetrics.arrivalsCount, arrivals.length), arrivals.length);
+  const departuresTotal = meta.parsedMovements?.hasDeparturesSource
+    ? departures.length
+    : Math.max(num(rawMetrics.departuresCount, departures.length), departures.length);
+  const checkedInCount = meta.parsedMovements?.hasArrivalsSource
+    ? checkedInRowsCount
+    : Math.min(
+        arrivalsTotal,
+        Math.max(num(rawMetrics.checkedInCount, checkedInRowsCount), checkedInRowsCount)
+      );
+  const checkedOutCount = meta.parsedMovements?.hasDeparturesSource
+    ? checkedOutRowsCount
+    : Math.min(
+        departuresTotal,
+        Math.max(num(rawMetrics.checkedOutCount, checkedOutRowsCount), checkedOutRowsCount)
+      );
 
   const logsSnapshot = getOperationalLogsSnapshotSync(meta.propertyId);
   const staffCommunications = logsSnapshot.staffCommunications;
@@ -1087,6 +1412,10 @@ function normalizeBriefingResponse(
       waitlistBookingsExcludedCount: meta.parsedStaying?.waitlistBookingsExcludedCount,
       stayingListSourceName: meta.parsedStaying?.sourceFileName ?? null,
       stayingListReportDate: meta.parsedStaying?.reportDate ?? null,
+      stayingListContactReferenceName: meta.parsedStaying?.contactReferenceSourceName ?? null,
+      stayingListContactMatchedCount: meta.parsedStaying?.contactCrossRefMatchedCount,
+      stayingListGroupBookingsCount: meta.parsedStaying?.groupBookingsCount,
+      stayingListUsingFallback: meta.parsedStaying?.usingFallbackBookingsStayingList,
       bookedSitesCount: occ.bookedSitesCount,
       totalParkSites: occ.totalParkSites,
       occupancyPercent: occ.occupancyPercent,
@@ -1165,6 +1494,7 @@ async function executePropertyBriefingGeneration(
     propertyMeta.timezone ?? property.timezone ?? DEFAULT_PROPERTY_TIMEZONE
   );
   const parsedStaying = resolveStayingListForPropertySync(property.id, activeReports);
+  const parsedMovements = resolveDailyMovementsForPropertySync(property.id, activeReports);
   const movementMap = parseMovementRecordsFromReports(activeReports);
   const logsSnapshot = getOperationalLogsSnapshotSync(property.id);
   const perReportBudget = Math.max(3800, Math.floor(104000 / activeReports.length));
@@ -1188,10 +1518,23 @@ ${rep.notes ? `Notes: ${rep.notes}\n` : ''}${text}`;
     : `Extract totalParkSites as the FULL number of sites in the park (including blocked-out, out-of-order, or maintenance sites) — NEVER use only the day's available sites.`;
 
   const verifiedStayingHint = parsedStaying
-    ? `\nVERIFIED PRE-PARSED STAYING LIST METRICS (from ${parsedStaying.sourceFileName} — USE THESE EXACT NUMBERS):
-   - Potential Total Guests (all active guests on ${parsedStaying.sourceFileName}): ${parsedStaying.potentialTotalGuestsCount} guests across ${parsedStaying.stayingListBookingsCount} active bookings
+    ? `\nVERIFIED PRE-PARSED STAYING LIST METRICS (authoritative source: ${parsedStaying.sourceFileName}${
+        parsedStaying.contactReferenceSourceName &&
+        !parsedStaying.usingFallbackBookingsStayingList
+          ? ` · contacts cross-referenced from ${parsedStaying.contactReferenceSourceName}`
+          : ''
+      } — USE THESE EXACT NUMBERS):
+   - Potential Total Guests (all active guests on ${parsedStaying.sourceFileName}${
+        parsedStaying.groupBookingsCount ? `, including ${parsedStaying.groupBookingsCount} group member bookings` : ''
+      }): ${parsedStaying.potentialTotalGuestsCount} guests across ${parsedStaying.stayingListBookingsCount} active bookings
    - Annual Guests in ${parsedStaying.sourceFileName}: ${parsedStaying.annualGuestsCount} guests (${parsedStaying.annualPhysicalSiteGuestsCount} on ${parsedStaying.annualPhysicalSitesCount} Annual Sites${parsedStaying.annualWaitlistBookingsCount > 0 ? ` + ${parsedStaying.annualWaitlistGuestsCount} across ${parsedStaying.annualWaitlistBookingsCount} Annual Waitlist bookings` : ''})
    - In-House Guests (${parsedStaying.sourceFileName} total minus annual guests in that list): ${parsedStaying.inHouseGuestsCount} guests across ${parsedStaying.inHouseBookingsCount} short-stay bookings\n`
+    : '';
+
+  const verifiedMovementsHint = parsedMovements
+    ? `\nVERIFIED PRE-PARSED DAILY MOVEMENTS (${parsedMovements.sourceReportNames.join(', ')} — USE THESE EXACT NUMBERS):
+   - Arrivals: ${parsedMovements.arrivals.length} total (${parsedMovements.checkedInCount} checked in, ${parsedMovements.pendingArrivalsCount} awaiting arrival)
+   - Departures: ${parsedMovements.departures.length} total (${parsedMovements.checkedOutCount} checked out, ${parsedMovements.pendingDeparturesCount} due to depart)\n`
     : '';
 
   const openComms = logsSnapshot.staffCommunications.filter((c) => c.resolutionStatus !== 'Done');
@@ -1226,15 +1569,16 @@ ${rep.notes ? `Notes: ${rep.notes}\n` : ''}${text}`;
       : '';
 
   const prompt = `You are HBA AI generating today's Daily Report Briefing for ${property.name} (${property.id}, ${property.location}).
-Today's date: ${todayIso}.${verifiedStayingHint}${verifiedLogsHint}
+Today's date: ${todayIso}.${verifiedStayingHint}${verifiedMovementsHint}${verifiedLogsHint}
 
 STRICT ACCURACY, FINANCIAL & OPERATIONAL CALCULATION RULES:
 1. ZERO FABRICATION: Extract ONLY real operational facts, guest names, sites/cabins, counts, balances, occupancy/revenue figures, enquiries, maintenance/housekeeping tasks, staff communications, and urgent attention items that explicitly appear in the uploaded reports or verified logs below. NEVER invent synthetic guests, sites, tasks, or numbers, and ALWAYS include real guest names from the reports (never write generic "Guest" when a name is printed in the report).
 2. ALL FINANCIAL DATA EX-GST (MANDATORY): Every monetary/financial value (revenueLabel, executiveSummary revenue/tariff figures, balances owing, quotes, maintenance costs, fees) MUST be reported Ex-GST (excluding 10% Australian GST). If a report only lists GST-inclusive (Inc-GST) totals without an Ex-GST column, convert each figure by dividing by 1.1 (rounded to 2 decimal places) and explicitly label financial totals with "(Ex-GST)".
-3. IN-HOUSE GUESTS & POTENTIAL TOTAL GUESTS FROM BOOKINGS_STAYING_LIST (MANDATORY):
-   - "potentialTotalGuestsCount" (and "totalGuestsCount") = ALL active guests on Bookings_Staying_List.pdf (summing Adults + Children + Infants across every active non-cancelled booking on that list, including annuals).
-   - "annualGuestsCount" = total guests on annual entries in Bookings_Staying_List.pdf.
-   - "inHouseCount" = Bookings_Staying_List.pdf total MINUS the annual guests in that list (Math.max(0, potentialTotalGuestsCount - annualGuestsCount)).
+3. IN-HOUSE GUESTS & POTENTIAL TOTAL GUESTS FROM STAYING LIST (MANDATORY):
+   - The authoritative guest and site roster (including all Group Bookings) is the Staying List (Staying_List.pdf / Stay list.pdf). Bookings_Staying_List.pdf is used ONLY as a contact cross-reference (Mobile Phone, Phone, Email) for the Guests tab.
+   - "potentialTotalGuestsCount" (and "totalGuestsCount") = ALL active guests on the Staying List (summing Adults + Children + Infants across every active non-cancelled booking including Group Bookings and annuals).
+   - "annualGuestsCount" = total guests on annual entries in the Staying List.
+   - "inHouseCount" = Staying List total MINUS the annual guests in that list (Math.max(0, potentialTotalGuestsCount - annualGuestsCount)).
 4. BOOKED PERCENTAGE ON FULL PARK SITES (MANDATORY):
    - ${fullParkHint}
    - Extract "bookedSitesCount" = number of booked/occupied sites for the day.
@@ -1459,6 +1803,7 @@ ${combinedReportsText}`;
     configuredFullParkSites: propertyMeta.fullParkSiteCount,
     previousBriefing,
     parsedStaying,
+    parsedMovements,
     movementMap,
   });
 
@@ -1730,16 +2075,18 @@ export function updateArrivalCheckInStatus(
   }
 
   const briefing = getLatestDailyBriefing(ctx.property.id);
-  if (!briefing) {
+  const persistedSnap = !briefing ? getPersistedOperationalSnapshotSync(ctx.property.id) : null;
+  if (!briefing && !persistedSnap) {
     throw new BriefingNotFoundError('No daily report briefing exists for this property yet.');
   }
 
-  const idx = briefing.arrivals.findIndex((a) => a.id === arrivalId);
+  const arrivalsList = briefing ? briefing.arrivals : persistedSnap!.arrivals;
+  const idx = arrivalsList.findIndex((a) => a.id === arrivalId);
   if (idx === -1) {
     throw new BriefingNotFoundError('Arrival record not found.');
   }
 
-  const current = briefing.arrivals[idx];
+  const current = arrivalsList[idx];
   const prevCheckedIn = Boolean(current.checkedIn);
   const nextCheckedIn = Boolean(input.checkedIn);
   const nowIso = new Date().toISOString();
@@ -1752,18 +2099,58 @@ export function updateArrivalCheckInStatus(
     checkedInBy: nextCheckedIn ? ctx.identity.name : undefined,
   };
 
-  briefing.arrivals[idx] = updatedItem;
-
-  const rowCheckedInCount = briefing.arrivals.filter((a) => a.checkedIn).length;
-  const maxArrivals = Math.max(briefing.metrics.arrivalsCount, briefing.arrivals.length);
-  const prevCount = briefing.metrics.checkedInCount ?? rowCheckedInCount;
+  arrivalsList[idx] = updatedItem;
+  const rowCheckedInCount = arrivalsList.filter((a) => a.checkedIn).length;
   const delta = nextCheckedIn === prevCheckedIn ? 0 : nextCheckedIn ? 1 : -1;
-  briefing.metrics.checkedInCount = Math.min(
-    maxArrivals,
-    Math.max(rowCheckedInCount, prevCount + delta)
-  );
 
-  saveDailyBriefing(briefing);
+  let returnedBriefing: DailyReportBriefing;
+  if (briefing) {
+    const maxArrivals = Math.max(briefing.metrics.arrivalsCount, briefing.arrivals.length);
+    const prevCount = briefing.metrics.checkedInCount ?? rowCheckedInCount;
+    briefing.metrics.checkedInCount = Math.min(
+      maxArrivals,
+      Math.max(rowCheckedInCount, prevCount + delta)
+    );
+    saveDailyBriefing(briefing);
+    returnedBriefing = briefing;
+  } else {
+    const snap = persistedSnap!;
+    const maxArrivals = Math.max(snap.arrivalsCount, snap.arrivals.length);
+    snap.checkedInCount = Math.min(
+      maxArrivals,
+      Math.max(rowCheckedInCount, (snap.checkedInCount ?? rowCheckedInCount) + delta)
+    );
+    savePersistedOperationalSnapshotSync(snap);
+    returnedBriefing = {
+      propertyId: snap.propertyId,
+      propertyName: snap.propertyName,
+      briefingDate: snap.snapshotDate,
+      generatedAt: snap.briefingGeneratedAt || snap.restoredAt,
+      generatedBy: ctx.identity.name,
+      sourceReportIds: [],
+      sourceReportNames: snap.sourceReportNames,
+      executiveSummary: `Cloud backup restored (${snap.snapshotDate}).`,
+      metrics: {
+        arrivalsCount: snap.arrivalsCount,
+        checkedInCount: snap.checkedInCount,
+        departuresCount: snap.departuresCount,
+        checkedOutCount: snap.checkedOutCount,
+        inHouseCount: snap.guestsCount,
+        enquiriesCount: 0,
+        tasksCount: 0,
+        highUrgencyCount: 0,
+      },
+      attentionItems: [],
+      arrivals: snap.arrivals,
+      departures: snap.departures,
+      guests: snap.guests,
+      enquiries: [],
+      tasks: [],
+      automations: [],
+      surveyIssues: [],
+      surveyPraises: [],
+    };
+  }
 
   recordAuditEvent({
     action: 'arrival.checkin',
@@ -1777,7 +2164,7 @@ export function updateArrivalCheckInStatus(
       : `Reverted arrival to Expected (${updatedItem.guestName} · ${updatedItem.site}).`,
   });
 
-  return { item: updatedItem, briefing };
+  return { item: updatedItem, briefing: returnedBriefing };
 }
 
 export function updateDepartureCheckOutStatus(
@@ -1793,16 +2180,18 @@ export function updateDepartureCheckOutStatus(
   }
 
   const briefing = getLatestDailyBriefing(ctx.property.id);
-  if (!briefing) {
+  const persistedSnap = !briefing ? getPersistedOperationalSnapshotSync(ctx.property.id) : null;
+  if (!briefing && !persistedSnap) {
     throw new BriefingNotFoundError('No daily report briefing exists for this property yet.');
   }
 
-  const idx = briefing.departures.findIndex((d) => d.id === departureId);
+  const departuresList = briefing ? briefing.departures : persistedSnap!.departures;
+  const idx = departuresList.findIndex((d) => d.id === departureId);
   if (idx === -1) {
     throw new BriefingNotFoundError('Departure record not found.');
   }
 
-  const current = briefing.departures[idx];
+  const current = departuresList[idx];
   const prevCheckedOut = Boolean(current.checkedOut);
   const nextCheckedOut = Boolean(input.checkedOut);
   const nowIso = new Date().toISOString();
@@ -1815,18 +2204,58 @@ export function updateDepartureCheckOutStatus(
     checkedOutBy: nextCheckedOut ? ctx.identity.name : undefined,
   };
 
-  briefing.departures[idx] = updatedItem;
-
-  const rowCheckedOutCount = briefing.departures.filter((d) => d.checkedOut).length;
-  const maxDepartures = Math.max(briefing.metrics.departuresCount, briefing.departures.length);
-  const prevCount = briefing.metrics.checkedOutCount ?? rowCheckedOutCount;
+  departuresList[idx] = updatedItem;
+  const rowCheckedOutCount = departuresList.filter((d) => d.checkedOut).length;
   const delta = nextCheckedOut === prevCheckedOut ? 0 : nextCheckedOut ? 1 : -1;
-  briefing.metrics.checkedOutCount = Math.min(
-    maxDepartures,
-    Math.max(rowCheckedOutCount, prevCount + delta)
-  );
 
-  saveDailyBriefing(briefing);
+  let returnedBriefing: DailyReportBriefing;
+  if (briefing) {
+    const maxDepartures = Math.max(briefing.metrics.departuresCount, briefing.departures.length);
+    const prevCount = briefing.metrics.checkedOutCount ?? rowCheckedOutCount;
+    briefing.metrics.checkedOutCount = Math.min(
+      maxDepartures,
+      Math.max(rowCheckedOutCount, prevCount + delta)
+    );
+    saveDailyBriefing(briefing);
+    returnedBriefing = briefing;
+  } else {
+    const snap = persistedSnap!;
+    const maxDepartures = Math.max(snap.departuresCount, snap.departures.length);
+    snap.checkedOutCount = Math.min(
+      maxDepartures,
+      Math.max(rowCheckedOutCount, (snap.checkedOutCount ?? rowCheckedOutCount) + delta)
+    );
+    savePersistedOperationalSnapshotSync(snap);
+    returnedBriefing = {
+      propertyId: snap.propertyId,
+      propertyName: snap.propertyName,
+      briefingDate: snap.snapshotDate,
+      generatedAt: snap.briefingGeneratedAt || snap.restoredAt,
+      generatedBy: ctx.identity.name,
+      sourceReportIds: [],
+      sourceReportNames: snap.sourceReportNames,
+      executiveSummary: `Cloud backup restored (${snap.snapshotDate}).`,
+      metrics: {
+        arrivalsCount: snap.arrivalsCount,
+        checkedInCount: snap.checkedInCount,
+        departuresCount: snap.departuresCount,
+        checkedOutCount: snap.checkedOutCount,
+        inHouseCount: snap.guestsCount,
+        enquiriesCount: 0,
+        tasksCount: 0,
+        highUrgencyCount: 0,
+      },
+      attentionItems: [],
+      arrivals: snap.arrivals,
+      departures: snap.departures,
+      guests: snap.guests,
+      enquiries: [],
+      tasks: [],
+      automations: [],
+      surveyIssues: [],
+      surveyPraises: [],
+    };
+  }
 
   recordAuditEvent({
     action: 'departure.checkout',
@@ -1840,7 +2269,7 @@ export function updateDepartureCheckOutStatus(
       : `Reverted departure to Scheduled (${updatedItem.guestName} · ${updatedItem.site}).`,
   });
 
-  return { item: updatedItem, briefing };
+  return { item: updatedItem, briefing: returnedBriefing };
 }
 
 export function updateSurveyIssueResolution(
@@ -2203,53 +2632,182 @@ export function buildLiveOperationalSummary(
 
   if (!briefing) {
     const standaloneStaying = resolveStayingListForPropertySync(property.id);
+    const standaloneMovements = resolveDailyMovementsForPropertySync(property.id);
+    const persistedSnap =
+      !standaloneStaying && !standaloneMovements
+        ? getPersistedOperationalSnapshotSync(property.id)
+        : null;
+    const usePersisted = Boolean(
+      !standaloneStaying &&
+        !standaloneMovements &&
+        persistedSnap &&
+        (persistedSnap.guests.length > 0 ||
+          persistedSnap.arrivals.length > 0 ||
+          persistedSnap.departures.length > 0)
+    );
+
     const standaloneGuests =
       canGuests && standaloneStaying
         ? mergeStayingListGuestsIntoBriefing(standaloneStaying, [])
+        : canGuests && usePersisted && persistedSnap
+        ? persistedSnap.guests
         : [];
+    const standaloneArrivals =
+      canToday && standaloneMovements?.hasArrivalsSource
+        ? standaloneMovements.arrivals
+        : canToday && usePersisted && persistedSnap
+        ? persistedSnap.arrivals
+        : [];
+    const standaloneDepartures =
+      canToday && standaloneMovements?.hasDeparturesSource
+        ? standaloneMovements.departures
+        : canToday && usePersisted && persistedSnap
+        ? persistedSnap.departures
+        : [];
+
+    const persistedDate =
+      persistedSnap?.stayingListReportDate || persistedSnap?.snapshotDate || null;
+    const persistedSource =
+      persistedSnap?.stayingListSourceName ||
+      persistedSnap?.sourceReportNames[0] ||
+      'Saved Stay List';
+
     const dataSourceLabel =
-      activeReportsCount > 0 || standaloneStaying
+      activeReportsCount > 0 || standaloneStaying || standaloneMovements
         ? `${activeReportsCount} saved report${activeReportsCount === 1 ? '' : 's'} ready${
-            standaloneStaying ? ` · Staying List (${standaloneStaying.reportDate})` : ''
+            standaloneStaying
+              ? ` · Staying List (${standaloneStaying.reportDate})`
+              : standaloneMovements
+              ? ` · Daily Movements (${standaloneMovements.reportDate})`
+              : ''
           } · Auto-Briefing at ${briefingSchedule.briefingTimes.join(', ')}`
+        : usePersisted && persistedSnap
+        ? `Cloud Backup (${persistedDate}) · ${persistedSource} · Persisted across restarts`
         : `Awaiting emailed reports (${briefingSchedule.emailTimes.join(', ')}) · Auto-Briefing at ${briefingSchedule.briefingTimes.join(', ')}`;
+
+    const canSeeAggregates = canReports || canToday;
+    const persistedBookedSites =
+      usePersisted && persistedSnap && (persistedSnap.bookedSitesCount ?? 0) > 0
+        ? persistedSnap.bookedSitesCount!
+        : null;
+    const persistedOccPercent =
+      persistedBookedSites && meta.fullParkSiteCount && meta.fullParkSiteCount > 0
+        ? Math.round((persistedBookedSites / meta.fullParkSiteCount) * 100)
+        : null;
+
+    const standaloneSourceNames = Array.from(
+      new Set([
+        ...(standaloneStaying ? [standaloneStaying.sourceFileName] : []),
+        ...(standaloneMovements ? standaloneMovements.sourceReportNames : []),
+      ])
+    );
 
     return {
       propertyId: property.id,
       propertyName: property.name,
       isSynthetic: false,
       dataSourceLabel,
-      briefingDate: standaloneStaying?.reportDate ?? null,
-      briefingGeneratedAt: null,
+      briefingDate:
+        standaloneStaying?.reportDate ??
+        standaloneMovements?.reportDate ??
+        (usePersisted ? persistedDate : null),
+      briefingGeneratedAt:
+        usePersisted && persistedSnap?.briefingGeneratedAt
+          ? persistedSnap.briefingGeneratedAt
+          : null,
       briefingSchedule,
       executiveSummary: null,
-      sourceReportNames: standaloneStaying ? [standaloneStaying.sourceFileName] : [],
+      sourceReportNames:
+        standaloneSourceNames.length > 0
+          ? standaloneSourceNames
+          : usePersisted && persistedSnap
+          ? persistedSnap.sourceReportNames.length > 0
+            ? persistedSnap.sourceReportNames
+            : [persistedSource]
+          : [],
       activeReportsCount,
-      occupancyLabel: null,
-      occupancyPercent: null,
-      bookedSitesCount: null,
+      occupancyLabel:
+        canSeeAggregates && usePersisted && persistedSnap?.occupancyLabel
+          ? persistedSnap.occupancyLabel
+          : null,
+      occupancyPercent: canSeeAggregates ? persistedOccPercent : null,
+      bookedSitesCount: canSeeAggregates ? persistedBookedSites : null,
       totalParkSites: meta.fullParkSiteCount,
       configuredFullParkSites: meta.fullParkSiteCount,
       revenueLabel: null,
       financialTaxBasis: 'Ex-GST',
-      arrivalsCount: 0,
-      checkedInCount: 0,
-      departuresCount: 0,
-      checkedOutCount: 0,
+      arrivalsCount:
+        canToday || canReports
+          ? standaloneMovements?.hasArrivalsSource
+            ? standaloneMovements.arrivals.length
+            : usePersisted && persistedSnap
+            ? persistedSnap.arrivalsCount
+            : 0
+          : 0,
+      checkedInCount:
+        canToday || canReports
+          ? standaloneMovements?.hasArrivalsSource
+            ? standaloneMovements.checkedInCount
+            : usePersisted && persistedSnap
+            ? persistedSnap.checkedInCount
+            : 0
+          : 0,
+      departuresCount:
+        canToday || canReports
+          ? standaloneMovements?.hasDeparturesSource
+            ? standaloneMovements.departures.length
+            : usePersisted && persistedSnap
+            ? persistedSnap.departuresCount
+            : 0
+          : 0,
+      checkedOutCount:
+        canToday || canReports
+          ? standaloneMovements?.hasDeparturesSource
+            ? standaloneMovements.checkedOutCount
+            : usePersisted && persistedSnap
+            ? persistedSnap.checkedOutCount
+            : 0
+          : 0,
       potentialTotalGuestsCount:
-        canGuests || canReports ? standaloneStaying?.potentialTotalGuestsCount ?? 0 : 0,
+        canGuests || canReports
+          ? standaloneStaying?.potentialTotalGuestsCount ??
+            (usePersisted && persistedSnap ? persistedSnap.potentialTotalGuestsCount : 0)
+          : 0,
       totalGuestsCount:
-        canGuests || canReports ? standaloneStaying?.potentialTotalGuestsCount ?? 0 : 0,
-      annualGuestsCount: canGuests || canReports ? standaloneStaying?.annualGuestsCount ?? 0 : 0,
+        canGuests || canReports
+          ? standaloneStaying?.potentialTotalGuestsCount ??
+            (usePersisted && persistedSnap ? persistedSnap.potentialTotalGuestsCount : 0)
+          : 0,
+      annualGuestsCount:
+        canGuests || canReports
+          ? standaloneStaying?.annualGuestsCount ??
+            (usePersisted && persistedSnap ? persistedSnap.annualGuestsCount : 0)
+          : 0,
       annualSitesCount:
-        canGuests || canReports ? standaloneStaying?.annualPhysicalSitesCount ?? 0 : 0,
-      guestsCount: canGuests || canReports ? standaloneStaying?.inHouseGuestsCount ?? 0 : 0,
+        canGuests || canReports
+          ? standaloneStaying?.annualPhysicalSitesCount ??
+            (usePersisted && persistedSnap ? persistedSnap.annualSitesCount : 0)
+          : 0,
+      guestsCount:
+        canGuests || canReports
+          ? standaloneStaying?.inHouseGuestsCount ??
+            (usePersisted && persistedSnap ? persistedSnap.guestsCount : 0)
+          : 0,
       stayingListBookingsCount:
-        canGuests || canReports ? standaloneStaying?.stayingListBookingsCount ?? 0 : 0,
+        canGuests || canReports
+          ? standaloneStaying?.stayingListBookingsCount ??
+            (usePersisted && persistedSnap ? persistedSnap.stayingListBookingsCount : 0)
+          : 0,
       annualBookingsCount:
-        canGuests || canReports ? standaloneStaying?.annualBookingsCount ?? 0 : 0,
+        canGuests || canReports
+          ? standaloneStaying?.annualBookingsCount ??
+            (usePersisted && persistedSnap ? persistedSnap.annualBookingsCount : 0)
+          : 0,
       inHouseBookingsCount:
-        canGuests || canReports ? standaloneStaying?.inHouseBookingsCount ?? 0 : 0,
+        canGuests || canReports
+          ? standaloneStaying?.inHouseBookingsCount ??
+            (usePersisted && persistedSnap ? persistedSnap.inHouseBookingsCount : 0)
+          : 0,
       onsitePotentialGuestsCount:
         canGuests || canReports ? standaloneStaying?.onsitePotentialGuestsCount ?? 0 : undefined,
       onsiteBookingsCount:
@@ -2267,9 +2825,21 @@ export function buildLiveOperationalSummary(
       waitlistBookingsExcludedCount:
         canGuests || canReports ? standaloneStaying?.waitlistBookingsExcludedCount ?? 0 : undefined,
       stayingListSourceName:
-        canGuests || canReports ? standaloneStaying?.sourceFileName ?? null : null,
+        canGuests || canReports
+          ? standaloneStaying?.sourceFileName ?? (usePersisted ? persistedSource : null)
+          : null,
       stayingListReportDate:
-        canGuests || canReports ? standaloneStaying?.reportDate ?? null : null,
+        canGuests || canReports
+          ? standaloneStaying?.reportDate ?? (usePersisted ? persistedDate : null)
+          : null,
+      stayingListContactReferenceName:
+        canGuests || canReports ? standaloneStaying?.contactReferenceSourceName ?? null : null,
+      stayingListContactMatchedCount:
+        canGuests || canReports ? standaloneStaying?.contactCrossRefMatchedCount : undefined,
+      stayingListGroupBookingsCount:
+        canGuests || canReports ? standaloneStaying?.groupBookingsCount : undefined,
+      stayingListUsingFallback:
+        canGuests || canReports ? standaloneStaying?.usingFallbackBookingsStayingList : undefined,
       enquiriesCount: 0,
       tasksCount: 0,
       highUrgencyCount: 0,
@@ -2280,8 +2850,8 @@ export function buildLiveOperationalSummary(
       automationRecommendationsCount: canAutomations ? permittedAutomations.length : 0,
       automationSupportingRecordsCount: canAutomations ? permittedSupportingCount : 0,
       attentionItems: [],
-      arrivals: [],
-      departures: [],
+      arrivals: standaloneArrivals,
+      departures: standaloneDepartures,
       guests: standaloneGuests,
       enquiries: [],
       tasks: [],
@@ -2363,6 +2933,14 @@ export function buildLiveOperationalSummary(
       canGuests || canReports ? briefing.metrics.stayingListSourceName ?? null : null,
     stayingListReportDate:
       canGuests || canReports ? briefing.metrics.stayingListReportDate ?? null : null,
+    stayingListContactReferenceName:
+      canGuests || canReports ? briefing.metrics.stayingListContactReferenceName ?? null : null,
+    stayingListContactMatchedCount:
+      canGuests || canReports ? briefing.metrics.stayingListContactMatchedCount : undefined,
+    stayingListGroupBookingsCount:
+      canGuests || canReports ? briefing.metrics.stayingListGroupBookingsCount : undefined,
+    stayingListUsingFallback:
+      canGuests || canReports ? briefing.metrics.stayingListUsingFallback : undefined,
     enquiriesCount: canEnquiries || canReports ? briefing.metrics.enquiriesCount : 0,
     tasksCount: canTasks || canReports ? briefing.metrics.tasksCount : 0,
     highUrgencyCount: canSeeAggregates || canTasks ? briefing.metrics.highUrgencyCount : 0,

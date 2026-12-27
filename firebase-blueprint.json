@@ -1190,6 +1190,193 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "OperationalStaysSnapshot": {
+      "title": "Operational Stays Snapshot",
+      "description": "Cloud-persisted latest NewBook Stay List, arrivals, and departures operational snapshot per property so Live Stays on the Park Planning Map, Guests, and Today survive server restarts.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"],
+          "description": "Canonical property identifier matching propertyId."
+        },
+        "propertyId": {
+          "type": "string",
+          "enum": ["BSCP", "DEMO-RMS"]
+        },
+        "propertyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "snapshotDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "briefingGeneratedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "stayingListSourceName": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "stayingListReportDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "sourceReportNames": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "maxLength": 180
+          }
+        },
+        "occupancyLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "bookedSitesCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "guestsCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "inHouseBookingsCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "potentialTotalGuestsCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "stayingListBookingsCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "annualGuestsCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "annualSitesCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "annualBookingsCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "arrivalsCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "checkedInCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "departuresCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "checkedOutCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "guests": {
+          "type": "array",
+          "maxItems": 400,
+          "items": {
+            "type": "object"
+          }
+        },
+        "arrivals": {
+          "type": "array",
+          "maxItems": 150,
+          "items": {
+            "type": "object"
+          }
+        },
+        "departures": {
+          "type": "array",
+          "maxItems": 150,
+          "items": {
+            "type": "object"
+          }
+        },
+        "contentSignature": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "propertyId",
+        "propertyName",
+        "snapshotDate",
+        "briefingGeneratedAt",
+        "stayingListSourceName",
+        "stayingListReportDate",
+        "sourceReportNames",
+        "occupancyLabel",
+        "bookedSitesCount",
+        "guestsCount",
+        "inHouseBookingsCount",
+        "potentialTotalGuestsCount",
+        "stayingListBookingsCount",
+        "annualGuestsCount",
+        "annualSitesCount",
+        "annualBookingsCount",
+        "arrivalsCount",
+        "checkedInCount",
+        "departuresCount",
+        "checkedOutCount",
+        "guests",
+        "arrivals",
+        "departures",
+        "contentSignature",
+        "updatedByUid",
+        "updatedByName",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -1244,6 +1431,10 @@
     "/parkMapLayers/{layerId}": {
       "schema": { "$ref": "#/entities/ParkMapLayer" },
       "description": "User-uploaded custom map layers (KML, KMZ, GeoJSON, GPX vector layers and georeferenced PNG/JPEG/WebP/GIF/SVG image overlays)."
+    },
+    "/operationalSnapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/OperationalStaysSnapshot" },
+      "description": "Cloud-persisted latest Stay List, arrivals, and departures snapshot per property so Park Planning Map Live Stays, Guests, and Today persist across server restarts."
     }
   }
 }

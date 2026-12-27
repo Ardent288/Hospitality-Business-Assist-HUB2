@@ -556,7 +556,7 @@ export const PoiInteractiveMap: React.FC<PoiInteractiveMapProps> = ({
                   onCloseClick={() => onSelectPoint(null)}
                   pixelOffset={[0, -28]}
                 >
-                  <div className="min-w-[220px] max-w-[270px] text-[#1B2340] p-0.5 space-y-1.5">
+                  <div className="min-w-[220px] max-w-[270px] text-studio-ink p-0.5 space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-bold text-xs leading-tight">{selectedPoint.name}</span>
                       <span
@@ -571,23 +571,23 @@ export const PoiInteractiveMap: React.FC<PoiInteractiveMapProps> = ({
                     </div>
 
                     {selectedPoint.surveyControl && (
-                      <div className="text-[10px] font-mono bg-[#FEF2F2] border border-[#FECACA] rounded px-1.5 py-1 space-y-0.5">
+                      <div className="text-[10px] font-mono bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 rounded px-1.5 py-1 space-y-0.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-[#991B1B]">
+                          <span className="font-bold text-red-700 dark:text-red-400">
                             {selectedPoint.surveyControl.gcpId}
                           </span>
-                          <span className="font-bold uppercase text-[#1B2340]">
+                          <span className="font-bold uppercase text-studio-ink">
                             {selectedPoint.surveyControl.verificationStatus}
                           </span>
                         </div>
                         {(selectedPoint.surveyControl.easting || selectedPoint.surveyControl.northing) && (
-                          <div className="text-[#434E72]">
+                          <div className="text-studio-ink-secondary">
                             E {selectedPoint.surveyControl.easting || '—'} · N{' '}
                             {selectedPoint.surveyControl.northing || '—'}
                           </div>
                         )}
                         {selectedPoint.surveyControl.horizontalCrs && (
-                          <div className="text-[#5E698E]">
+                          <div className="text-studio-ink-muted">
                             {selectedPoint.surveyControl.horizontalCrs}{' '}
                             {selectedPoint.surveyControl.epsgCode}
                           </div>
@@ -595,15 +595,15 @@ export const PoiInteractiveMap: React.FC<PoiInteractiveMapProps> = ({
                       </div>
                     )}
 
-                    <div className="text-[10px] font-mono tabular-nums text-[#1B2340]">
+                    <div className="text-[10px] font-mono tabular-nums text-studio-ink">
                       {selectedPoint.rawLatitude ?? selectedPoint.lat.toFixed(6)},{' '}
                       {selectedPoint.rawLongitude ?? selectedPoint.lng.toFixed(6)}
                     </div>
-                    <div className="text-[10px] font-mono tabular-nums text-[#5E698E]">
+                    <div className="text-[10px] font-mono tabular-nums text-studio-ink-muted">
                       {formatLatLngDms(selectedPoint.lat, selectedPoint.lng)}
                     </div>
-                    <div className="text-[10px] text-[#5E698E]">
-                      Source: <strong>{selectedPoint.coordinateSource}</strong>
+                    <div className="text-[10px] text-studio-ink-muted">
+                      Source: <strong className="text-studio-ink">{selectedPoint.coordinateSource}</strong>
                       {selectedPoint.coordinateAccuracy !== undefined
                         ? ` (±${selectedPoint.coordinateAccuracy}m)`
                         : ''}
@@ -611,7 +611,7 @@ export const PoiInteractiveMap: React.FC<PoiInteractiveMapProps> = ({
                     </div>
 
                     {selectedPoint.description && (
-                      <p className="text-[11px] text-[#303B5E] line-clamp-2">
+                      <p className="text-[11px] text-studio-ink-secondary line-clamp-2">
                         {selectedPoint.description}
                       </p>
                     )}
@@ -620,7 +620,7 @@ export const PoiInteractiveMap: React.FC<PoiInteractiveMapProps> = ({
                       <img
                         src={selectedPoint.photoUrl}
                         alt={selectedPoint.name}
-                        className="w-full h-24 object-cover rounded border border-[#D9DDEC]"
+                        className="w-full h-24 object-cover rounded border border-studio-border"
                       />
                     )}
 

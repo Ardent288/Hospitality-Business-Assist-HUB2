@@ -120,8 +120,11 @@ function normalizeReportSeriesKey(fileName: string): string {
     .replace(/[_\s-]+\d{1,2}\s*$/g, ' ');
 
   normalized = normalized.replace(/[^a-z0-9]+/g, ' ').trim();
-  if (/^(?:(?:bscp|newbook)\s+)?(?:bookings\s+)?stay(?:ing)?\s+list$/.test(normalized)) {
+  if (/^(?:(?:bscp|newbook)\s+)?bookings\s+stay(?:ing)?\s+list$/.test(normalized)) {
     return 'bookings staying list';
+  }
+  if (/^(?:(?:bscp|newbook)\s+)?stay(?:ing)?\s+list$/.test(normalized)) {
+    return 'staying list';
   }
   return normalized || fileName.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() || 'report';
 }
@@ -231,13 +234,13 @@ export const dailyReportSyncService = {
       } else {
         const generalRefs = await googleWorkspaceService.listGmailMessageIds(params.accessToken, {
           query: reportExtQuery,
-          maxResults: 15,
+          maxResults: 30,
         });
         let stayListRefs: Array<{ id: string; threadId: string }> = [];
         try {
           stayListRefs = await googleWorkspaceService.listGmailMessageIds(params.accessToken, {
             query: stayListDedicatedQuery,
-            maxResults: 10,
+            maxResults: 15,
           });
         } catch (err) {
           if (err instanceof WorkspaceAuthError || err instanceof WorkspaceQuotaError) {
@@ -308,8 +311,10 @@ export const dailyReportSyncService = {
           }
         } else if (detail.reportLinks && detail.reportLinks.length > 0) {
           const subjectLower = `${detail.subject} ${detail.snippet}`.toLowerCase();
-          const inferredLinkName = /stay(?:ing)?[_\s-]*list/.test(subjectLower)
-            ? 'Stay list.pdf'
+          const inferredLinkName = /bookings[_\s-]*stay(?:ing)?[_\s-]*list/.test(subjectLower)
+            ? 'Bookings_Staying_List.pdf'
+            : /stay(?:ing)?[_\s-]*list/.test(subjectLower)
+            ? 'Staying_List.pdf'
             : `${
                 detail.subject
                   .replace(/^(?:fw|fwd|re)\s*:\s*/gi, '')

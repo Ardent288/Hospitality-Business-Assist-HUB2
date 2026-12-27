@@ -7,7 +7,15 @@
  * multi-client and dynamic property registries.
  */
 
+import { HBA_PROPERTY_ALIAS_MAPPINGS } from '@hba/integration-contract';
 import type { PropertyId } from '../types/hba';
+
+const BSCP_CONTRACT_MAPPING = HBA_PROPERTY_ALIAS_MAPPINGS.find(
+  (m) => m.hbaHubPropertyCode === 'BSCP'
+);
+const DEMO_RMS_CONTRACT_MAPPING = HBA_PROPERTY_ALIAS_MAPPINGS.find(
+  (m) => m.hbaHubPropertyCode === 'DEMO-RMS'
+);
 
 export type CanonicalClientId = string;
 export type CanonicalPropertyId = PropertyId | (string & {});
@@ -27,6 +35,7 @@ export interface PropertyIdentifierRecord {
   clientId: CanonicalClientId;
   organisationId: string;
   hubSlugId: 'bridport-seaside' | 'demo-rms-park';
+  maintenanceStudioPropertyId: string;
   shortCode: string;
   displayName: string;
   pmsProvider: 'NewBook' | 'RMS' | 'None';
@@ -42,6 +51,7 @@ export interface DynamicPropertyRegistrationInput {
   clientId: string;
   organisationId: string;
   hubSlugId: string;
+  maintenanceStudioPropertyId?: string;
   shortCode: string;
   displayName: string;
   pmsProvider: 'NewBook' | 'RMS' | 'None';
@@ -56,6 +66,7 @@ export interface DynamicPropertyIdentifierRecord {
   clientId: string;
   organisationId: string;
   hubSlugId: string;
+  maintenanceStudioPropertyId?: string;
   shortCode: string;
   displayName: string;
   pmsProvider: 'NewBook' | 'RMS' | 'None';
@@ -81,11 +92,17 @@ export const BUILT_IN_PROPERTY_REGISTRY: readonly Readonly<PropertyIdentifierRec
     clientId: DEFAULT_HBA_CLIENT.clientId,
     organisationId: DEFAULT_HBA_CLIENT.organisationId,
     hubSlugId: 'bridport-seaside',
+    maintenanceStudioPropertyId: BSCP_CONTRACT_MAPPING?.maintenanceStudioPropertyId ?? 'prop-bridport',
     shortCode: 'BSCP',
     displayName: 'Bridport Seaside Caravan Park',
     pmsProvider: 'NewBook',
     timezone: 'Australia/Hobart',
-    legacyAliases: Object.freeze(['BSCP', 'bridport-seaside', 'bridport_seaside']),
+    legacyAliases: Object.freeze([
+      'BSCP',
+      'bridport-seaside',
+      'bridport_seaside',
+      ...(BSCP_CONTRACT_MAPPING ? [BSCP_CONTRACT_MAPPING.maintenanceStudioPropertyId] : []),
+    ]),
     hasAuthoritativeMapCatalog: true,
     isDemonstration: false,
     status: 'active',
@@ -95,11 +112,18 @@ export const BUILT_IN_PROPERTY_REGISTRY: readonly Readonly<PropertyIdentifierRec
     clientId: DEFAULT_HBA_CLIENT.clientId,
     organisationId: DEFAULT_HBA_CLIENT.organisationId,
     hubSlugId: 'demo-rms-park',
+    maintenanceStudioPropertyId:
+      DEMO_RMS_CONTRACT_MAPPING?.maintenanceStudioPropertyId ?? 'prop-demo-rms',
     shortCode: 'DRHP',
     displayName: 'Demo RMS Holiday Park',
     pmsProvider: 'RMS',
     timezone: 'Australia/Hobart',
-    legacyAliases: Object.freeze(['DEMO-RMS', 'demo-rms-park', 'DRHP']),
+    legacyAliases: Object.freeze([
+      'DEMO-RMS',
+      'demo-rms-park',
+      'DRHP',
+      ...(DEMO_RMS_CONTRACT_MAPPING ? [DEMO_RMS_CONTRACT_MAPPING.maintenanceStudioPropertyId] : []),
+    ]),
     hasAuthoritativeMapCatalog: false,
     isDemonstration: true,
     status: 'active',

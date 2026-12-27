@@ -19,6 +19,9 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@hba/integration-contract": [
+        "./packages/hba-integration-contract/src/index.ts"
       ]
     },
     "allowImportingTsExtensions": true,

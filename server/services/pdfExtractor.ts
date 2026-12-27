@@ -7,7 +7,7 @@ export interface PdfExtractionResult {
   hasExtractedText: boolean;
 }
 
-const MAX_EXTRACTED_PDF_CHARS = 120_000;
+const MAX_EXTRACTED_PDF_CHARS = 1_000_000;
 const MAX_PDF_PAGES = 200;
 
 interface PdfTextItemLike {

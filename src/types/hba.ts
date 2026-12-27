@@ -773,6 +773,7 @@ export interface StayingGuestRecord {
   carRego?: string;
   isAnnual?: boolean;
   isWaitlist?: boolean;
+  groupName?: string;
   stayDates: string;
   followUpNeeded: boolean;
   note: string;
@@ -812,6 +813,10 @@ export interface DailyReportBriefing {
     waitlistBookingsExcludedCount?: number;
     stayingListSourceName?: string | null;
     stayingListReportDate?: string | null;
+    stayingListContactReferenceName?: string | null;
+    stayingListContactMatchedCount?: number;
+    stayingListGroupBookingsCount?: number;
+    stayingListUsingFallback?: boolean;
     bookedSitesCount?: number;
     totalParkSites?: number;
     occupancyPercent?: number | null;
@@ -880,6 +885,10 @@ export interface OperationalSummary {
   waitlistBookingsExcludedCount?: number;
   stayingListSourceName?: string | null;
   stayingListReportDate?: string | null;
+  stayingListContactReferenceName?: string | null;
+  stayingListContactMatchedCount?: number;
+  stayingListGroupBookingsCount?: number;
+  stayingListUsingFallback?: boolean;
   enquiriesCount: number;
   tasksCount: number;
   highUrgencyCount: number;

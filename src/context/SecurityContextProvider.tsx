@@ -8,6 +8,12 @@ import { WorkspaceAuthError, WorkspaceQuotaError } from '../services/googleWorks
 import { hbaContextService } from '../services/hbaContextService';
 import { knowledgeService } from '../services/knowledgeService';
 import { localPersistence } from '../services/localPersistence';
+import {
+  hasPersistableOperationalStays,
+  loadFirestoreOperationalSnapshot,
+  mergeFirestoreSnapshotIntoOperational,
+  saveFirestoreOperationalSnapshot,
+} from '../services/operationalSnapshotFirestore';
 import { reportDirectoryService } from '../services/reportDirectoryService';
 import { securityContextService } from '../services/securityContextService';
 import {
@@ -233,6 +239,8 @@ export const SecurityContextProvider: React.FC<{ children: React.ReactNode }> = 
     }
   }, []);
 
+  const cloudRestoreHydratedRef = useRef<Set<string>>(new Set());
+
   const loadOperationalFor = useCallback(async (userId: string, propertyId: string) => {
     try {
       const res = await hbaContextService.fetchOperationalContext(userId, propertyId);
@@ -241,14 +249,61 @@ export const SecurityContextProvider: React.FC<{ children: React.ReactNode }> = 
       } else if (res.identity && auth.currentUser) {
         setFirebaseIdentity(res.identity);
       }
+
+      let resolvedOperational = res.operational;
+
+      // If the server has no active stays/arrivals/departures on ephemeral disk (e.g. after a restart),
+      // automatically restore the latest cloud-persisted snapshot from Firestore and re-hydrate the server.
+      const serverIsEmpty = Boolean(
+        res.authorized &&
+          resolvedOperational &&
+          !resolvedOperational.isSynthetic &&
+          (resolvedOperational.guests?.length ?? 0) === 0 &&
+          (resolvedOperational.arrivals?.length ?? 0) === 0 &&
+          (resolvedOperational.departures?.length ?? 0) === 0
+      );
+
+      if (serverIsEmpty && resolvedOperational && auth.currentUser?.emailVerified) {
+        try {
+          const cloudSnap = await loadFirestoreOperationalSnapshot(propertyId);
+          if (
+            cloudSnap &&
+            (cloudSnap.guests.length > 0 ||
+              cloudSnap.arrivals.length > 0 ||
+              cloudSnap.departures.length > 0)
+          ) {
+            resolvedOperational = mergeFirestoreSnapshotIntoOperational(
+              resolvedOperational,
+              cloudSnap
+            );
+            const hydrateKey = `${propertyId}:${cloudSnap.contentSignature || cloudSnap.updatedAt}`;
+            if (!cloudRestoreHydratedRef.current.has(hydrateKey)) {
+              cloudRestoreHydratedRef.current.add(hydrateKey);
+              void hbaContextService
+                .restoreOperationalSnapshot(
+                  userId,
+                  propertyId,
+                  cloudSnap as unknown as Record<string, unknown>
+                )
+                .catch(() => {
+                  // Allow retry on next cycle if transient network failure
+                  cloudRestoreHydratedRef.current.delete(hydrateKey);
+                });
+            }
+          }
+        } catch {
+          // Non-fatal: continue with server operational summary
+        }
+      }
+
       setAuthorized(res.authorized);
       setDenialReason(res.denialReason);
-      setOperationalContext(res.operational);
-      operationalSnapshotRef.current = res.operational;
+      setOperationalContext(resolvedOperational);
+      operationalSnapshotRef.current = resolvedOperational;
       const nowIso = new Date().toISOString();
       setLastUpdatedAt(nowIso);
       lastUpdatedAtMsRef.current = Date.now();
-      return res;
+      return { ...res, operational: resolvedOperational };
     } catch {
       setAuthorized(false);
       setDenialReason('HBA context verification failed.');
@@ -927,6 +982,38 @@ export const SecurityContextProvider: React.FC<{ children: React.ReactNode }> = 
     firebaseUser,
     operationalContext?.briefingGeneratedAt,
   ]);
+
+  // Automatically persist the latest Stay List, arrivals, and departures snapshot into Cloud Firestore
+  // so Park Planning Map Live Stays, Guests, and Today survive server restarts.
+  useEffect(() => {
+    if (
+      !authorized ||
+      !firebaseUser ||
+      !firebaseUser.emailVerified ||
+      !operationalContext ||
+      !hasPersistableOperationalStays(operationalContext)
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        if (cancelled) return;
+        await saveFirestoreOperationalSnapshot(
+          operationalContext,
+          firebaseUser,
+          activeIdentity.name
+        );
+      } catch {
+        // Non-blocking background cloud backup
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeIdentity.name, authorized, firebaseUser, operationalContext]);
 
   const hasCapability = useCallback(
     (cap: HbaCapability) => {

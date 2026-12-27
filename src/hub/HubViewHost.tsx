@@ -585,7 +585,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
     const filtered = !normalizedQuery
       ? allRawGuestRecords
       : allRawGuestRecords.filter((g) =>
-          `${g.name} ${g.site} ${g.category ?? ''} ${g.bookingRef ?? ''} ${g.paxBreakdown ?? ''} ${g.mobilePhone ?? ''} ${g.phone ?? ''} ${g.email ?? ''} ${g.carRego ?? ''} ${g.stayDates} ${g.note}`
+          `${g.name} ${g.groupName ?? ''} ${g.site} ${g.category ?? ''} ${g.bookingRef ?? ''} ${g.paxBreakdown ?? ''} ${g.mobilePhone ?? ''} ${g.phone ?? ''} ${g.email ?? ''} ${g.carRego ?? ''} ${g.stayDates} ${g.note}`
             .toLowerCase()
             .includes(normalizedQuery)
         );
@@ -1041,6 +1041,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
     const header = [
       'List Group',
       'Guest Name',
+      'Group Booking',
       'Booking Ref',
       'Site',
       'Total Guests',
@@ -1062,6 +1063,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
         [
           listLabel,
           rec.name,
+          rec.groupName ?? '',
           rec.bookingRef ?? '',
           rec.site,
           String(rec.guestsCount ?? 1),
@@ -1202,6 +1204,11 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                 <tr key={g.id} className="hover:bg-studio-surface-hover align-top">
                   <td className="py-2.5 px-4">
                     <div className="font-semibold text-studio-ink leading-snug">{g.name}</div>
+                    {g.groupName ? (
+                      <div className="mt-0.5 text-[11px] font-medium text-studio-accent-ink">
+                        Group Booking: {g.groupName}
+                      </div>
+                    ) : null}
                     <div className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
                       {g.bookingRef ? `${g.bookingRef} · ` : ''}
                       {g.stayDates}
@@ -1978,11 +1985,13 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   No emailed Stay List loaded yet for {activeProperty.name}
                 </div>
                 <p className="text-xs text-studio-ink-muted max-w-xl mx-auto leading-relaxed">
-                  The Guests tab strictly uses the latest{' '}
-                  <span className="font-semibold text-studio-ink">Stay list.pdf</span> (or{' '}
-                  <span className="font-semibold text-studio-ink">Bookings_Staying_List.pdf</span>)
-                  from your 07:00, 12:00 &amp; 16:00 email reports — never older Knowledge Library
-                  copies. Pull the latest Stay List from Gmail below or upload a report file.
+                  The Guests tab uses the latest{' '}
+                  <span className="font-semibold text-studio-ink">Staying_List.pdf</span> (or{' '}
+                  <span className="font-semibold text-studio-ink">Stay list.pdf</span>) as the
+                  authoritative guest, site, and Group Booking roster, and cross-references{' '}
+                  <span className="font-semibold text-studio-ink">Bookings_Staying_List.pdf</span>{' '}
+                  for Mobile Phone, Phone, and Email details from your 07:00, 12:00 &amp; 16:00
+                  email reports. Pull the latest reports from Gmail below or upload a report file.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                   {hasCapability('reports.view') && (
@@ -2110,14 +2119,38 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                   <div className="flex flex-wrap items-center gap-2 text-xs text-studio-ink-secondary tabular-nums">
                     <Phone className="w-3.5 h-3.5 text-studio-accent-ink shrink-0" aria-hidden="true" />
                     <span>
-                      Email Report Source:{' '}
+                      Staying List:{' '}
                       <span className="font-semibold text-studio-ink">
-                        {operationalContext?.stayingListSourceName || 'Stay list.pdf'}
+                        {operationalContext?.stayingListSourceName || 'Staying_List.pdf'}
                       </span>
                       {operationalContext?.stayingListReportDate
                         ? ` (${operationalContext.stayingListReportDate})`
                         : ''}
                     </span>
+                    {operationalContext?.stayingListContactReferenceName &&
+                      !operationalContext?.stayingListUsingFallback && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            Contacts cross-ref:{' '}
+                            <span className="font-semibold text-studio-ink">
+                              {operationalContext.stayingListContactReferenceName}
+                            </span>
+                            {typeof operationalContext.stayingListContactMatchedCount === 'number'
+                              ? ` (${operationalContext.stayingListContactMatchedCount} matched)`
+                              : ''}
+                          </span>
+                        </>
+                      )}
+                    {(operationalContext?.stayingListGroupBookingsCount ?? 0) > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-medium text-studio-accent-ink">
+                          {operationalContext?.stayingListGroupBookingsCount} group member booking
+                          {operationalContext?.stayingListGroupBookingsCount === 1 ? '' : 's'}
+                        </span>
+                      </>
+                    )}
                     <span aria-hidden="true">·</span>
                     <span>
                       Waitlist excluded ({waitlistExcludedBookingsCount} booking
@@ -2182,6 +2215,16 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                     </button>
                   </div>
                 </div>
+
+                {operationalContext?.stayingListUsingFallback && (
+                  <div className="px-3 py-2 rounded border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      Temporarily showing <span className="font-semibold">{operationalContext.stayingListSourceName}</span> because no{' '}
+                      <span className="font-semibold">Staying_List.pdf</span> has been synced yet. Click{' '}
+                      <span className="font-semibold">Update</span> to pull the Staying List (with Group Bookings) and cross-reference contacts automatically.
+                    </span>
+                  </div>
+                )}
 
                 <div className="pt-2 border-t border-studio-border flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1 p-1 bg-studio-canvas rounded-md">
@@ -2363,7 +2406,7 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                       <div className="flex items-center gap-2">
                         <Users className="w-4 h-4 text-studio-accent-ink shrink-0" aria-hidden="true" />
                         <h2 className="text-sm font-bold text-studio-ink tabular-nums">
-                          Full Bookings Staying List — Reference ({allGuestRecords.length} bookings)
+                          Full Staying List — Reference ({allGuestRecords.length} bookings)
                         </h2>
                       </div>
                       <p className="mt-0.5 text-[11px] text-studio-ink-muted tabular-nums">
@@ -2409,6 +2452,11 @@ export const HubViewHost: React.FC<HubViewHostProps> = ({
                               >
                                 <td className="py-2.5 px-4">
                                   <div className="font-semibold text-studio-ink">{g.name}</div>
+                                  {g.groupName ? (
+                                    <div className="text-[11px] font-medium text-studio-accent-ink">
+                                      Group Booking: {g.groupName}
+                                    </div>
+                                  ) : null}
                                   <div className="text-[11px] text-studio-ink-muted tabular-nums">
                                     {g.bookingRef ? `${g.bookingRef} · ` : ''}
                                     {g.stayDates}

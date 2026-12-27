@@ -23,4 +23,25 @@ export const hbaContextService = {
     const data = (await res.json()) as OperationalContextResult;
     return data;
   },
+
+  async restoreOperationalSnapshot(
+    userId: string,
+    propertyId: string,
+    snapshot: Record<string, unknown>
+  ): Promise<{ restored: boolean; reason?: string | null; operational?: OperationalSummary | null }> {
+    const headers = await buildAuthHeaders({ 'Content-Type': 'application/json' });
+    const res = await fetch('/api/briefing/restore-snapshot', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ userId, propertyId, snapshot }),
+    });
+    if (!res.ok) {
+      return { restored: false, reason: `http-${res.status}` };
+    }
+    return (await res.json()) as {
+      restored: boolean;
+      reason?: string | null;
+      operational?: OperationalSummary | null;
+    };
+  },
 };

@@ -344,14 +344,18 @@ export function computeOperationalUpdateReport(params: {
         } · ${waitlistCount} Waitlist excluded)`
       );
       if (next.stayingListSourceName) {
+        const contactRefSuffix =
+          next.stayingListContactReferenceName && !next.stayingListUsingFallback
+            ? ` · Contacts cross-ref: ${next.stayingListContactReferenceName}`
+            : '';
         changes.push(
           `Active Email Stay List: ${next.stayingListSourceName}${
             next.stayingListReportDate ? ` (${next.stayingListReportDate})` : ''
-          }`
+          }${contactRefSuffix}`
         );
       } else {
         changes.push(
-          'Active Email Stay List: None saved yet — click Update (with Gmail connected) or Pull Gmail Reports to import the latest Stay list.pdf'
+          'Active Email Stay List: None saved yet — click Update (with Gmail connected) or Pull Gmail Reports to import the latest Staying_List.pdf'
         );
       }
     } else {

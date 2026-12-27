@@ -1127,10 +1127,13 @@ export const ParkPlanningMapView: React.FC = () => {
   }, [overridesByBaseId, customFeatures]);
 
   // Live Guests (short-stay occupied) + Today (arrivals & departures) matched onto Bridport map sites
-  const operationalOverlay = useMemo(
-    () => buildParkOperationalOverlay(operationalContext, activeParkFeatures),
-    [operationalContext, activeParkFeatures]
-  );
+  const operationalOverlay = useMemo(() => {
+    const customAccommodation = unifiedFeatures.filter((f) => f.kind === 'custom');
+    return buildParkOperationalOverlay(operationalContext, [
+      ...activeParkFeatures,
+      ...customAccommodation,
+    ]);
+  }, [operationalContext, activeParkFeatures, unifiedFeatures]);
 
   const unmappedTotalCount =
     operationalOverlay.unmappedShortStay.length +
@@ -1302,7 +1305,7 @@ export const ParkPlanningMapView: React.FC = () => {
             ...buildShortStayNoteEntries(occ, operationalContext?.briefingDate).map(
               (entry) => entry.formattedSummary
             ),
-            ...occ.shortStayGuests.map((g) => `${g.name} ${g.stayDates} ${g.note}`),
+            ...occ.shortStayGuests.map((g) => `${g.name} ${g.groupName ?? ''} ${g.stayDates} ${g.note}`),
             ...occ.arrivals.map((a) => `${a.guestName} ${a.note}`),
             ...occ.departures.map((d) => d.guestName),
           ].join(' ')
@@ -4625,8 +4628,37 @@ ${parkFoldersXml.join('\n')}
                     {unmappedTotalCount} unmapped site{unmappedTotalCount === 1 ? '' : 's'}
                   </button>
                 )}
+                {operationalOverlay.counts.shortStayOccupiedTotal === 0 &&
+                operationalOverlay.counts.arrivingTotal === 0 &&
+                operationalOverlay.counts.departingTotal === 0 ? (
+                  <span className="text-[10px] font-medium text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                    No Stay List loaded — click Sync Reports or upload in Reports
+                  </span>
+                ) : (
+                  (operationalContext?.stayingListReportDate || operationalContext?.briefingDate) && (
+                    <span
+                      className={`hidden sm:inline font-mono text-[10px] whitespace-nowrap ${
+                        operationalContext.stayingListUsingFallback
+                          ? 'text-amber-700 dark:text-amber-300 font-semibold'
+                          : ''
+                      }`}
+                      title={
+                        operationalContext.stayingListUsingFallback
+                          ? 'Showing Bookings_Staying_List.pdf fallback until Staying_List.pdf is synced — click Sync Reports to pull Staying List with Group Bookings'
+                          : operationalContext?.dataSourceLabel || undefined
+                      }
+                    >
+                      Stay List {operationalContext.stayingListReportDate || operationalContext.briefingDate}
+                      {operationalContext.stayingListUsingFallback
+                        ? ' (Sync Staying List)'
+                        : operationalContext.dataSourceLabel?.startsWith('Cloud Backup')
+                        ? ' (Cloud)'
+                        : ''}
+                    </span>
+                  )
+                )}
                 {lastUpdatedAt && (
-                  <span className="hidden sm:inline font-mono text-[10px]">
+                  <span className="hidden md:inline font-mono text-[10px]">
                     Synced {formatShortDateTime(lastUpdatedAt)}
                   </span>
                 )}
@@ -6604,6 +6636,11 @@ ${parkFoldersXml.join('\n')}
                                   </span>
                                 )}
                               </div>
+                              {guest.groupName && (
+                                <div className="text-[10px] font-semibold text-studio-accent-ink">
+                                  Group Booking: {guest.groupName}
+                                </div>
+                              )}
                               <div className="text-[10px] font-mono text-red-800 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 rounded px-1.5 py-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
                                 <span>Arrival: {stayDates.arrivalDate || '—'}</span>
                                 <span>Departure: {stayDates.departureDate || '—'}</span>

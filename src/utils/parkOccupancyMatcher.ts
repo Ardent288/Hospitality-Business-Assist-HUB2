@@ -78,51 +78,104 @@ export function isShortStayOccupiedGuest(guest: StayingGuestRecord): boolean {
 }
 
 /**
- * Normalizes NewBook/PMS site labels such as "Site 14", "014", "Powered Site 14",
- * "Unpowered 103", "Site 222A - Powered", "Cabin 1", "AMN-161" into matchable tokens.
+ * Normalizes NewBook/PMS site labels such as "Site 14", "014", "Powered Sites 14",
+ * "Unpowered 103", "Site 222A - Powered", "Cabin 1", "AMN-161" into ordered matchable tokens
+ * (most specific first).
  */
-function extractNormalizedSiteKeys(rawSite: string): string[] {
+export function extractNormalizedSiteKeys(rawSite: string): string[] {
   const raw = (rawSite ?? '').trim();
   if (!raw) return [];
   const upper = raw.toUpperCase();
   const keys = new Set<string>();
+  let hasExplicitSubSiteSuffix = false;
 
-  // Exact cleaned key
+  const addCode = (candidate: string) => {
+    const cleaned = candidate.trim().toUpperCase().replace(/^(\d+)\s+([A-Z])$/, '$1$2');
+    if (!cleaned) return;
+    keys.add(cleaned);
+    const noZero = cleaned.replace(/^0+(?=\d)/, '');
+    if (noZero) keys.add(noZero);
+    if (/^\d+[A-Z]$/.test(noZero || cleaned)) {
+      hasExplicitSubSiteSuffix = true;
+    }
+  };
+
+  // 1. Exact cleaned key
   const compact = upper.replace(/\s+/g, ' ').trim();
   keys.add(compact);
 
-  // Strip leading "SITE " or "UNPOWERED " or "POWERED "
+  // 2. Explicit numbered cabin patterns (e.g. "Cabin 2", "Deluxe Cabin #3") before generic "CABIN"
+  const explicitCabinMatch = compact.match(/\bCABIN\s*#?\s*0*(\d+(?:\s*[A-Z])?)(?![A-Z0-9])/);
+  if (explicitCabinMatch?.[1]) {
+    const cabinNum = explicitCabinMatch[1].replace(/\s+/g, '').replace(/^0+(?=\d)/, '');
+    keys.add(`CABIN ${cabinNum}`);
+    keys.add(`C${cabinNum}`);
+  }
+
+  // 3. Explicit "Site 14" / "Site #222A" / "Unpowered Sites 185 A" / "Unpowered Sites 209 B" patterns
+  const explicitSiteMatch = compact.match(
+    /\bSITES?\s*#?\s*0*(\d+)(?:\s*([A-Z])(?![A-Z0-9]))?(?![A-Z0-9])/
+  );
+  if (explicitSiteMatch?.[1]) {
+    const suffix = explicitSiteMatch[2] ?? '';
+    // Avoid treating trailing unit letters like "10 M" or "15 V" as sub-site suffixes
+    const validSuffix = suffix && !/^(?:M|V)$/.test(suffix) ? suffix : '';
+    addCode(`${explicitSiteMatch[1]}${validSuffix}`);
+  }
+
+  // 4. Strip leading category prefixes ("POWERED SITES 14", "UNPOWERED 103", "UNPOWERED SITES 185 A", "SITE 222A - POWERED")
   const stripped = compact
-    .replace(/^(?:POWERED|UNPOWERED|CAMP|TENT|CARAVAN|SHORT\s*STAY|HOLIDAY)\s+/i, '')
-    .replace(/^SITE\s*#?\s*/i, '')
+    .replace(
+      /^(?:POWERED|UNPOWERED|CAMP|TENT|CARAVAN|SHORT\s*STAY|HOLIDAY|ENSUITE|DRIVE[\s-]?THROUGH)\s+(?:SITES?\s+)?/i,
+      ''
+    )
+    .replace(/^SITES?\s*#?\s*/i, '')
     .replace(/\s*[-–(].*$/, '')
     .trim();
-  if (stripped) {
+  const strippedNumSuffix = stripped.match(/^0*(\d+)\s*([A-Z])?$/);
+  if (strippedNumSuffix?.[1]) {
+    const suffix = strippedNumSuffix[2] ?? '';
+    addCode(`${strippedNumSuffix[1]}${suffix}`);
+  } else if (stripped) {
     keys.add(stripped);
-    const noZero = stripped.replace(/^0+(?=\d)/, '');
-    if (noZero) keys.add(noZero);
   }
 
-  // Extract explicit site codes like "222A", "14", "014", "103"
-  const explicitSiteMatch = upper.match(/\bSITE\s*#?\s*0*(\d+[A-Z]?)\b/);
-  if (explicitSiteMatch?.[1]) {
-    keys.add(explicitSiteMatch[1]);
-  }
+  // 5. Fallback standalone site-number tokens, skipping dates (DD/MM/YYYY) and unit specs (15 AMP, 2 BED, 3 NIGHTS, 10M)
+  //    Skip bare-number fallback when an explicit sub-site suffix (e.g. "185 A" -> "185A") was already captured,
+  //    so sub-sites like 185A / 209B / 222A / 150B / 220A never collide with main sites 185 / 209 / 222 / 150 / 220.
+  if (!hasExplicitSubSiteSuffix) {
+    const withoutDates = compact
+      .replace(/\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/g, ' ')
+      .replace(
+        /\b\d+\s*(?:AMP|AMPS|BED|BEDS|BDR|BEDROOM|BEDROOMS|NIGHT|NIGHTS|PAX|ADULT|ADULTS|CHILD|CHILDREN|GUEST|GUESTS|M|METRE|METRES|METER|METERS|FT|FEET|KW|V|VOLT)\b/g,
+        ' '
+      );
 
-  // Extract standalone alphanumeric site number token (e.g., "14", "222A", "004")
-  const tokens = upper.split(/[\s,/;:|()\-–]+/).filter(Boolean);
-  for (const tok of tokens) {
-    if (/^0*\d+[A-Z]?$/.test(tok)) {
-      const normalizedNum = tok.replace(/^0+(?=\d)/, '');
-      // Ignore 4-digit years or long booking IDs
-      const numericPart = Number.parseInt(normalizedNum, 10);
+    // Check for space-separated "185 A" / "209 B" pairs first
+    const spacedSubSite = withoutDates.match(/\b0*(\d{1,3})\s+([A-Z])(?![A-Z0-9])/);
+    if (spacedSubSite?.[1] && spacedSubSite[2] && !/^(?:M|V)$/.test(spacedSubSite[2])) {
+      const numericPart = Number.parseInt(spacedSubSite[1], 10);
       if (Number.isFinite(numericPart) && numericPart > 0 && numericPart <= 400) {
-        keys.add(normalizedNum);
+        addCode(`${numericPart}${spacedSubSite[2]}`);
+      }
+    }
+
+    if (!hasExplicitSubSiteSuffix) {
+      const tokens = withoutDates.split(/[\s,/;:|()\-–]+/).filter(Boolean);
+      for (const tok of tokens) {
+        if (/^0*\d+[A-Z]?$/.test(tok)) {
+          const normalizedNum = tok.replace(/^0+(?=\d)/, '');
+          // Ignore 4-digit years, long booking IDs, or electrical ratings like "15A" when "AMP" is omitted
+          const numericPart = Number.parseInt(normalizedNum, 10);
+          if (Number.isFinite(numericPart) && numericPart > 0 && numericPart <= 400) {
+            keys.add(normalizedNum);
+          }
+        }
       }
     }
   }
 
-  // Special accommodation keywords
+  // 6. Generic cabin fallback LAST (only resolves if the map has a single cabin feature)
   if (/\bCABIN\b/i.test(upper)) {
     keys.add('CABIN');
   }
@@ -140,25 +193,78 @@ function buildFeatureLookup(parkFeatures: MatchableParkSite[]): Map<string, stri
     }
   };
 
-  // First pass: accommodation sites (Powered Site, Camp Site, Cabin) take highest priority
+  const cabinFeatures = parkFeatures.filter(
+    (f) => f.categoryOrType === 'Cabin' || f.code.trim().toUpperCase() === 'CABIN'
+  );
+
+  // Track A/B companion sub-sites per base site number (e.g. 220 -> [{ letter: 'B', id: 'site-220b' }])
+  const abSubSitesByBase = new Map<string, Array<{ letter: 'A' | 'B'; id: string }>>();
+
+  // First pass: short-stay accommodation sites (Powered Site, Camp Site, Cabin) take highest priority
   for (const f of parkFeatures) {
     if (
       f.categoryOrType === 'Powered Site' ||
       f.categoryOrType === 'Camp Site' ||
       f.categoryOrType === 'Cabin'
     ) {
-      const codeUpper = f.code.trim().toUpperCase();
+      const codeUpper = f.code.trim().toUpperCase().replace(/^(\d+)\s+([A-Z])$/, '$1$2');
+      const noZero = codeUpper.replace(/^0+(?=\d)/, '');
       register(codeUpper, f.id, true);
-      register(codeUpper.replace(/^0+(?=\d)/, ''), f.id, true);
+      register(noZero, f.id, true);
       register(`SITE ${codeUpper}`, f.id, true);
+      if (noZero !== codeUpper) register(`SITE ${noZero}`, f.id, true);
       register(f.label.toUpperCase(), f.id, true);
+
+      const abMatch = noZero.match(/^(\d+)([AB])$/);
+      if (abMatch?.[1] && (abMatch[2] === 'A' || abMatch[2] === 'B')) {
+        const list = abSubSitesByBase.get(abMatch[1]) ?? [];
+        list.push({ letter: abMatch[2], id: f.id });
+        abSubSitesByBase.set(abMatch[1], list);
+      }
+
       if (f.categoryOrType === 'Cabin' || codeUpper === 'CABIN') {
-        register('CABIN', f.id, true);
+        const cabinNumMatch = `${codeUpper} ${f.label.toUpperCase()}`.match(
+          /\b(?:CABIN\s*#?|C)0*(\d+[A-Z]?)\b/
+        );
+        if (cabinNumMatch?.[1]) {
+          const num = cabinNumMatch[1].replace(/^0+(?=\d)/, '');
+          register(`CABIN ${num}`, f.id, true);
+          register(`C${num}`, f.id, true);
+        }
+        // Only bind generic 'CABIN' key if there is a single cabin feature on the map
+        if (cabinFeatures.length === 1) {
+          register('CABIN', f.id, true);
+        }
       }
     }
   }
 
-  // Second pass: facilities/entrances as fallback only if not already claimed by a site number
+  // Non-overwriting A/B companion alias when a base site has ONLY ONE lettered sub-site on the map
+  // (e.g. Bridport's physical map labels Site 220's companion as 220B while NewBook exports "220 A").
+  // Exact A/B matches above always take precedence; never falls back to the main site number.
+  for (const [baseNum, entries] of abSubSitesByBase.entries()) {
+    if (entries.length === 1) {
+      const only = entries[0];
+      const altLetter = only.letter === 'A' ? 'B' : 'A';
+      const altCode = `${baseNum}${altLetter}`;
+      register(altCode, only.id, false);
+      register(`SITE ${altCode}`, only.id, false);
+    }
+  }
+
+  // Second pass: Annual Site overrides (non-overwriting so short-stay sites keep priority)
+  for (const f of parkFeatures) {
+    if (f.categoryOrType === 'Annual Site') {
+      const codeUpper = f.code.trim().toUpperCase().replace(/^(\d+)\s+([A-Z])$/, '$1$2');
+      const noZero = codeUpper.replace(/^0+(?=\d)/, '');
+      register(codeUpper, f.id, false);
+      register(noZero, f.id, false);
+      register(`SITE ${codeUpper}`, f.id, false);
+      register(f.label.toUpperCase(), f.id, false);
+    }
+  }
+
+  // Third pass: facilities/entrances as fallback only if not already claimed by a site number
   for (const f of parkFeatures) {
     if (f.categoryOrType === 'Facility' || f.categoryOrType === 'Entrance') {
       register(f.code.trim().toUpperCase(), f.id, false);

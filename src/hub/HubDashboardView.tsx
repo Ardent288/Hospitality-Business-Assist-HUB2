@@ -549,7 +549,7 @@ export const HubDashboardView: React.FC<HubDashboardViewProps> = ({
             : ''
         }`
       : hasBriefing
-      ? 'All guests on Bookings_Staying_List.pdf'
+      ? 'All guests on Staying List'
       : 'No Staying List loaded';
 
   const bookedDisplayValue =
@@ -1651,7 +1651,7 @@ export const HubDashboardView: React.FC<HubDashboardViewProps> = ({
                   type="button"
                   onClick={() =>
                     onAskAssistant(
-                      `Analyse our latest saved reports for ${activeProperty.name} (reporting all financial figures Ex-GST, booked % against full park sites, In-House Guests as Bookings_Staying_List.pdf total minus annual guests, and Potential Total Guests as all guests on that list) and highlight today's operational priorities.`
+                      `Analyse our latest saved reports for ${activeProperty.name} (reporting all financial figures Ex-GST, booked % against full park sites, In-House Guests as Staying List total minus annual guests, and Potential Total Guests as all guests on the Staying List including Group Bookings) and highlight today's operational priorities.`
                     )
                   }
                   className="w-full text-left px-3 py-2.5 rounded border border-studio-border hover:bg-studio-muted hover:border-studio-border-strong text-xs font-semibold text-studio-ink flex items-center justify-between transition-colors"

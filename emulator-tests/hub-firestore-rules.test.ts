@@ -246,6 +246,74 @@ function knowledgeSourceDoc(id: string, propertyScope: 'Organisation-wide' | 'BS
   };
 }
 
+function operationalSnapshotDoc(propertyId: 'BSCP' | 'DEMO-RMS', updatedByUid = 'user-bscp-viewer') {
+  return {
+    id: propertyId,
+    propertyId,
+    propertyName: propertyId === 'BSCP' ? 'Bridport Seaside Caravan Park' : 'Demo RMS Park',
+    snapshotDate: '2026-12-26',
+    briefingGeneratedAt: '2026-12-26T07:15:00Z',
+    stayingListSourceName: 'Stay list.pdf',
+    stayingListReportDate: '2026-12-26',
+    sourceReportNames: ['Stay list.pdf'],
+    occupancyLabel: '74%',
+    bookedSitesCount: 42,
+    guestsCount: 84,
+    inHouseBookingsCount: 30,
+    potentialTotalGuestsCount: 112,
+    stayingListBookingsCount: 42,
+    annualGuestsCount: 28,
+    annualSitesCount: 12,
+    annualBookingsCount: 12,
+    arrivalsCount: 5,
+    checkedInCount: 1,
+    departuresCount: 4,
+    checkedOutCount: 2,
+    guests: [
+      {
+        id: 'stay-1',
+        bookingRef: 'NB-1001',
+        name: 'Synthetic Guest',
+        site: 'Powered Sites 14',
+        category: 'Powered Sites',
+        siteGroup: 'powered_unpowered',
+        guestsCount: 2,
+        isAnnual: false,
+        isWaitlist: false,
+        stayDates: '25/12/2026 - 29/12/2026',
+        followUpNeeded: false,
+        note: '',
+      },
+    ],
+    arrivals: [
+      {
+        id: 'arr-1',
+        guestName: 'Arriving Guest',
+        site: 'Site 22',
+        arrivalTime: '14:00',
+        status: 'Expected',
+        note: '',
+        checkedIn: false,
+      },
+    ],
+    departures: [
+      {
+        id: 'dep-1',
+        guestName: 'Departing Guest',
+        site: 'Site 7',
+        departureTime: '10:00',
+        status: 'Due Out',
+        checkedOut: false,
+      },
+    ],
+    contentSignature: `${propertyId}-2026-12-26-v1`,
+    updatedByUid,
+    updatedByName: 'Synthetic Staff',
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
+  };
+}
+
 beforeAll(async () => {
   if (process.env.FIRESTORE_EMULATOR_HOST !== `${EMULATOR_HOST}:${EMULATOR_PORT}`) {
     throw new Error(
@@ -321,6 +389,8 @@ beforeEach(async () => {
       setDoc(doc(db, 'parkPlumbingItems', 'plumb-rms-1'), parkPlumbingItemDoc('plumb-rms-1', 'DEMO-RMS', 'user-rms-viewer')),
       setDoc(doc(db, 'parkMapLayers', 'layer-bscp-1'), parkMapLayerDoc('layer-bscp-1', 'BSCP')),
       setDoc(doc(db, 'parkMapLayers', 'layer-rms-1'), parkMapLayerDoc('layer-rms-1', 'DEMO-RMS', 'user-rms-viewer')),
+      setDoc(doc(db, 'operationalSnapshots', 'BSCP'), operationalSnapshotDoc('BSCP')),
+      setDoc(doc(db, 'operationalSnapshots', 'DEMO-RMS'), operationalSnapshotDoc('DEMO-RMS', 'user-rms-viewer')),
       setDoc(doc(db, 'knowledgeSources', 'kb-org-1'), knowledgeSourceDoc('kb-org-1', 'Organisation-wide')),
       setDoc(doc(db, 'knowledgeSources', 'kb-bscp-1'), knowledgeSourceDoc('kb-bscp-1', 'BSCP')),
       setDoc(doc(db, 'knowledgeSources', 'kb-rms-1'), knowledgeSourceDoc('kb-rms-1', 'DEMO-RMS')),
@@ -360,6 +430,7 @@ const PROPERTY_SCOPED_COLLECTIONS = [
   ['dailyDashboardReports', 'rep-bscp-1', 'rep-rms-1'],
   ['parkPlumbingItems', 'plumb-bscp-1', 'plumb-rms-1'],
   ['parkMapLayers', 'layer-bscp-1', 'layer-rms-1'],
+  ['operationalSnapshots', 'BSCP', 'DEMO-RMS'],
 ] as const;
 
 describe('HBA Hub Firestore Security Rules', () => {
@@ -703,6 +774,36 @@ describe('HBA Hub Firestore Security Rules', () => {
       updatedAt: serverTimestamp(),
     }));
     await assertSucceeds(deleteDoc(doc(bscpViewerDb, 'parkMapLayers', 'layer-bscp-new')));
+
+    // 7h. operationalSnapshots update, manager delete + re-create, and cross-property/schema rejections
+    await assertSucceeds(updateDoc(doc(bscpViewerDb, 'operationalSnapshots', 'BSCP'), {
+      guestsCount: 90,
+      contentSignature: 'BSCP-2026-12-26-v2',
+      updatedByUid: 'user-bscp-viewer',
+      updatedByName: 'Synthetic Staff',
+      updatedAt: serverTimestamp(),
+    }));
+    // Viewer cannot delete operationalSnapshots; property manager can
+    await assertFails(deleteDoc(doc(bscpViewerDb, 'operationalSnapshots', 'BSCP')));
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP')));
+    // Authorised property user can re-create operationalSnapshots/BSCP
+    await assertSucceeds(setDoc(doc(bscpViewerDb, 'operationalSnapshots', 'BSCP'), {
+      ...operationalSnapshotDoc('BSCP', 'user-bscp-viewer'),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }));
+    // Reject mismatched snapshotId / propertyId and unauthorised property writes
+    await assertFails(setDoc(doc(bscpViewerDb, 'operationalSnapshots', 'DEMO-RMS'), {
+      ...operationalSnapshotDoc('DEMO-RMS', 'user-bscp-viewer'),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(bscpViewerDb, 'operationalSnapshots', 'OTHER-ID'), {
+      ...operationalSnapshotDoc('BSCP', 'user-bscp-viewer'),
+      id: 'OTHER-ID',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }));
   });
 
   it('8. supports pre-upsert getDoc on non-existent docs for active authorised users while denying inactive and unauthenticated callers', async () => {

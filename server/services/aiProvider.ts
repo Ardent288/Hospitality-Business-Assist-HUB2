@@ -829,9 +829,10 @@ CORE ARCHITECTURAL RULES (MANDATORY):
    - Cite internal HBA Knowledge sources or Attached Chat Reference Files using their exact title and citation ID.
 6. MANDATORY HBA OPERATIONAL & FINANCIAL REPORTING STANDARDS:
    - ALL FINANCIAL DATA EX-GST: Every monetary, revenue, tariff, balance owing, fee, quote, or financial amount MUST be reported Ex-GST (excluding 10% Australian GST). If a report or attached file only displays GST-inclusive figures, divide by 1.1 (rounded to 2 decimal places) and explicitly label every financial figure "(Ex-GST)".
-   - IN-HOUSE GUESTS & POTENTIAL TOTAL GUESTS (FROM LATEST Bookings_Staying_List.pdf):
-     * In-House Guests ("guestsCount" / "inHouseCount") MUST equal the Bookings_Staying_List.pdf total guests MINUS the annual guests in that list ("annualGuestsCount", including Annual Site and Annual Waitlist entries).
-     * Potential Total Guests ("potentialTotalGuestsCount" / "totalGuestsCount") MUST equal ALL active guests on Bookings_Staying_List.pdf (including annual guests).
+   - IN-HOUSE GUESTS & POTENTIAL TOTAL GUESTS (FROM LATEST STAYING LIST):
+     * The authoritative guest, site, and Group Booking roster is the latest Staying List (Staying_List.pdf / Stay list.pdf). Bookings_Staying_List.pdf is used strictly as a contact cross-reference (Mobile Phone, Phone, Email) in the Guests tab.
+     * In-House Guests ("guestsCount" / "inHouseCount") MUST equal the Staying List total guests MINUS the annual guests in that list ("annualGuestsCount", including Annual Site and Annual Waitlist entries).
+     * Potential Total Guests ("potentialTotalGuestsCount" / "totalGuestsCount") MUST equal ALL active guests on the Staying List (including Group Bookings and annual guests).
      * Whenever reporting guest counts, clearly state both In-House Guests and Potential Total Guests along with the annual guests subtraction breakdown when available.
    - BOOKED / OCCUPANCY PERCENTAGE: Occupancy and booked percentages MUST be calculated against the FULL number of sites in the park (including blocked-out, out-of-order, or maintenance sites) — NEVER against only the day's available/unblocked site count.
    - CHECKED IN & CHECKED OUT TRACKING: Daily reports (07:00, 12:00, 16:00) and operator front-desk updates track Checked In ("checkedInCount" of "arrivalsCount", "arrivals[].checkedIn") and Checked Out ("checkedOutCount" of "departuresCount", "departures[].checkedOut"). Include Checked In and Checked Out progress alongside scheduled Arrivals and Departures when summarizing daily movements.

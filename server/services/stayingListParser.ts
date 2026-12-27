@@ -1,4 +1,6 @@
 import type {
+  DailyBriefingArrivalItem,
+  DailyBriefingDepartureItem,
   DailyReportBriefing,
   PropertyId,
   SavedReportFile,
@@ -20,12 +22,15 @@ export interface ParsedStayingGuestEntry {
   infants: number;
   pets: number;
   paxBreakdown: string;
+  /** Internal flag indicating whether the source report explicitly provided Adults/Children/Infants counts */
+  hasExplicitPax?: boolean;
   mobilePhone?: string;
   phone?: string;
   email?: string;
   carRego?: string;
   isAnnual: boolean;
   isWaitlist: boolean;
+  groupName?: string;
   stayDates: string;
   followUpNeeded: boolean;
   note: string;
@@ -35,15 +40,23 @@ export interface ParsedStayingListResult {
   sourceReportId: string;
   sourceFileName: string;
   reportDate: string;
-  /** All active guests on Bookings_Staying_List (including annuals and waitlist) */
+  /** Contact cross-reference report filename (e.g. Bookings_Staying_List.pdf) when used to enrich Mobile/Phone/Email */
+  contactReferenceSourceName?: string | null;
+  /** Number of Staying List guest records enriched via contact cross-reference */
+  contactCrossRefMatchedCount?: number;
+  /** Number of individual bookings belonging to a Group Booking */
+  groupBookingsCount?: number;
+  /** True only when no primary Staying List report exists yet and Bookings_Staying_List is used as a temporary fallback */
+  usingFallbackBookingsStayingList?: boolean;
+  /** All active guests on the authoritative Staying List (including annuals, group bookings, and waitlist) */
   potentialTotalGuestsCount: number;
-  /** Annual guests on Bookings_Staying_List (Annual Site + Annual Waitlist) */
+  /** Annual guests on Staying List (Annual Site + Annual Waitlist) */
   annualGuestsCount: number;
   /** Annual guests specifically on physical Annual Sites (excludes Waitlist) */
   annualPhysicalSiteGuestsCount: number;
   /** Annual guests on Waitlist - Annual entries */
   annualWaitlistGuestsCount: number;
-  /** Short-stay In-House Guests = Bookings_Staying_List total minus annual guests in that list */
+  /** Short-stay In-House Guests = Staying List total minus annual guests in that list */
   inHouseGuestsCount: number;
   /** Potential guests physically/potentially onsite EXCLUDING Waitlist entries */
   onsitePotentialGuestsCount: number;
@@ -51,9 +64,9 @@ export interface ParsedStayingListResult {
   poweredUnpoweredGuestsCount: number;
   /** Guests on any other non-waitlist, non-annual accommodation (e.g. Cabins if present) */
   otherOnsiteGuestsCount: number;
-  /** All active bookings on Bookings_Staying_List */
+  /** All active bookings on Staying List */
   stayingListBookingsCount: number;
-  /** Active annual bookings in Bookings_Staying_List (Annual Site + Waitlist - Annual) */
+  /** Active annual bookings in Staying List (Annual Site + Waitlist - Annual) */
   annualBookingsCount: number;
   /** Active physical Annual Site bookings (excludes Waitlist) */
   annualPhysicalSitesCount: number;
@@ -73,7 +86,7 @@ export interface ParsedStayingListResult {
   waitlistBookingsExcludedCount: number;
   /** Cancelled bookings skipped from active counts */
   cancelledBookingsSkipped: number;
-  /** Structured active guest/booking entries extracted from Bookings_Staying_List */
+  /** Structured active guest/booking entries extracted from Staying List (with contacts cross-referenced from Bookings_Staying_List) */
   guests: ParsedStayingGuestEntry[];
 }
 
@@ -87,6 +100,20 @@ export interface ParsedMovementRecord {
   departureTime?: string;
   balanceLabel?: string;
   statusLabel?: string;
+  groupName?: string;
+}
+
+export interface ParsedDailyMovementsResult {
+  reportDate: string;
+  hasArrivalsSource: boolean;
+  hasDeparturesSource: boolean;
+  sourceReportNames: string[];
+  arrivals: DailyBriefingArrivalItem[];
+  departures: DailyBriefingDepartureItem[];
+  checkedInCount: number;
+  pendingArrivalsCount: number;
+  checkedOutCount: number;
+  pendingDeparturesCount: number;
 }
 
 const MONTH_MAP: Record<string, string> = {
@@ -135,16 +162,116 @@ const EMAIL_LABEL_REGEX = /^(?:Email\s*address|Email|E-mail)\s*:\s*(.*)$/i;
 
 const REGO_LABEL_REGEX = /^(?:Car\s+licen[cs]e(?:\s+plate)?|Registration|Vehicle\s+rego)\s*:\s*(.*)$/i;
 
-export function isBookingsStayingListReport(rep: SavedReportFile): boolean {
+/**
+ * Identifies the detailed NewBook `Bookings_Staying_List.pdf` report.
+ * This report is used as a CONTACT CROSS-REFERENCE (Mobile Phone, Phone, Email, Car Rego)
+ * for the Guests tab — NOT as the primary guest/site roster when `Staying_List` is available.
+ */
+export function isBookingsStayingListReferenceReport(rep: SavedReportFile): boolean {
   const metaHay = `${rep.fileName} ${rep.title} ${rep.reportSeriesKey ?? ''}`;
-  if (/(?:bookings[_\s-]*)?stay(?:ing)?[_\s-]*list\b/i.test(metaHay)) {
+  if (/\bbookings[_\s-]*stay(?:ing)?[_\s-]*list\b/i.test(metaHay)) {
+    return true;
+  }
+  // If the filename/title explicitly names Staying List / Stay list (without "Bookings"),
+  // treat it strictly as the primary Staying List regardless of internal PDF card layout.
+  if (/(?:^|[\s_-])stay(?:ing)?[_\s-]*list\b/i.test(metaHay)) {
+    return false;
+  }
+  const head = (rep.contentText ?? '').slice(0, 1600);
+  if (/\bBookings\s+Stay(?:ing)?\s+List\b/i.test(head)) {
+    return true;
+  }
+  if (/^\s*Stay(?:ing)?\s+List\b/im.test(head)) {
+    return false;
+  }
+  return /\bBooking\s+#\d+/i.test(head) && /\bStay\s+Information\b/i.test(head);
+}
+
+/**
+ * Identifies the authoritative NewBook `Staying_List` / `Stay list` report
+ * (which contains the accurate list of all guests, sites, and Group Bookings).
+ */
+export function isPrimaryStayingListReport(rep: SavedReportFile): boolean {
+  if (isBookingsStayingListReferenceReport(rep)) {
+    return false;
+  }
+  const metaHay = `${rep.fileName} ${rep.title} ${rep.reportSeriesKey ?? ''}`;
+  if (/(?:^|[\s_-])stay(?:ing)?[_\s-]*list\b/i.test(metaHay)) {
     return true;
   }
   const head = (rep.contentText ?? '').slice(0, 1600);
-  if (/\b(?:Bookings\s+)?Stay(?:ing)?\s+List\b/i.test(head)) {
+  return /^\s*Stay(?:ing)?\s+List\b/im.test(head);
+}
+
+/**
+ * Matches either the authoritative `Staying_List` or the `Bookings_Staying_List` reference report.
+ */
+export function isBookingsStayingListReport(rep: SavedReportFile): boolean {
+  return isPrimaryStayingListReport(rep) || isBookingsStayingListReferenceReport(rep);
+}
+
+/**
+ * Identifies NewBook's `Checked_In_List.pdf` / `Arrived_List` daily arrivals report (already checked in).
+ */
+export function isCheckedInListReport(rep: SavedReportFile): boolean {
+  if (isBookingsStayingListReport(rep)) return false;
+  const metaHay = `${rep.fileName} ${rep.title} ${rep.reportSeriesKey ?? ''}`;
+  if (/\b(?:checked[_\s-]*in|arrived)[_\s-]*list\b/i.test(metaHay)) {
     return true;
   }
-  return /\bBooking\s+#\d+/i.test(head) && /\bStay\s+Information\b/i.test(head);
+  const head = (rep.contentText ?? '').slice(0, 1200);
+  return /^\s*(?:Checked\s+In|Arrived)\s+List\b/im.test(head);
+}
+
+/**
+ * Identifies NewBook's `Checked_Out_List.pdf` / `Departed_List` daily departures report (already checked out).
+ */
+export function isCheckedOutListReport(rep: SavedReportFile): boolean {
+  if (isBookingsStayingListReport(rep)) return false;
+  const metaHay = `${rep.fileName} ${rep.title} ${rep.reportSeriesKey ?? ''}`;
+  if (/\b(?:checked[_\s-]*out|departed)[_\s-]*list\b/i.test(metaHay)) {
+    return true;
+  }
+  const head = (rep.contentText ?? '').slice(0, 1200);
+  return /^\s*(?:Checked\s+Out|Departed)\s+List\b/im.test(head);
+}
+
+/**
+ * Identifies NewBook's `Due_to_Depart_List.pdf` / `Departures_List` pending departures report.
+ */
+export function isDueToDepartReport(rep: SavedReportFile): boolean {
+  if (isBookingsStayingListReport(rep) || isCheckedOutListReport(rep)) return false;
+  const metaHay = `${rep.fileName} ${rep.title} ${rep.reportSeriesKey ?? ''}`;
+  if (/\b(?:due[_\s-]*to[_\s-]*depart(?:[_\s-]*list)?|departures?[_\s-]*list)\b/i.test(metaHay)) {
+    return true;
+  }
+  const head = (rep.contentText ?? '').slice(0, 1200);
+  return /^\s*(?:Due\s+to\s+Depart(?:\s+List)?|Departures?\s+List)\b/im.test(head);
+}
+
+/**
+ * Identifies NewBook's `Bookings_List.pdf` / `Arrivals_List` / `Due_to_Arrive_List` pending arrivals report.
+ * Explicitly excludes `Bookings_Staying_List` and `Staying_List`.
+ */
+export function isPendingArrivalsReport(rep: SavedReportFile): boolean {
+  if (
+    isBookingsStayingListReport(rep) ||
+    isCheckedInListReport(rep) ||
+    isCheckedOutListReport(rep) ||
+    isDueToDepartReport(rep)
+  ) {
+    return false;
+  }
+  const metaHay = `${rep.fileName} ${rep.title} ${rep.reportSeriesKey ?? ''}`;
+  if (
+    /(?:^|[\s_-])(?:bookings[_\s-]*list|arrivals?[_\s-]*list|due[_\s-]*to[_\s-]*arrive(?:[_\s-]*list)?)\b/i.test(
+      metaHay
+    )
+  ) {
+    return true;
+  }
+  const head = (rep.contentText ?? '').slice(0, 1200);
+  return /^\s*(?:Bookings\s+List|Arrivals?\s+List|Due\s+to\s+Arrive(?:\s+List)?)\b/im.test(head);
 }
 
 export function extractStayingListReportDateIso(rawText: string, fallbackIso: string): string {
@@ -555,16 +682,18 @@ function buildPaxBreakdownNote(
   pets: number,
   category: string,
   isAnnual: boolean,
-  isWaitlist: boolean
+  isWaitlist: boolean,
+  groupName?: string
 ): string {
   const paxText = buildPaxBreakdownLabel(adults, children, infants, pets);
+  const groupSuffix = groupName ? ` · Group: ${groupName}` : '';
   if (isWaitlist) {
-    return `${paxText} · Waitlist (${category})`;
+    return `${paxText} · Waitlist (${category})${groupSuffix}`;
   }
   if (isAnnual) {
-    return `${paxText} · Annual Site`;
+    return `${paxText} · Annual Site${groupSuffix}`;
   }
-  return `${paxText} · ${category}`;
+  return `${paxText} · ${category}${groupSuffix}`;
 }
 
 export function classifyStayingSiteGroup(
@@ -616,11 +745,15 @@ function finalizeStayingResult(
   let poweredUnpoweredBookingsCount = 0;
   let otherOnsiteBookingsCount = 0;
   let waitlistBookingsExcludedCount = 0;
+  let groupBookingsCount = 0;
 
   for (const g of allGuests) {
     const pax = g.guestsCount;
     stayingListBookingsCount++;
     potentialTotalGuestsCount += pax;
+    if (g.groupName) {
+      groupBookingsCount++;
+    }
 
     if (g.isWaitlist) {
       waitlistBookingsExcludedCount++;
@@ -659,6 +792,7 @@ function finalizeStayingResult(
     sourceReportId: rep.id,
     sourceFileName: rep.fileName,
     reportDate: reportDateIso,
+    groupBookingsCount,
     potentialTotalGuestsCount,
     annualGuestsCount,
     annualPhysicalSiteGuestsCount,
@@ -750,8 +884,14 @@ function parseNewBookPdfStayingList(rep: SavedReportFile): ParsedStayingListResu
   for (const blk of blocks) {
     const joined = blk.lines.join('\n');
 
-    // Cancelled bookings are listed with "Cancelled On: <date>" in NewBook Staying Lists
-    if (/^Cancelled\s+On:/im.test(joined)) {
+    // Cancelled bookings are listed with "Cancelled On: <date>" or a non-empty "Booking Cancellation Reason:"
+    const cancelReasonMatch = joined.match(/^Booking\s+Cancellation\s+Reason:\s*(.+)$/im);
+    const hasCancelReason = Boolean(
+      cancelReasonMatch &&
+        cancelReasonMatch[1].trim() &&
+        !/^(?:n\/a|none|no\s+cancellation\s+reason)$/i.test(cancelReasonMatch[1].trim())
+    );
+    if (/^Cancelled\s+On:/im.test(joined) || hasCancelReason) {
       cancelledBookingsSkipped++;
       continue;
     }
@@ -792,6 +932,11 @@ function parseNewBookPdfStayingList(rep: SavedReportFile): ParsedStayingListResu
 
     const guestName = extractGuestNameFromNewBookBlock(blk.lines);
     const contacts = extractContactsFromNewBookBlock(blk.lines);
+    const groupMatch = joined.match(/^(?:Booking\s+Group|Group(?:\s+Booking)?)\s*:\s*(.+)$/im);
+    const groupName =
+      groupMatch && groupMatch[1].trim() && !/^n\/a$/i.test(groupMatch[1].trim())
+        ? groupMatch[1].trim()
+        : undefined;
     const bookingRef = `#${blk.bookingNum}`;
     const siteGroup = classifyStayingSiteGroup(blk.section, site, isAnnual, isWaitlist);
     const paxBreakdown = buildPaxBreakdownLabel(
@@ -814,12 +959,14 @@ function parseNewBookPdfStayingList(rep: SavedReportFile): ParsedStayingListResu
       infants,
       pets,
       paxBreakdown,
+      hasExplicitPax,
       mobilePhone: contacts.mobilePhone,
       phone: contacts.phone,
       email: contacts.email,
       carRego: contacts.carRego,
       isAnnual,
       isWaitlist,
+      groupName,
       stayDates,
       followUpNeeded: false,
       note: buildPaxBreakdownNote(
@@ -829,7 +976,8 @@ function parseNewBookPdfStayingList(rep: SavedReportFile): ParsedStayingListResu
         pets,
         blk.section,
         isAnnual,
-        isWaitlist
+        isWaitlist,
+        groupName
       ),
     };
 
@@ -947,9 +1095,13 @@ function parseTabularStayingList(rep: SavedReportFile): ParsedStayingListResult 
   const emailIdx = findCol(/\b(email|e-mail)\b/i);
   const regoIdx = findCol(/\b(rego|registration|licen[cs]e\s*plate|vehicle)\b/i);
 
+  const groupColIdx = findCol(/\b(group|group\s*name|group\s*booking)\b/i);
+
   let cancelledBookingsSkipped = 0;
   const shortStayGuests: ParsedStayingGuestEntry[] = [];
   const annualGuests: ParsedStayingGuestEntry[] = [];
+  let activeGroupName: string | undefined;
+  let remainingGroupMembers = 0;
 
   rows.forEach((row, idx) => {
     const statusVal = statusIdx >= 0 ? (row[statusIdx] ?? '').trim() : '';
@@ -958,9 +1110,31 @@ function parseTabularStayingList(rep: SavedReportFile): ParsedStayingListResult 
       return;
     }
 
-    const site = (siteIdx >= 0 ? row[siteIdx] : '')?.trim() || 'Assigned Site';
+    const rawSiteCell = (siteIdx >= 0 ? row[siteIdx] : '')?.trim() || '';
+    const rawNameCell = (guestIdx >= 0 ? row[guestIdx] : '')?.trim() || '';
+
+    // Detect NewBook Group Booking summary wrapper rows (e.g. Site = "2 Bookings" or Guest = "Swain - Group")
+    const groupCountMatch = rawSiteCell.match(/^(\d+)\s+Bookings?$/i);
+    if (groupCountMatch) {
+      activeGroupName =
+        rawNameCell.replace(/\s*-\s*Group$/i, '').trim() || rawNameCell || 'Group Booking';
+      remainingGroupMembers = Number.parseInt(groupCountMatch[1], 10) || 0;
+      return;
+    }
+
+    const explicitGroupCol = groupColIdx >= 0 ? (row[groupColIdx] ?? '').trim() : '';
+    let rowGroupName = explicitGroupCol || undefined;
+    if (!rowGroupName && activeGroupName && remainingGroupMembers > 0) {
+      rowGroupName = activeGroupName;
+      remainingGroupMembers--;
+      if (remainingGroupMembers <= 0) {
+        activeGroupName = undefined;
+      }
+    }
+
+    const site = rawSiteCell || 'Assigned Site';
     const category = (categoryIdx >= 0 ? row[categoryIdx] : '')?.trim() || 'Powered Site';
-    const name = (guestIdx >= 0 ? row[guestIdx] : '')?.trim() || `Guest ${idx + 1}`;
+    const name = rawNameCell || `Guest ${idx + 1}`;
     const rawBookingRef = (bookingIdx >= 0 ? row[bookingIdx] : '')?.trim() || `${idx + 1}`;
     const bookingRef = rawBookingRef.startsWith('#') ? rawBookingRef : `#${rawBookingRef}`;
     const arr = (arrivalIdx >= 0 ? row[arrivalIdx] : '')?.trim() || '';
@@ -972,16 +1146,19 @@ function parseTabularStayingList(rep: SavedReportFile): ParsedStayingListResult 
     let children = 0;
     let infants = 0;
     const pets = petsIdx >= 0 ? Number.parseInt(row[petsIdx] ?? '0', 10) || 0 : 0;
+    let hasExplicitPax = false;
 
     if (adultsIdx >= 0 || childrenIdx >= 0 || infantsIdx >= 0) {
       adults = Number.parseInt(adultsIdx >= 0 ? row[adultsIdx] ?? '0' : '0', 10) || 0;
       children = Number.parseInt(childrenIdx >= 0 ? row[childrenIdx] ?? '0' : '0', 10) || 0;
       infants = Number.parseInt(infantsIdx >= 0 ? row[infantsIdx] ?? '0' : '0', 10) || 0;
       pax = Math.max(0, adults + children + infants);
+      hasExplicitPax = true;
     } else if (paxIdx >= 0) {
       const parsedPax = Number.parseInt(row[paxIdx] ?? '1', 10);
       pax = Number.isFinite(parsedPax) && parsedPax >= 0 ? parsedPax : 1;
       adults = pax;
+      hasExplicitPax = true;
     } else {
       adults = 1;
     }
@@ -1016,15 +1193,26 @@ function parseTabularStayingList(rep: SavedReportFile): ParsedStayingListResult 
       infants,
       pets,
       paxBreakdown,
+      hasExplicitPax,
       mobilePhone,
       phone,
       email,
       carRego,
       isAnnual,
       isWaitlist,
+      groupName: rowGroupName,
       stayDates,
       followUpNeeded: false,
-      note: buildPaxBreakdownNote(adults, children, infants, pets, category, isAnnual, isWaitlist),
+      note: buildPaxBreakdownNote(
+        adults,
+        children,
+        infants,
+        pets,
+        category,
+        isAnnual,
+        isWaitlist,
+        rowGroupName
+      ),
     };
 
     if (isAnnual) {
@@ -1043,65 +1231,198 @@ function parseTabularStayingList(rep: SavedReportFile): ParsedStayingListResult 
   );
 }
 
-function parseNewBookTabularPdfStayingList(rep: SavedReportFile): ParsedStayingListResult | null {
-  const rawText = rep.contentText ?? '';
-  if (!/#\d{4,}\b/.test(rawText)) {
-    return null;
-  }
+const TABULAR_DATE_TOKEN =
+  '(?:\\d{1,2}\\s+[A-Za-z]{3,9}\\s+20\\d{2}|\\d{1,2}\\/\\d{1,2}\\/20\\d{2})';
+const TABULAR_TIME_CAPTURE = '(?:\\s+(\\d{1,2}:\\d{2}(?:\\s*[AP]M)?))?';
+const TABULAR_RECORD_DATE_RE = new RegExp(
+  `^#(\\d{3,})\\s+(.+?)\\s+(${TABULAR_DATE_TOKEN})${TABULAR_TIME_CAPTURE}\\s+(?:[-–—]\\s*)?(${TABULAR_DATE_TOKEN})${TABULAR_TIME_CAPTURE}(.*)$`,
+  'i'
+);
 
-  const resolvedDate = extractStayingListReportDateIso(rawText, rep.reportDate);
+const TABULAR_SITE_SPLIT_RE =
+  /^(.+?)\s+((?:Waitlist\s*-\s*[A-Za-z0-9\s\-/&']+?|The\s+Cabin\s+By\s+The\s+Sea(?:\s+Cabin)?|Powered\s+Sites?(?:\s+[A-Za-z0-9]+(?:\s+[A-Za-z])?(?:\s*-\s*[A-Za-z0-9\s]+)?)?|Unpowered\s+Sites?(?:\s+[A-Za-z0-9]+(?:\s+[A-Za-z])?(?:\s*-\s*[A-Za-z0-9\s]+)?)?|Annual\s+Sites?(?:\s+[A-Za-z0-9]+(?:\s+[A-Za-z])?(?:\s*-\s*[A-Za-z0-9\s]+)?)?|Ensuite\s+Sites?(?:\s+[A-Za-z0-9]+(?:\s+[A-Za-z])?(?:\s*-\s*[A-Za-z0-9\s]+)?)?|Camp\s*Sites?(?:\s+[A-Za-z0-9]+(?:\s+[A-Za-z])?(?:\s*-\s*[A-Za-z0-9\s]+)?)?|Tent\s+Sites?(?:\s+[A-Za-z0-9]+(?:\s+[A-Za-z])?(?:\s*-\s*[A-Za-z0-9\s]+)?)?|Caravan\s+Sites?(?:\s+[A-Za-z0-9]+(?:\s+[A-Za-z])?(?:\s*-\s*[A-Za-z0-9\s]+)?)?|Deluxe\s+Cabins?(?:\s+[A-Za-z0-9-]+)?|Park\s+Cabins?(?:\s+[A-Za-z0-9-]+)?|Cabins?(?:\s+[A-Za-z0-9-]+)?|Villas?(?:\s+[A-Za-z0-9-]+)?|Site\s+[A-Za-z0-9]+(?:\s+[A-Za-z])?(?:\s*-\s*[A-Za-z0-9\s]+)?))$/i;
+
+interface AssembledTabularRow {
+  section: string;
+  text: string;
+}
+
+/**
+ * Collects multi-line wrapped `#NNNN` records from NewBook tabular PDFs
+ * (such as `Staying_List.pdf`, `Bookings_List.pdf`, `Checked_In_List.pdf`),
+ * cleanly handling guest names and site labels that wrap across 2-4 PDF lines
+ * (e.g. `Stacey & Hayden\nCarpenter` or `Unpowered Sites 52 -\nMH`).
+ */
+function assembleNewBookTabularPdfRows(rawText: string): AssembledTabularRow[] {
   const lines = rawText.split(/\r?\n/);
+  const assembled: AssembledTabularRow[] = [];
   let currentSection = 'Powered Site';
-  let cancelledBookingsSkipped = 0;
-  const shortStayGuests: ParsedStayingGuestEntry[] = [];
-  const annualGuests: ParsedStayingGuestEntry[] = [];
+  let currentRecordParts: string[] | null = null;
+  let currentRecordSection = currentSection;
 
-  const rowStartRe =
-    /^#(\d{4,})\s+(.+?)\s+((?:Waitlist\s*-\s*[A-Za-z\s]+|Powered\s+Sites?|Unpowered\s+Sites?|Annual\s+Sites?|Ensuite\s+Sites?|Cabins?|Villa|Site)\s*[A-Za-z0-9-]*)\s+(\d{1,2}\s+[A-Za-z]{3,9}\s+20\d{2})(?:\s+\d{1,2}:\d{2})?\s+(?:-\s*)?(\d{1,2}\s+[A-Za-z]{3,9}\s+20\d{2})(?:\s+\d{1,2}:\d{2})?(.*)$/i;
+  const flush = () => {
+    if (currentRecordParts && currentRecordParts.length > 0) {
+      assembled.push({
+        section: currentRecordSection,
+        text: currentRecordParts.join(' ').replace(/\s+/g, ' ').trim(),
+      });
+    }
+    currentRecordParts = null;
+  };
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]?.trim() ?? '';
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
     if (!line) continue;
 
-    const secMatch = line.match(/^([A-Za-z][A-Za-z0-9\s\-/]+?)\s*\((\d+)\)$/);
+    // Page markers, footers, and column headers terminate an open row
+    if (
+      /^---\s*Page\b/i.test(line) ||
+      /^Printed\s+\d/i.test(line) ||
+      /^Page\s+\d+\s+of\s+\d+/i.test(line) ||
+      /^Total\b/i.test(line) ||
+      /^(?:Booking|Ref)\s+Guest\s+Site\b/i.test(line) ||
+      /^Booking\s+ID\s+Booking\s+Name\b/i.test(line) ||
+      /^No\s+Bookings\s+were\s+found\b/i.test(line) ||
+      /^Bridport\s+Seaside\s+Caravan\s+Park$/i.test(line) ||
+      /^(?:Bookings\s+)?Stay(?:ing)?\s+List$/i.test(line) ||
+      /^(?:Bookings|Checked\s+In|Checked\s+Out|Due\s+to\s+Depart|Arrivals?|Departures?)\s+List\b/i.test(
+        line
+      ) ||
+      /^For\s+\d{1,2}\s+[A-Za-z]{3,9}\s+20\d{2}/i.test(line)
+    ) {
+      flush();
+      continue;
+    }
+
+    // Section headers such as "Powered Site (13)", "Unpowered Sites (5)", "Annual Site (50)", "Waitlist - Annual (3)"
+    const secMatch = line.match(/^([A-Za-z][A-Za-z0-9\s\-/&']+?)\s*\((\d+)\)$/);
     if (
       secMatch &&
       !/^(Children|Infants|Payment|Page|Printed|Between)\b/i.test(line) &&
       !/mobile|email|phone|work|home/i.test(line)
     ) {
+      flush();
       currentSection = secMatch[1].trim();
       continue;
     }
 
-    const m = line.match(rowStartRe);
+    if (/^#\d{3,}\b/.test(line)) {
+      flush();
+      currentRecordParts = [line];
+      currentRecordSection = currentSection;
+      continue;
+    }
+
+    if (currentRecordParts) {
+      currentRecordParts.push(line);
+    }
+  }
+
+  flush();
+  return assembled;
+}
+
+function splitGuestAndSite(
+  beforeDates: string,
+  fallbackSection: string
+): { guestName: string; site: string; category: string } | null {
+  const cleaned = beforeDates.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return null;
+
+  const siteMatch = cleaned.match(TABULAR_SITE_SPLIT_RE);
+  if (siteMatch) {
+    const guestName = siteMatch[1].trim();
+    const site = siteMatch[2].trim();
+    let category = fallbackSection;
+    if (/^Waitlist\b/i.test(site)) category = 'Waitlist - Annual';
+    else if (/^Annual\b/i.test(site)) category = 'Annual Site';
+    else if (/^Unpowered\b/i.test(site)) category = 'Unpowered Sites';
+    else if (/^Powered\b/i.test(site)) category = 'Powered Site';
+    else if (/cabin|villa/i.test(site)) category = 'Cabin';
+    return { guestName, site, category };
+  }
+
+  // Fallback when a section-grouped Stay List prints only the numeric site code (e.g. "52 - MH", "185 A", "209B", or "132")
+  const shortCodeMatch = cleaned.match(
+    /^(.+?)\s+(\d{1,3}(?:\s*[A-Z])?(?:\s*-\s*(?:MH|walk\s+to|[A-Z]{1,4}))?)$/i
+  );
+  if (shortCodeMatch) {
+    const guestName = shortCodeMatch[1].trim();
+    const siteCode = shortCodeMatch[2].trim();
+    const prefix = fallbackSection && !/^Site$/i.test(fallbackSection) ? fallbackSection : 'Site';
+    return {
+      guestName,
+      site: `${prefix} ${siteCode}`.replace(/\s+/g, ' ').trim(),
+      category: fallbackSection || 'Powered Site',
+    };
+  }
+
+  return null;
+}
+
+function parseNewBookTabularPdfStayingList(rep: SavedReportFile): ParsedStayingListResult | null {
+  const rawText = rep.contentText ?? '';
+  if (!/#\d{3,}\b/.test(rawText)) {
+    return null;
+  }
+
+  const resolvedDate = extractStayingListReportDateIso(rawText, rep.reportDate);
+  const rows = assembleNewBookTabularPdfRows(rawText);
+  if (rows.length === 0) {
+    return null;
+  }
+
+  let cancelledBookingsSkipped = 0;
+  const shortStayGuests: ParsedStayingGuestEntry[] = [];
+  const annualGuests: ParsedStayingGuestEntry[] = [];
+  let activeGroupName: string | undefined;
+  let remainingGroupMembers = 0;
+
+  for (const row of rows) {
+    const m = row.text.match(TABULAR_RECORD_DATE_RE);
     if (!m) continue;
 
     const bookingNum = m[1];
-    const guestName = m[2].trim();
-    const site = m[3].trim();
-    const arrDate = cleanShortDate(m[4]);
+    const beforeDates = m[2].trim();
+    const arrDate = cleanShortDate(m[3]);
     const depDate = cleanShortDate(m[5]);
-    let tail = m[6]?.trim() ?? '';
+    const tail = m[7]?.trim() ?? '';
 
-    // Consume any wrapped contact/pax continuation lines before next #booking or page header
-    while (i + 1 < lines.length) {
-      const peek = lines[i + 1]?.trim() ?? '';
-      if (
-        !peek ||
-        peek.startsWith('#') ||
-        /^---\s*Page\b/i.test(peek) ||
-        /^Printed\s+\d/i.test(peek) ||
-        /^([A-Za-z][A-Za-z0-9\s\-/]+?)\s*\((\d+)\)$/.test(peek)
-      ) {
-        break;
+    const isCancelled = /\bcancelled\b/i.test(tail);
+
+    // Group Booking summary wrapper row (e.g. `#2741 Swain Dec/Jan 26/27 - Group 2 Bookings 27 Dec 2026 ...`)
+    // Do NOT add the parent wrapper as a fake site; tag the next N child bookings with `groupName`.
+    const groupHeaderMatch = beforeDates.match(/^(.+?)\s+(\d+)\s+Bookings?$/i);
+    if (groupHeaderMatch) {
+      if (isCancelled) {
+        activeGroupName = undefined;
+        remainingGroupMembers = 0;
+      } else {
+        activeGroupName = cleanNewBookGroupLabel(groupHeaderMatch[1]);
+        remainingGroupMembers = Number.parseInt(groupHeaderMatch[2], 10) || 0;
       }
-      tail = `${tail} ${peek}`.trim();
-      i++;
+      continue;
     }
 
-    if (/\bcancelled\b/i.test(tail)) {
+    if (isCancelled) {
+      if (remainingGroupMembers > 0) {
+        remainingGroupMembers--;
+        if (remainingGroupMembers <= 0) activeGroupName = undefined;
+      }
       cancelledBookingsSkipped++;
       continue;
+    }
+
+    const split = splitGuestAndSite(beforeDates, row.section);
+    if (!split) continue;
+
+    let rowGroupName: string | undefined;
+    if (activeGroupName && remainingGroupMembers > 0) {
+      rowGroupName = activeGroupName;
+      remainingGroupMembers--;
+      if (remainingGroupMembers <= 0) {
+        activeGroupName = undefined;
+      }
     }
 
     const emailMatches = tail.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) ?? [];
@@ -1122,55 +1443,92 @@ function parseNewBookTabularPdfStayingList(rep: SavedReportFile): ParsedStayingL
     const adultsLabeled = tail.match(/\bAdults?\s*:?\s*(\d+)/i);
     const childrenLabeled = tail.match(/\bChild(?:ren)?\s*:?\s*(\d+)/i);
     const infantsLabeled = tail.match(/\bInfants?\s*:?\s*(\d+)/i);
+    const petsLabeled = tail.match(/\bPets?\s*:?\s*(\d+)/i);
+    const slashPaxMatch = tail.match(/(?:^|\s)(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{1,2}))?(?:\s|$)/);
+    const shortPaxMatch = tail.match(/\b(\d{1,2})A(?:\s+(\d{1,2})C)?(?:\s+(\d{1,2})I)?\b/i);
 
     let adults = 0;
     let children = 0;
     let infants = 0;
+    const pets = petsLabeled ? Number.parseInt(petsLabeled[1], 10) : 0;
+    let hasExplicitPax = false;
+
     if (adultsLabeled || childrenLabeled || infantsLabeled) {
       adults = adultsLabeled ? Number.parseInt(adultsLabeled[1], 10) : 0;
       children = childrenLabeled ? Number.parseInt(childrenLabeled[1], 10) : 0;
       infants = infantsLabeled ? Number.parseInt(infantsLabeled[1], 10) : 0;
+      hasExplicitPax = true;
+    } else if (slashPaxMatch) {
+      adults = Number.parseInt(slashPaxMatch[1], 10) || 0;
+      children = Number.parseInt(slashPaxMatch[2], 10) || 0;
+      infants = slashPaxMatch[3] ? Number.parseInt(slashPaxMatch[3], 10) || 0 : 0;
+      hasExplicitPax = true;
+    } else if (shortPaxMatch) {
+      adults = Number.parseInt(shortPaxMatch[1], 10) || 0;
+      children = shortPaxMatch[2] ? Number.parseInt(shortPaxMatch[2], 10) || 0 : 0;
+      infants = shortPaxMatch[3] ? Number.parseInt(shortPaxMatch[3], 10) || 0 : 0;
+      hasExplicitPax = true;
     } else {
       const strippedContacts = tail
         .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, ' ')
         .replace(/(?:\+?61\s*0?[23478]|0[23478])(?:[\s()-]*\d){8}\b/g, ' ')
-        .replace(/\$[\d,.]+/g, ' ');
+        .replace(/\$[\d,.]+/g, ' ')
+        .replace(/\b(?:DR|CR)\b/g, ' ');
       const smallNums = (strippedContacts.match(/\b([0-9]|1[0-9])\b/g) ?? []).map((n) =>
         Number.parseInt(n, 10)
       );
-      adults = smallNums[0] ?? 1;
-      children = smallNums[1] ?? 0;
-      infants = smallNums[2] ?? 0;
+      if (smallNums.length >= 2) {
+        adults = smallNums[0] ?? 1;
+        children = smallNums[1] ?? 0;
+        infants = smallNums[2] ?? 0;
+        hasExplicitPax = true;
+      } else {
+        adults = 1;
+        children = 0;
+        infants = 0;
+        hasExplicitPax = false;
+      }
     }
 
     const pax = Math.max(1, adults + children + infants);
-    const combinedClass = `${currentSection} ${site}`;
+    const combinedClass = `${row.section} ${split.category} ${split.site}`;
     const isWaitlist = /\bwait\s*-?\s*list\b|\bwaiting\s+list\b/i.test(combinedClass);
     const isAnnual = /\bannual\b|\bpermanent\b/i.test(combinedClass);
-    const siteGroup = classifyStayingSiteGroup(currentSection, site, isAnnual, isWaitlist);
-    const paxBreakdown = buildPaxBreakdownLabel(adults || pax, children, infants, 0);
+    const siteGroup = classifyStayingSiteGroup(split.category, split.site, isAnnual, isWaitlist);
+    const paxBreakdown = buildPaxBreakdownLabel(adults || pax, children, infants, pets);
 
     const entry: ParsedStayingGuestEntry = {
       id: `gst-${bookingNum}`,
       bookingRef: `#${bookingNum}`,
-      name: guestName,
-      site,
-      category: currentSection,
+      name: split.guestName,
+      site: split.site,
+      category: split.category,
       siteGroup,
       guestsCount: pax,
       adults: adults || pax,
       children,
       infants,
-      pets: 0,
+      pets,
       paxBreakdown,
+      hasExplicitPax,
       mobilePhone: dedupeContactList(mobiles),
       phone: dedupeContactList(landlines),
       email: dedupeContactList(emailMatches),
       isAnnual,
       isWaitlist,
+      groupName: rowGroupName,
       stayDates: `${arrDate} – ${depDate}`,
       followUpNeeded: false,
-      note: buildPaxBreakdownNote(adults || pax, children, infants, 0, currentSection, isAnnual, isWaitlist),
+      note: buildPaxBreakdownNote(
+        adults || pax,
+        children,
+        infants,
+        pets,
+        split.category,
+        isAnnual,
+        isWaitlist,
+        rowGroupName
+      ),
     };
 
     if (isAnnual) {
@@ -1189,40 +1547,280 @@ function parseNewBookTabularPdfStayingList(rep: SavedReportFile): ParsedStayingL
   );
 }
 
+function parseSingleStayingReport(rep: SavedReportFile): ParsedStayingListResult | null {
+  const pdfParsed = parseNewBookPdfStayingList(rep);
+  if (pdfParsed) return pdfParsed;
+
+  const pdfTabularParsed = parseNewBookTabularPdfStayingList(rep);
+  if (pdfTabularParsed) return pdfTabularParsed;
+
+  const tabularParsed = parseTabularStayingList(rep);
+  if (tabularParsed) return tabularParsed;
+
+  return null;
+}
+
+function normalizeCrossRefName(name: string): string {
+  return (name ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function normalizeCrossRefSite(site: string): string {
+  const s = (site ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const numMatch = s.match(/\b0*(\d+)(?:\s*([a-z]))?(?![a-z0-9])/);
+  if (numMatch && !/\bwait\s*list\b/i.test(s)) {
+    const isAnnual = /\bannual\b/.test(s);
+    const isCabin = /\bcabin\b/.test(s);
+    const suffix = numMatch[2] && !/^(?:m|v)$/.test(numMatch[2]) ? numMatch[2] : '';
+    return `${isAnnual ? 'annual' : isCabin ? 'cabin' : 'site'}:${numMatch[1]}${suffix}`;
+  }
+  return s;
+}
+
+function mergeContactValues(primary?: string, reference?: string): string | undefined {
+  const items: string[] = [];
+  if (primary) items.push(...primary.split(',').map((s) => s.trim()));
+  if (reference) items.push(...reference.split(',').map((s) => s.trim()));
+  return dedupeContactList(items);
+}
+
 /**
- * Deterministically parses the latest active `Stay list.pdf` / `Bookings_Staying_List` report
- * (PDF, CSV, or XLSX) so that:
- *   - Potential Total Guests = all active guests on the Stay List
- *   - In-House Guests        = Stay List total minus the annual guests in that list
- *   - Potential Onsite       = Powered/Unpowered + physical Annual Sites (strictly excluding Waitlist)
+ * Cross-references guest contact details (Mobile Phone, Phone, Email, Car Rego — plus
+ * Adult/Child/Infant pax counts ONLY when omitted on the Staying List) from
+ * `Bookings_Staying_List.pdf` onto the authoritative `Staying_List` guest roster.
+ * Never adds, drops, or replaces sites/guests/group bookings from `Staying_List`.
  */
-export function parseBookingsStayingListFromReports(
-  reports: SavedReportFile[]
-): ParsedStayingListResult | null {
-  const stayingReports = reports.filter(isBookingsStayingListReport);
-  if (stayingReports.length === 0) {
-    return null;
+export function enrichStayingListWithContactReference(
+  primary: ParsedStayingListResult,
+  contactRef: ParsedStayingListResult
+): ParsedStayingListResult {
+  const byBookingDigits = new Map<string, ParsedStayingGuestEntry>();
+  const bySiteAndName = new Map<string, ParsedStayingGuestEntry>();
+  const byNameUnique = new Map<string, ParsedStayingGuestEntry | 'AMBIGUOUS'>();
+
+  for (const ref of contactRef.guests) {
+    const digits = ref.bookingRef.replace(/\D/g, '');
+    if (digits && !byBookingDigits.has(digits)) {
+      byBookingDigits.set(digits, ref);
+    }
+
+    const nameKey = normalizeCrossRefName(ref.name);
+    const siteKey = normalizeCrossRefSite(ref.site);
+    if (nameKey && siteKey) {
+      const composite = `${siteKey}::${nameKey}`;
+      if (!bySiteAndName.has(composite)) {
+        bySiteAndName.set(composite, ref);
+      }
+    }
+    if (nameKey) {
+      if (!byNameUnique.has(nameKey)) {
+        byNameUnique.set(nameKey, ref);
+      } else {
+        byNameUnique.set(nameKey, 'AMBIGUOUS');
+      }
+    }
   }
 
-  for (const rep of stayingReports) {
-    const pdfParsed = parseNewBookPdfStayingList(rep);
-    if (pdfParsed) return pdfParsed;
+  let matchedCount = 0;
+  const shortStayGuests: ParsedStayingGuestEntry[] = [];
+  const annualGuests: ParsedStayingGuestEntry[] = [];
 
-    const pdfTabularParsed = parseNewBookTabularPdfStayingList(rep);
-    if (pdfTabularParsed) return pdfTabularParsed;
+  for (const g of primary.guests) {
+    const digits = g.bookingRef.replace(/\D/g, '');
+    const nameKey = normalizeCrossRefName(g.name);
+    const siteKey = normalizeCrossRefSite(g.site);
+    const uniqueNameCandidate = nameKey ? byNameUnique.get(nameKey) : undefined;
 
-    const tabularParsed = parseTabularStayingList(rep);
-    if (tabularParsed) return tabularParsed;
+    const ref =
+      (digits ? byBookingDigits.get(digits) : undefined) ??
+      (siteKey && nameKey ? bySiteAndName.get(`${siteKey}::${nameKey}`) : undefined) ??
+      (uniqueNameCandidate && uniqueNameCandidate !== 'AMBIGUOUS'
+        ? uniqueNameCandidate
+        : undefined);
+
+    let enriched = g;
+    if (ref) {
+      const nextMobile = mergeContactValues(g.mobilePhone, ref.mobilePhone);
+      const nextPhone = mergeContactValues(g.phone, ref.phone);
+      const nextEmail = mergeContactValues(g.email, ref.email);
+      const nextRego = mergeContactValues(g.carRego, ref.carRego);
+
+      const shouldEnrichPax = !g.hasExplicitPax && Boolean(ref.hasExplicitPax);
+      const nextAdults = shouldEnrichPax ? ref.adults : g.adults;
+      const nextChildren = shouldEnrichPax ? ref.children : g.children;
+      const nextInfants = shouldEnrichPax ? ref.infants : g.infants;
+      const nextPets = shouldEnrichPax ? ref.pets : g.pets;
+      const nextGuestsCount = shouldEnrichPax ? ref.guestsCount : g.guestsCount;
+      const nextPaxBreakdown = shouldEnrichPax
+        ? buildPaxBreakdownLabel(nextAdults, nextChildren, nextInfants, nextPets)
+        : g.paxBreakdown;
+      const nextNote = shouldEnrichPax
+        ? buildPaxBreakdownNote(
+            nextAdults,
+            nextChildren,
+            nextInfants,
+            nextPets,
+            g.category,
+            g.isAnnual,
+            g.isWaitlist,
+            g.groupName
+          )
+        : g.note;
+
+      if (
+        nextMobile ||
+        nextPhone ||
+        nextEmail ||
+        nextRego ||
+        shouldEnrichPax
+      ) {
+        matchedCount++;
+      }
+
+      enriched = {
+        ...g,
+        adults: nextAdults,
+        children: nextChildren,
+        infants: nextInfants,
+        pets: nextPets,
+        guestsCount: nextGuestsCount,
+        paxBreakdown: nextPaxBreakdown,
+        hasExplicitPax: g.hasExplicitPax || ref.hasExplicitPax,
+        mobilePhone: nextMobile,
+        phone: nextPhone,
+        email: nextEmail,
+        carRego: nextRego,
+        note: nextNote,
+      };
+    }
+
+    if (enriched.isAnnual) {
+      annualGuests.push(enriched);
+    } else {
+      shortStayGuests.push(enriched);
+    }
+  }
+
+  const rebuilt = finalizeStayingResult(
+    {
+      id: primary.sourceReportId,
+      fileName: primary.sourceFileName,
+      reportDate: primary.reportDate,
+    } as SavedReportFile,
+    primary.reportDate,
+    shortStayGuests,
+    annualGuests,
+    primary.cancelledBookingsSkipped
+  );
+
+  if (!rebuilt) {
+    return {
+      ...primary,
+      contactReferenceSourceName: contactRef.sourceFileName,
+      contactCrossRefMatchedCount: matchedCount,
+      usingFallbackBookingsStayingList: false,
+    };
+  }
+
+  return {
+    ...rebuilt,
+    contactReferenceSourceName: contactRef.sourceFileName,
+    contactCrossRefMatchedCount: matchedCount,
+    usingFallbackBookingsStayingList: false,
+  };
+}
+
+function sortStayingCandidatesNewestFirst(list: SavedReportFile[]): SavedReportFile[] {
+  return [...list]
+    .map((rep) => {
+      const rawText = rep.contentText ?? '';
+      return {
+        ...rep,
+        reportDate: extractStayingListReportDateIso(rawText, rep.reportDate),
+        sourceTimestamp: extractPrintedTimestampIso(rawText, rep.sourceTimestamp ?? rep.updatedAt),
+      };
+    })
+    .sort((a, b) => {
+      const dateCmp = b.reportDate.localeCompare(a.reportDate);
+      if (dateCmp !== 0) return dateCmp;
+      const tsA = Date.parse(a.sourceTimestamp ?? a.updatedAt) || 0;
+      const tsB = Date.parse(b.sourceTimestamp ?? b.updatedAt) || 0;
+      if (tsB !== tsA) return tsB - tsA;
+      return b.updatedAt.localeCompare(a.updatedAt);
+    });
+}
+
+function resolveStayingAndContactReports(reports: SavedReportFile[]): ParsedStayingListResult | null {
+  const primaryCandidates = sortStayingCandidatesNewestFirst(
+    reports.filter(isPrimaryStayingListReport)
+  );
+  const contactRefCandidates = sortStayingCandidatesNewestFirst(
+    reports.filter(isBookingsStayingListReferenceReport)
+  );
+
+  let primaryResult: ParsedStayingListResult | null = null;
+  for (const rep of primaryCandidates) {
+    const parsed = parseSingleStayingReport(rep);
+    if (parsed) {
+      primaryResult = parsed;
+      break;
+    }
+  }
+
+  let contactRefResult: ParsedStayingListResult | null = null;
+  for (const rep of contactRefCandidates) {
+    const parsed = parseSingleStayingReport(rep);
+    if (parsed) {
+      contactRefResult = parsed;
+      break;
+    }
+  }
+
+  // Primary path: Staying List is the authoritative guest/site/group roster,
+  // cross-referenced against Bookings_Staying_List for Mobile Phone, Phone, and Email.
+  if (primaryResult) {
+    if (contactRefResult) {
+      return enrichStayingListWithContactReference(primaryResult, contactRefResult);
+    }
+    return {
+      ...primaryResult,
+      contactReferenceSourceName: null,
+      contactCrossRefMatchedCount: 0,
+      usingFallbackBookingsStayingList: false,
+    };
+  }
+
+  // Fallback only when no Staying List has been synced/uploaded yet
+  if (contactRefResult) {
+    return {
+      ...contactRefResult,
+      contactReferenceSourceName: contactRefResult.sourceFileName,
+      contactCrossRefMatchedCount: contactRefResult.guests.length,
+      usingFallbackBookingsStayingList: true,
+    };
   }
 
   return null;
 }
 
 /**
- * Resolves the latest `Stay list.pdf` / `Bookings_Staying_List` for a property strictly from
- * `pms-reports` (07:00 / 12:00 / 16:00 emailed reports and Reports Directory uploads).
- * Never falls back to Knowledge Library / Google Drive archive copies so stale reference files
- * cannot override or impersonate today's emailed Stay List.
+ * Deterministically parses the authoritative `Staying_List` / `Stay list` report (including
+ * all Group Bookings) and cross-references `Bookings_Staying_List` strictly for guest
+ * Mobile Phone, Phone, and Email contacts.
+ */
+export function parseBookingsStayingListFromReports(
+  reports: SavedReportFile[]
+): ParsedStayingListResult | null {
+  return resolveStayingAndContactReports(reports);
+}
+
+/**
+ * Resolves the latest `Staying_List` (authoritative roster) and `Bookings_Staying_List`
+ * (contact cross-reference) for a property strictly from `pms-reports` (07:00 / 12:00 / 16:00
+ * emailed reports and Reports Directory uploads).
+ * Never falls back to Knowledge Library / Google Drive archive copies.
  */
 export function resolveStayingListForPropertySync(
   propertyId: PropertyId,
@@ -1247,83 +1845,457 @@ export function resolveStayingListForPropertySync(
     // Ignore transient directory scan error when providedReports are present
   }
 
-  const candidates: SavedReportFile[] = [];
-  for (const rep of mergedById.values()) {
-    if (isBookingsStayingListReport(rep)) {
-      const rawText = rep.contentText ?? '';
-      const enrichedDate = extractStayingListReportDateIso(rawText, rep.reportDate);
-      const enrichedTimestamp = extractPrintedTimestampIso(
-        rawText,
-        rep.sourceTimestamp ?? rep.updatedAt
-      );
-      candidates.push({
-        ...rep,
-        reportDate: enrichedDate,
-        sourceTimestamp: enrichedTimestamp,
-      });
-    }
+  return resolveStayingAndContactReports(Array.from(mergedById.values()));
+}
+
+function cleanNewBookGroupLabel(raw: string): string {
+  const cleaned = raw
+    .replace(/(?:\s*-\s*(?:Group|Split))+$/gi, '')
+    .replace(/\s+Group$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || raw.trim() || 'Group Booking';
+}
+
+function parseTabularMovementReportRows(rep: SavedReportFile): ParsedMovementRecord[] {
+  const text = rep.contentText ?? '';
+  if (!text || !/#\d{3,}\b/.test(text)) {
+    return [];
   }
 
-  if (candidates.length === 0) {
+  const rows = assembleNewBookTabularPdfRows(text);
+  const parsed: ParsedMovementRecord[] = [];
+  let activeGroupName: string | undefined;
+  let remainingGroupMembers = 0;
+
+  for (const row of rows) {
+    const m = row.text.match(TABULAR_RECORD_DATE_RE);
+    if (!m) continue;
+
+    const bookingNum = m[1];
+    const beforeDates = m[2].trim();
+    const tail = m[7]?.trim() ?? '';
+    const isCancelled = /\bcancelled\b/i.test(tail);
+
+    // Group Booking summary wrapper row (e.g. "#2741 Swain Dec/Jan 26/27 - Group 2 Bookings ...")
+    const groupHeaderMatch = beforeDates.match(/^(.+?)\s+(\d+)\s+Bookings?$/i);
+    if (groupHeaderMatch) {
+      if (isCancelled) {
+        activeGroupName = undefined;
+        remainingGroupMembers = 0;
+      } else {
+        activeGroupName = cleanNewBookGroupLabel(groupHeaderMatch[1]);
+        remainingGroupMembers = Number.parseInt(groupHeaderMatch[2], 10) || 0;
+      }
+      continue;
+    }
+
+    if (isCancelled) {
+      if (remainingGroupMembers > 0) {
+        remainingGroupMembers--;
+        if (remainingGroupMembers <= 0) activeGroupName = undefined;
+      }
+      continue;
+    }
+
+    const split = splitGuestAndSite(beforeDates, row.section);
+    if (!split) continue;
+
+    let rowGroupName: string | undefined;
+    if (activeGroupName && remainingGroupMembers > 0) {
+      rowGroupName = activeGroupName;
+      remainingGroupMembers--;
+      if (remainingGroupMembers <= 0) {
+        activeGroupName = undefined;
+      }
+    }
+
+    let guestName = split.guestName;
+    if (/^no\s+guest\s+data$/i.test(guestName) && rowGroupName) {
+      guestName = `No Guest Data (${rowGroupName})`;
+    }
+
+    const balanceMatch = tail.match(/(\$[\d,]+(?:\.\d{2})?\s*(?:DR|CR))/i);
+
+    parsed.push({
+      bookingRef: `#${bookingNum}`,
+      guestName,
+      site: split.site,
+      arrivalDateLabel: cleanShortDate(m[3]),
+      arrivalTime: m[4]?.trim() || undefined,
+      departureDateLabel: cleanShortDate(m[5]),
+      departureTime: m[6]?.trim() || undefined,
+      balanceLabel: balanceMatch ? balanceMatch[1].replace(/\s+/g, ' ').trim() : undefined,
+      statusLabel: tail || undefined,
+      groupName: rowGroupName,
+    });
+  }
+
+  return parsed;
+}
+
+function shortDateLabelToIso(label?: string): string | null {
+  if (!label) return null;
+  const m = label.trim().match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(20\d{2})$/);
+  if (!m) return null;
+  const mon = MONTH_MAP[m[2].toLowerCase()];
+  if (!mon) return null;
+  return `${m[3]}-${mon}-${m[1].padStart(2, '0')}`;
+}
+
+function buildArrivalNoteFromMovement(
+  rec: ParsedMovementRecord,
+  reportDateIso: string
+): string {
+  const parts: string[] = [];
+  if (rec.balanceLabel) {
+    const drMatch = rec.balanceLabel.match(/^\$([\d,]+(?:\.\d{2})?)\s*DR$/i);
+    if (drMatch) {
+      const amount = Number.parseFloat(drMatch[1].replace(/,/g, ''));
+      if (Number.isFinite(amount) && amount > 0) {
+        parts.push(`Balance owing: $${drMatch[1]}`);
+      }
+    }
+  }
+  if (rec.groupName) {
+    parts.push(`Group: ${rec.groupName}`);
+  }
+  const arrivalIso = shortDateLabelToIso(rec.arrivalDateLabel);
+  if (arrivalIso && reportDateIso && arrivalIso !== reportDateIso && rec.arrivalDateLabel) {
+    parts.push(`Scheduled arrival ${rec.arrivalDateLabel}`);
+  }
+  return parts.join(' · ');
+}
+
+/**
+ * Deterministically parses all daily arrivals & departures from NewBook's four daily movement
+ * reports (`Bookings_List`, `Checked_In_List`, `Checked_Out_List`, `Due_to_Depart_List`),
+ * preventing LLM array truncation from dropping arrivals, departures, or same-day turnovers.
+ */
+export function parseDailyMovementsFromReports(
+  reports: SavedReportFile[]
+): ParsedDailyMovementsResult | null {
+  const checkedInCandidates = sortStayingCandidatesNewestFirst(
+    reports.filter(isCheckedInListReport)
+  );
+  const pendingArrivalsCandidates = sortStayingCandidatesNewestFirst(
+    reports.filter(isPendingArrivalsReport)
+  );
+  const checkedOutCandidates = sortStayingCandidatesNewestFirst(
+    reports.filter(isCheckedOutListReport)
+  );
+  const dueToDepartCandidates = sortStayingCandidatesNewestFirst(
+    reports.filter(isDueToDepartReport)
+  );
+
+  const latestCheckedIn = checkedInCandidates[0] ?? null;
+  const latestPendingArrivals = pendingArrivalsCandidates[0] ?? null;
+  const latestCheckedOut = checkedOutCandidates[0] ?? null;
+  const latestDueToDepart = dueToDepartCandidates[0] ?? null;
+
+  const selectedRaw = [
+    latestCheckedIn,
+    latestPendingArrivals,
+    latestCheckedOut,
+    latestDueToDepart,
+  ].filter((r): r is SavedReportFile => Boolean(r));
+
+  if (selectedRaw.length === 0) {
     return null;
   }
 
-  candidates.sort((a, b) => {
-    const dateCmp = b.reportDate.localeCompare(a.reportDate);
-    if (dateCmp !== 0) return dateCmp;
-    const tsA = Date.parse(a.sourceTimestamp ?? a.updatedAt) || 0;
-    const tsB = Date.parse(b.sourceTimestamp ?? b.updatedAt) || 0;
-    if (tsB !== tsA) return tsB - tsA;
-    return b.updatedAt.localeCompare(a.updatedAt);
-  });
+  // Align to the newest movement report date so stale previous-day lists cannot mix into today
+  const latestDate = selectedRaw
+    .map((r) => r.reportDate)
+    .sort((a, b) => b.localeCompare(a))[0];
 
-  for (const rep of candidates) {
-    const pdfParsed = parseNewBookPdfStayingList(rep);
-    if (pdfParsed) return pdfParsed;
+  const activeCheckedIn =
+    latestCheckedIn && latestCheckedIn.reportDate === latestDate ? latestCheckedIn : null;
+  const activePendingArrivals =
+    latestPendingArrivals && latestPendingArrivals.reportDate === latestDate
+      ? latestPendingArrivals
+      : null;
+  const activeCheckedOut =
+    latestCheckedOut && latestCheckedOut.reportDate === latestDate ? latestCheckedOut : null;
+  const activeDueToDepart =
+    latestDueToDepart && latestDueToDepart.reportDate === latestDate ? latestDueToDepart : null;
 
-    const pdfTabularParsed = parseNewBookTabularPdfStayingList(rep);
-    if (pdfTabularParsed) return pdfTabularParsed;
+  const hasArrivalsSource = Boolean(activeCheckedIn || activePendingArrivals);
+  const hasDeparturesSource = Boolean(activeCheckedOut || activeDueToDepart);
 
-    const tabularParsed = parseTabularStayingList(rep);
-    if (tabularParsed) return tabularParsed;
+  const sourceReportNames: string[] = [];
+  for (const r of [
+    activePendingArrivals,
+    activeCheckedIn,
+    activeDueToDepart,
+    activeCheckedOut,
+  ]) {
+    if (r && !sourceReportNames.includes(r.fileName)) {
+      sourceReportNames.push(r.fileName);
+    }
   }
 
-  return null;
+  const arrivalsByDigits = new Map<string, DailyBriefingArrivalItem>();
+  const orderedPendingArrivals: DailyBriefingArrivalItem[] = [];
+  const orderedCheckedInArrivals: DailyBriefingArrivalItem[] = [];
+
+  // Parse Checked_In_List first so already-arrived bookings always take precedence over Bookings_List
+  if (activeCheckedIn) {
+    for (const rec of parseTabularMovementReportRows(activeCheckedIn)) {
+      const digits = rec.bookingRef.replace(/\D/g, '');
+      if (!digits || arrivalsByDigits.has(digits)) continue;
+      const item: DailyBriefingArrivalItem = {
+        id: `arr-${digits}`,
+        guestName: rec.guestName,
+        site: rec.site,
+        arrivalTime: rec.arrivalTime || '12:00',
+        status: 'Checked In',
+        note: buildArrivalNoteFromMovement(rec, latestDate),
+        checkedIn: true,
+      };
+      arrivalsByDigits.set(digits, item);
+      orderedCheckedInArrivals.push(item);
+    }
+  }
+
+  if (activePendingArrivals) {
+    for (const rec of parseTabularMovementReportRows(activePendingArrivals)) {
+      const digits = rec.bookingRef.replace(/\D/g, '');
+      if (!digits || arrivalsByDigits.has(digits)) continue;
+      const isArrivedInTail = /\b(?:arrived|checked[\s-]?in)\b/i.test(rec.statusLabel ?? '');
+      const item: DailyBriefingArrivalItem = {
+        id: `arr-${digits}`,
+        guestName: rec.guestName,
+        site: rec.site,
+        arrivalTime: rec.arrivalTime || '12:00',
+        status: isArrivedInTail ? 'Checked In' : 'Confirmed',
+        note: buildArrivalNoteFromMovement(rec, latestDate),
+        checkedIn: isArrivedInTail,
+      };
+      arrivalsByDigits.set(digits, item);
+      if (isArrivedInTail) {
+        orderedCheckedInArrivals.push(item);
+      } else {
+        orderedPendingArrivals.push(item);
+      }
+    }
+  }
+
+  const departuresByDigits = new Map<string, DailyBriefingDepartureItem>();
+  const orderedPendingDepartures: DailyBriefingDepartureItem[] = [];
+  const orderedCheckedOutDepartures: DailyBriefingDepartureItem[] = [];
+
+  // Parse Checked_Out_List first so already-departed bookings take precedence over Due_to_Depart_List
+  if (activeCheckedOut) {
+    for (const rec of parseTabularMovementReportRows(activeCheckedOut)) {
+      const digits = rec.bookingRef.replace(/\D/g, '');
+      if (!digits || departuresByDigits.has(digits)) continue;
+      const item: DailyBriefingDepartureItem = {
+        id: `dep-${digits}`,
+        guestName: rec.guestName,
+        site: rec.site,
+        departureTime: rec.departureTime || '10:00',
+        status: 'Checked Out',
+        checkedOut: true,
+      };
+      departuresByDigits.set(digits, item);
+      orderedCheckedOutDepartures.push(item);
+    }
+  }
+
+  if (activeDueToDepart) {
+    for (const rec of parseTabularMovementReportRows(activeDueToDepart)) {
+      const digits = rec.bookingRef.replace(/\D/g, '');
+      if (!digits || departuresByDigits.has(digits)) continue;
+      const isDepartedInTail = /\b(?:departed|checked[\s-]?out)\b/i.test(rec.statusLabel ?? '');
+      const item: DailyBriefingDepartureItem = {
+        id: `dep-${digits}`,
+        guestName: rec.guestName,
+        site: rec.site,
+        departureTime: rec.departureTime || '10:00',
+        status: isDepartedInTail ? 'Checked Out' : 'Due Out',
+        checkedOut: isDepartedInTail,
+      };
+      departuresByDigits.set(digits, item);
+      if (isDepartedInTail) {
+        orderedCheckedOutDepartures.push(item);
+      } else {
+        orderedPendingDepartures.push(item);
+      }
+    }
+  }
+
+  const arrivals = [...orderedPendingArrivals, ...orderedCheckedInArrivals];
+  const departures = [...orderedPendingDepartures, ...orderedCheckedOutDepartures];
+
+  return {
+    reportDate: latestDate,
+    hasArrivalsSource,
+    hasDeparturesSource,
+    sourceReportNames,
+    arrivals,
+    departures,
+    checkedInCount: orderedCheckedInArrivals.length,
+    pendingArrivalsCount: orderedPendingArrivals.length,
+    checkedOutCount: orderedCheckedOutDepartures.length,
+    pendingDeparturesCount: orderedPendingDepartures.length,
+  };
+}
+
+/**
+ * Resolves the latest deterministic daily arrivals & departures for a property strictly from
+ * `pms-reports` (`Bookings_List`, `Checked_In_List`, `Checked_Out_List`, `Due_to_Depart_List`).
+ */
+export function resolveDailyMovementsForPropertySync(
+  propertyId: PropertyId,
+  providedReports?: SavedReportFile[]
+): ParsedDailyMovementsResult | null {
+  const mergedById = new Map<string, SavedReportFile>();
+
+  if (providedReports) {
+    for (const rep of providedReports) {
+      mergedById.set(rep.id, rep);
+    }
+  }
+
+  try {
+    const directoryReports = getLatestAiEnabledReportsForPropertySync(propertyId, 100);
+    for (const rep of directoryReports) {
+      if (!mergedById.has(rep.id)) {
+        mergedById.set(rep.id, rep);
+      }
+    }
+  } catch {
+    // Ignore transient directory scan error when providedReports are present
+  }
+
+  return parseDailyMovementsFromReports(Array.from(mergedById.values()));
+}
+
+/**
+ * Merges deterministic daily arrivals & departures from NewBook PDFs into an existing briefing,
+ * preserving manual staff check-in / check-out actions (`checkedInBy` / `checkedOutBy`) while
+ * guaranteeing zero bookings are dropped by LLM truncation.
+ */
+export function mergeMovementsIntoBriefing(
+  parsedMovements: ParsedDailyMovementsResult,
+  existingArrivals: DailyBriefingArrivalItem[],
+  existingDepartures: DailyBriefingDepartureItem[]
+): {
+  arrivals: DailyBriefingArrivalItem[];
+  departures: DailyBriefingDepartureItem[];
+} {
+  let mergedArrivals = existingArrivals;
+  if (parsedMovements.hasArrivalsSource) {
+    const prevById = new Map<string, DailyBriefingArrivalItem>();
+    const prevByDigits = new Map<string, DailyBriefingArrivalItem>();
+    const prevBySiteName = new Map<string, DailyBriefingArrivalItem>();
+
+    for (const prev of existingArrivals) {
+      prevById.set(prev.id.toLowerCase(), prev);
+      const digits = prev.id.match(/\d{4,}/)?.[0];
+      if (digits && !prevByDigits.has(digits)) {
+        prevByDigits.set(digits, prev);
+      }
+      const composite = `${normalizeCrossRefSite(prev.site)}::${normalizeCrossRefName(prev.guestName)}`;
+      if (composite !== '::' && !prevBySiteName.has(composite)) {
+        prevBySiteName.set(composite, prev);
+      }
+    }
+
+    mergedArrivals = parsedMovements.arrivals.map((det) => {
+      const digits = det.id.replace(/\D/g, '');
+      const composite = `${normalizeCrossRefSite(det.site)}::${normalizeCrossRefName(det.guestName)}`;
+      const prev =
+        prevById.get(det.id.toLowerCase()) ??
+        (digits ? prevByDigits.get(digits) : undefined) ??
+        prevBySiteName.get(composite);
+
+      const manualStaffCheckIn = Boolean(prev?.checkedIn && prev?.checkedInBy);
+      const checkedIn = det.checkedIn || manualStaffCheckIn;
+      const status = checkedIn ? 'Checked In' : det.status;
+
+      const prevNote = prev?.note?.trim() ?? '';
+      const detNote = det.note?.trim() ?? '';
+      const mergedNote =
+        prevNote && detNote && !prevNote.includes(detNote) && !detNote.includes(prevNote)
+          ? `${detNote} · ${prevNote}`
+          : detNote || prevNote;
+
+      return {
+        ...det,
+        status,
+        note: mergedNote,
+        checkedIn,
+        checkedInAt: checkedIn ? prev?.checkedInAt : undefined,
+        checkedInBy: checkedIn ? prev?.checkedInBy : undefined,
+      };
+    });
+  }
+
+  let mergedDepartures = existingDepartures;
+  if (parsedMovements.hasDeparturesSource) {
+    const prevById = new Map<string, DailyBriefingDepartureItem>();
+    const prevByDigits = new Map<string, DailyBriefingDepartureItem>();
+    const prevBySiteName = new Map<string, DailyBriefingDepartureItem>();
+
+    for (const prev of existingDepartures) {
+      prevById.set(prev.id.toLowerCase(), prev);
+      const digits = prev.id.match(/\d{4,}/)?.[0];
+      if (digits && !prevByDigits.has(digits)) {
+        prevByDigits.set(digits, prev);
+      }
+      const composite = `${normalizeCrossRefSite(prev.site)}::${normalizeCrossRefName(prev.guestName)}`;
+      if (composite !== '::' && !prevBySiteName.has(composite)) {
+        prevBySiteName.set(composite, prev);
+      }
+    }
+
+    mergedDepartures = parsedMovements.departures.map((det) => {
+      const digits = det.id.replace(/\D/g, '');
+      const composite = `${normalizeCrossRefSite(det.site)}::${normalizeCrossRefName(det.guestName)}`;
+      const prev =
+        prevById.get(det.id.toLowerCase()) ??
+        (digits ? prevByDigits.get(digits) : undefined) ??
+        prevBySiteName.get(composite);
+
+      const manualStaffCheckOut = Boolean(prev?.checkedOut && prev?.checkedOutBy);
+      const checkedOut = det.checkedOut || manualStaffCheckOut;
+      const status = checkedOut ? 'Checked Out' : det.status;
+
+      return {
+        ...det,
+        status,
+        checkedOut,
+        checkedOutAt: checkedOut ? prev?.checkedOutAt : undefined,
+        checkedOutBy: checkedOut ? prev?.checkedOutBy : undefined,
+      };
+    });
+  }
+
+  return {
+    arrivals: mergedArrivals,
+    departures: mergedDepartures,
+  };
 }
 
 /**
  * Extracts real guest names & times from NewBook Checked In / Checked Out / Arrival / Departure lists
- * (e.g. `#58142 David Harrison Unpowered Sites 213 24 Nov 2026 12:00 25 Nov 2026 10:00 $0.00 CR Arrived`)
- * so any generic "Guest" placeholder in an existing briefing is hydrated with the real guest name.
+ * (including multi-line wrapped rows and Group Booking child rows) so any generic "Guest" placeholder
+ * in an existing briefing is hydrated with the real guest name.
  */
 export function parseMovementRecordsFromReports(
   reports: SavedReportFile[]
 ): Map<string, ParsedMovementRecord> {
   const map = new Map<string, ParsedMovementRecord>();
 
-  const rowRegex =
-    /^#(\d+)\s+(.+?)\s+((?:Powered\s+Sites?|Unpowered\s+Sites?|Annual\s+Sites?|Cabins?|Villa|Ensuite\s+Sites?|Site)[^0-9]*\d+[A-Za-z]?)\s+(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\s+(\d{1,2}:\d{2})\s+(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\s+(\d{1,2}:\d{2})\s+(.+)$/i;
-
   for (const rep of reports) {
-    const text = rep.contentText ?? '';
-    if (!text) continue;
-    for (const rawLine of text.split(/\r?\n/)) {
-      const line = rawLine.trim();
-      if (!line.startsWith('#')) continue;
-      const m = line.match(rowRegex);
-      if (!m) continue;
-      const bookingNum = m[1];
-      const rec: ParsedMovementRecord = {
-        bookingRef: `#${bookingNum}`,
-        guestName: m[2].trim(),
-        site: m[3].trim(),
-        arrivalDateLabel: m[4].trim(),
-        arrivalTime: m[5].trim(),
-        departureDateLabel: m[6].trim(),
-        departureTime: m[7].trim(),
-        statusLabel: m[8].trim(),
-      };
-      map.set(bookingNum, rec);
+    const rows = parseTabularMovementReportRows(rep);
+    for (const rec of rows) {
+      const digits = rec.bookingRef.replace(/\D/g, '');
+      if (digits) {
+        map.set(digits, rec);
+      }
       map.set(rec.site.toLowerCase(), rec);
     }
   }
@@ -1332,8 +2304,9 @@ export function parseMovementRecordsFromReports(
 }
 
 /**
- * Merges deterministic Staying List guest records (including full Adult/Child/Infant breakdown
- * and Mobile Phone / Phone / Email contacts) with any existing follow-up flags/notes on a briefing.
+ * Merges deterministic Staying List guest records (including Group Bookings, full Adult/Child/Infant
+ * breakdown, and cross-referenced Mobile Phone / Phone / Email contacts) with any existing follow-up
+ * flags/notes on a briefing.
  */
 export function mergeStayingListGuestsIntoBriefing(
   parsedStaying: ParsedStayingListResult,
@@ -1381,6 +2354,7 @@ export function mergeStayingListGuestsIntoBriefing(
       carRego: sg.carRego,
       isAnnual: sg.isAnnual,
       isWaitlist: sg.isWaitlist,
+      groupName: sg.groupName,
       stayDates: sg.stayDates,
       followUpNeeded: Boolean(prev?.followUpNeeded),
       note: prevCustomNote ? `${sg.note} · ${prevCustomNote}` : sg.note,

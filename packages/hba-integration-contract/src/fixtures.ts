@@ -1,0 +1,310 @@
+/**
+ * @hba/integration-contract — Clearly Labelled Local Contract Fixtures & Example Payloads.
+ *
+ * IMPORTANT: These fixtures are strictly local contract test data only.
+ * They do NOT represent live HBA Hub connections or live Firebase records.
+ */
+
+import { HBA_CONTRACT_VERSION } from './version';
+import type {
+  AuthenticatedBackendRequestEnvelope,
+  CanonicalFieldEvent,
+  LegacyMaintenanceRecordLink,
+  MaintenanceRequest,
+  MediaAttachmentMetadata,
+  SpatialCatalogueResponse,
+  WorkOrderSummary,
+} from './schemas';
+
+export const CONTRACT_FIXTURE_DISCLAIMER =
+  'LOCAL CONTRACT FIXTURE ONLY — Live HBA Hub and Firebase cross-project integrations are disabled (enabled: false).';
+
+export const FIXTURE_SPATIAL_CATALOGUE_BSCP: SpatialCatalogueResponse = {
+  contractVersion: HBA_CONTRACT_VERSION,
+  organisationId: 'org-dorset-hospitality',
+  clientId: 'client-dorset',
+  propertyId: 'bridport-seaside',
+  hbaHubPropertyAlias: 'BSCP',
+  authoritativeOwner: 'HBA Hub',
+  mapEngine: 'Google Maps JavaScript API',
+  coordinateReferenceSystem: 'EPSG:4326',
+  georeferencingTransformationsPreserved: true,
+  authoritativeSiteBoundaryPolygonsAvailable: false,
+  mapVersioningServiceAvailable: false,
+  snapshotGeneratedAt: '2026-12-24T00:00:00Z',
+  sourceVersion: null,
+  readOnlyAuthoritativeGeometry: true,
+  features: [
+    {
+      propertyId: 'bridport-seaside',
+      featureId: 'hub-feat-bscp-site-01',
+      featureCategory: 'BUILT_IN_SITE_POINT',
+      siteCode: 'S01',
+      accommodationSiteId: 'site-bp-01',
+      latitude: -41.00182,
+      longitude: 147.39241,
+      coordinateReferenceSystem: 'EPSG:4326',
+      sourceVersion: null,
+      featureStatus: 'Active',
+      readOnlyAuthoritativeGeometry: true,
+    },
+    {
+      propertyId: 'bridport-seaside',
+      featureId: 'hub-feat-bscp-site-02',
+      featureCategory: 'BUILT_IN_SITE_POINT',
+      siteCode: 'S02',
+      accommodationSiteId: 'site-bp-02',
+      latitude: -41.00195,
+      longitude: 147.39268,
+      coordinateReferenceSystem: 'EPSG:4326',
+      sourceVersion: null,
+      featureStatus: 'Active',
+      readOnlyAuthoritativeGeometry: true,
+    },
+    {
+      propertyId: 'bridport-seaside',
+      featureId: 'hub-feat-bscp-custom-hydrant-line',
+      featureCategory: 'CUSTOM_LINE',
+      latitude: -41.0021,
+      longitude: 147.3931,
+      optionalGeometry: {
+        type: 'LineString',
+        coordinates: [
+          [147.3924, -41.0018],
+          [147.3935, -41.0022],
+        ],
+      },
+      coordinateReferenceSystem: 'EPSG:4326',
+      sourceVersion: null,
+      featureStatus: 'Active',
+      readOnlyAuthoritativeGeometry: true,
+    },
+  ],
+};
+
+export const FIXTURE_SPATIAL_CATALOGUE_DEMO_RMS: SpatialCatalogueResponse = {
+  contractVersion: HBA_CONTRACT_VERSION,
+  organisationId: 'org-hba-demo',
+  clientId: 'client-demo-rms',
+  propertyId: 'demo-rms-park',
+  hbaHubPropertyAlias: 'DEMO-RMS',
+  authoritativeOwner: 'HBA Hub',
+  mapEngine: 'Google Maps JavaScript API',
+  coordinateReferenceSystem: 'EPSG:4326',
+  georeferencingTransformationsPreserved: true,
+  authoritativeSiteBoundaryPolygonsAvailable: false,
+  mapVersioningServiceAvailable: false,
+  snapshotGeneratedAt: '2026-12-24T00:00:00Z',
+  sourceVersion: null,
+  readOnlyAuthoritativeGeometry: true,
+  features: [
+    {
+      propertyId: 'demo-rms-park',
+      featureId: 'hub-feat-demorms-site-10',
+      featureCategory: 'BUILT_IN_SITE_POINT',
+      siteCode: 'C10',
+      accommodationSiteId: 'site-demo-c10',
+      latitude: -41.4391,
+      longitude: 147.1358,
+      coordinateReferenceSystem: 'EPSG:4326',
+      sourceVersion: null,
+      featureStatus: 'Active',
+      readOnlyAuthoritativeGeometry: true,
+    },
+  ],
+};
+
+export const FIXTURE_MAINTENANCE_REQUEST_BSCP: MaintenanceRequest = {
+  contractVersion: HBA_CONTRACT_VERSION,
+  requestId: 'mreq-bscp-20261224-001',
+  organisationId: 'org-dorset-hospitality',
+  clientId: 'client-dorset',
+  propertyId: 'bridport-seaside',
+  mapFeatureId: 'hub-feat-bscp-site-01',
+  siteReference: 'S01',
+  accommodationSiteId: 'site-bp-01',
+  location: {
+    description: 'Foreshore Powered Site 01 — south-side power pedestal cover cracked',
+    coordinate: { latitude: -41.00182, longitude: 147.39241 },
+    coordinateReferenceSystem: 'EPSG:4326',
+  },
+  description: 'Weatherproof flap on Site 01 15A power head is cracked and does not latch cleanly.',
+  prioritySuggestion: 'High',
+  reporterIdentity: {
+    uid: 'hub-uid-staff-01',
+    staffMemberId: 'staff-bp-grounds-01',
+    displayName: 'Liam Jenkins (Park Caretaker)',
+    sourceApplication: 'HBA Hub',
+  },
+  reportTimestamp: '2026-12-24T00:10:00Z',
+  supportingAttachmentIds: ['att-bscp-20261224-001'],
+  requestStatus: 'Submitted',
+  autoCreatesWorkOrder: false,
+  promotedWorkOrderId: null,
+};
+
+export const FIXTURE_WORK_ORDER_SUMMARY_BSCP: WorkOrderSummary = {
+  contractVersion: HBA_CONTRACT_VERSION,
+  workOrderId: 'wo-bp-101',
+  workOrderCode: 'WO-BP-101',
+  organisationId: 'org-dorset-hospitality',
+  clientId: 'client-dorset',
+  propertyId: 'bridport-seaside',
+  maintenanceAreaId: 'area-bp-foreshore',
+  maintenanceAreaName: 'Foreshore Powered Precinct',
+  maintenanceZoneId: 'zone-bp-a1',
+  maintenanceZoneName: 'Zone A1 · Foreshore Sites 1–42',
+  location: {
+    description: 'Foreshore Powered Sites 01–14 power pedestal bank',
+    mapFeatureId: 'hub-feat-bscp-site-01',
+    accommodationSiteIds: ['site-bp-01', 'site-bp-02'],
+    coordinate: { latitude: -41.00182, longitude: 147.39241 },
+  },
+  description: 'AS/NZS 3001 Foreshore Power Pedestal RCD Trip Testing and latch inspection.',
+  priority: 'Safety Critical',
+  assignedStaffOrTeam: {
+    executingParty: 'Dorset Licensed Electrical Contractor',
+    assignedStaffIds: ['staff-bp-grounds-01'],
+  },
+  scheduledDate: '2026-12-24',
+  scheduledSlot: '08:30 – 11:30',
+  currentStatus: 'Scheduled',
+  relevantInstructions: 'Notify reception 15 minutes before isolating Foreshore bank A.',
+  version: 1,
+  lastUpdatedTimestamp: '2026-12-24T00:00:00Z',
+  soleAuthority: 'HBA Maintenance Studio',
+  readOnlyForHbaHub: true,
+};
+
+export const FIXTURE_FIELD_EVENT_STARTED: CanonicalFieldEvent = {
+  contractVersion: HBA_CONTRACT_VERSION,
+  eventId: 'evt-bscp-20261224-001',
+  workOrderId: 'wo-bp-101',
+  organisationId: 'org-dorset-hospitality',
+  clientId: 'client-dorset',
+  propertyId: 'bridport-seaside',
+  actorIdentity: {
+    uid: 'hub-uid-staff-01',
+    staffMemberId: 'staff-bp-grounds-01',
+    displayName: 'Liam Jenkins',
+    role: 'authorised_staff',
+  },
+  eventType: 'WORK_STARTED',
+  clientTimestamp: '2026-12-24T00:15:00Z',
+  serverReceivedTimestamp: null,
+  expectedWorkOrderVersion: 1,
+  idempotencyKey: 'client-dorset:bridport-seaside:wo-bp-101:WORK_STARTED:evt-bscp-20261224-001',
+  offlineSequenceNumber: 1,
+  payload: {
+    note: 'Isolation signage placed and reception notified.',
+  },
+};
+
+export const FIXTURE_ATTACHMENT_METADATA_BSCP: MediaAttachmentMetadata = {
+  contractVersion: HBA_CONTRACT_VERSION,
+  attachmentId: 'att-bscp-20261224-001',
+  relatedEntityType: 'MAINTENANCE_REQUEST',
+  relatedEntityId: 'mreq-bscp-20261224-001',
+  organisationId: 'org-dorset-hospitality',
+  clientId: 'client-dorset',
+  propertyId: 'bridport-seaside',
+  fileName: 'site01_pedestal_flap.jpg',
+  fileType: 'image/jpeg',
+  sizeBytes: 342180,
+  sha256Checksum: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+  storageReference:
+    'object-storage-pending://client-dorset/bridport-seaside/requests/mreq-bscp-20261224-001/site01_pedestal_flap.jpg',
+  uploadedBy: {
+    uid: 'hub-uid-staff-01',
+    staffMemberId: 'staff-bp-grounds-01',
+    displayName: 'Liam Jenkins',
+  },
+  uploadTimestamp: '2026-12-24T00:10:15Z',
+  accessPermissions: {
+    clientScopedOnly: true,
+    authorisedPropertyId: 'bridport-seaside',
+    allowedRoles: ['hba_admin', 'client_manager', 'property_manager', 'authorised_staff'],
+    publicReadProhibited: true,
+  },
+  embeddedBase64Prohibited: true,
+  assumesFirebaseStorageConfigured: false,
+  binaryUploadEnabled: false,
+};
+
+export const FIXTURE_LEGACY_RECORD_LINKS_BSCP: readonly LegacyMaintenanceRecordLink[] = [
+  {
+    contractVersion: HBA_CONTRACT_VERSION,
+    linkId: 'leglink-bscp-comm-01',
+    organisationId: 'org-dorset-hospitality',
+    clientId: 'client-dorset',
+    propertyId: 'bridport-seaside',
+    sourceSystem: 'HBA Hub',
+    sourceModule: 'MAINTENANCE_COMMUNICATION_LOG',
+    originalSourceRecordId: 'hub-comm-log-2026-114',
+    originalCreatedAt: '2026-12-18T04:20:00Z',
+    originalAuthor: 'Bridport Park Office',
+    summary: 'Historical Council email noting foreshore turf mowing schedule prior to Christmas.',
+    linkedMaintenanceRequestId: null,
+    linkedWorkOrderId: 'wo-bp-101',
+    linkMode: 'READ_ONLY_REFERENCE_LINK',
+    autoMigrateProhibited: true,
+    deleteOriginalProhibited: true,
+    createDuplicateWorkOrderProhibited: true,
+  },
+  {
+    contractVersion: HBA_CONTRACT_VERSION,
+    linkId: 'leglink-bscp-nav-02',
+    organisationId: 'org-dorset-hospitality',
+    clientId: 'client-dorset',
+    propertyId: 'bridport-seaside',
+    sourceSystem: 'HBA Hub',
+    sourceModule: 'BSCP_NAVIGATOR_MAINTENANCE_RECORDS',
+    originalSourceRecordId: 'bscp-nav-rec-089',
+    originalCreatedAt: '2026-11-30T02:00:00Z',
+    originalAuthor: 'BSCP Navigator Archive',
+    summary: 'Legacy BSCP Navigator note regarding southern culvert inspection.',
+    linkedMaintenanceRequestId: null,
+    linkedWorkOrderId: null,
+    linkMode: 'MANUAL_MANAGER_IMPORT_CANDIDATE',
+    autoMigrateProhibited: true,
+    deleteOriginalProhibited: true,
+    createDuplicateWorkOrderProhibited: true,
+  },
+];
+
+export const FIXTURE_BACKEND_AUTH_ENVELOPE: AuthenticatedBackendRequestEnvelope<{
+  propertyId: string;
+}> = {
+  contractVersion: HBA_CONTRACT_VERSION,
+  requestId: 'req-bscp-20261224-001',
+  replayNonce: 'nonce-8a-fixture-0001',
+  requestTimestamp: '2026-12-24T00:15:00Z',
+  authMechanism: 'SERVICE_TO_SERVICE_SIGNED_ASSERTION',
+  containsForwardedFirebaseIdToken: false,
+  executedInBrowserRuntime: false,
+  liveAuthEnabled: false,
+  caller: {
+    verifiedUid: 'hub-uid-staff-01',
+    staffMemberId: 'staff-bp-grounds-01',
+    emailVerified: true,
+    sourceApplication: 'HBA Hub',
+    sourceFirebaseProjectId: 'ffjrthyf',
+    callerRole: 'authorised_staff',
+    verifiedByOriginBackend: true,
+  },
+  authorizedOrganisationId: 'org-dorset-hospitality',
+  authorizedClientId: 'client-dorset',
+  authorizedPropertyIds: ['bridport-seaside'],
+  targetOrganisationId: 'org-dorset-hospitality',
+  targetClientId: 'client-dorset',
+  targetPropertyId: 'bridport-seaside',
+  operation: 'WORK_ORDER_SUMMARY_READ',
+  permittedOperations: ['SPATIAL_CATALOGUE_READ', 'WORK_ORDER_SUMMARY_READ', 'FIELD_EVENT_SUBMIT'],
+  auditContext: {
+    correlationId: 'corr-stage8a-001',
+    originService: 'hba-hub-backend-gateway (disabled-contract-fixture)',
+  },
+  payload: {
+    propertyId: 'bridport-seaside',
+  },
+};

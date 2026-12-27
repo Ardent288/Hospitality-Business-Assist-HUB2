@@ -15,7 +15,9 @@ import { hasCapability, type ResolvedSecurityContext } from './securityGate.ts';
 const REPORTS_ROOT_DIR = path.resolve(process.cwd(), 'data', 'pms-reports');
 const REPORTS_INDEX_FILE = path.join(REPORTS_ROOT_DIR, 'index.json');
 const MAX_REPORT_FILE_BYTES = 10 * 1024 * 1024; // 10 MiB per report
-const MAX_EXTRACTED_TEXT_CHARS = 120_000;
+const MAX_EXTRACTED_TEXT_CHARS = 1_000_000;
+const LEGACY_TRUNCATED_TEXT_MIN = 119_500;
+const LEGACY_TRUNCATED_TEXT_MAX = 120_050;
 
 const ALLOWED_EXTENSIONS = new Set([
   '.csv',
@@ -336,8 +338,11 @@ export function normalizeReportSeriesKey(fileName: string, title?: string): stri
     .trim();
 
   if (normalized.length > 0) {
-    if (/^(?:(?:bscp|newbook)\s+)?(?:bookings\s+)?stay(?:ing)?\s+list$/.test(normalized)) {
+    if (/^(?:(?:bscp|newbook)\s+)?bookings\s+stay(?:ing)?\s+list$/.test(normalized)) {
       return 'bookings staying list';
+    }
+    if (/^(?:(?:bscp|newbook)\s+)?stay(?:ing)?\s+list$/.test(normalized)) {
+      return 'staying list';
     }
     return normalized;
   }
@@ -496,11 +501,30 @@ function writePdfTextCache(record: StoredReportRecord, text: string): void {
   }
 }
 
+const pendingLegacyCacheRefresh = new Set<string>();
+
+function isLegacyTruncatedTextCache(text: string | null): boolean {
+  return (
+    typeof text === 'string' &&
+    text.length >= LEGACY_TRUNCATED_TEXT_MIN &&
+    text.length <= LEGACY_TRUNCATED_TEXT_MAX
+  );
+}
+
 function readPdfTextCache(record: StoredReportRecord): string | null {
   try {
     const cachePath = resolveTextCachePath(record);
     if (!fs.existsSync(cachePath)) return null;
-    return fs.readFileSync(cachePath, 'utf-8');
+    const text = fs.readFileSync(cachePath, 'utf-8');
+    if (isLegacyTruncatedTextCache(text) && !pendingLegacyCacheRefresh.has(record.propertyId)) {
+      pendingLegacyCacheRefresh.add(record.propertyId);
+      queueMicrotask(() => {
+        void scanPropertyReportDirectoryAsync(record.propertyId).finally(() => {
+          pendingLegacyCacheRefresh.delete(record.propertyId);
+        });
+      });
+    }
+    return text;
   } catch {
     return null;
   }
@@ -745,7 +769,8 @@ export async function scanPropertyReportDirectoryAsync(propertyId: PropertyId): 
     const isOffice = isBinaryOfficeReport(rec.fileName, rec.mimeType);
     if (!isPdf && !isOffice) continue;
     const cached = readPdfTextCache(rec);
-    if (cached && (!isPdf || rec.pageCount !== undefined)) continue;
+    const cacheNeedsRefresh = !cached || isLegacyTruncatedTextCache(cached);
+    if (!cacheNeedsRefresh && (!isPdf || rec.pageCount !== undefined)) continue;
 
     try {
       const filePath = resolveReportFilePath(rec);
@@ -954,7 +979,8 @@ export async function getPermittedReportByIdAsync(
 
   const isPdf = isPdfBufferOrName(record.fileName, record.mimeType);
   const isOffice = isBinaryOfficeReport(record.fileName, record.mimeType);
-  if ((isPdf || isOffice) && !readPdfTextCache(record)) {
+  const cachedForRead = isPdf || isOffice ? readPdfTextCache(record) : null;
+  if ((isPdf || isOffice) && (!cachedForRead || isLegacyTruncatedTextCache(cachedForRead))) {
     try {
       const filePath = resolveReportFilePath(record);
       if (fs.existsSync(filePath)) {

@@ -116,6 +116,10 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+        '@hba/integration-contract': path.resolve(
+          __dirname,
+          'packages/hba-integration-contract/src/index.ts'
+        ),
       },
     },
     server: {

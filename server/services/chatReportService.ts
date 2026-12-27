@@ -277,6 +277,8 @@ function buildBaselineOperationalTables(
   const inHouseBookings = operational.inHouseBookingsCount;
   const stayingBookings = operational.stayingListBookingsCount;
 
+  const stayingSourceLabel = operational.stayingListSourceName || 'Staying List';
+
   metrics.push(
     {
       label: 'In-House Guests',
@@ -286,7 +288,7 @@ function buildBaselineOperationalTables(
           ? `${potentialTotal} Staying List total minus ${annualGuests} annual guests${
               inHouseBookings !== undefined ? ` (${inHouseBookings} short-stay bookings)` : ''
             }`
-          : 'Bookings_Staying_List.pdf total minus annual guests',
+          : `${stayingSourceLabel} total minus annual guests`,
     },
     {
       label: 'Potential Total Guests',
@@ -296,8 +298,8 @@ function buildBaselineOperationalTables(
           : String(operational.guestsCount ?? 0),
       note:
         stayingBookings !== undefined
-          ? `All active guests on Bookings_Staying_List.pdf (${stayingBookings} bookings incl. annuals)`
-          : 'All active guests on Bookings_Staying_List.pdf (incl. annuals)',
+          ? `All active guests on ${stayingSourceLabel} (${stayingBookings} bookings incl. groups & annuals)`
+          : `All active guests on ${stayingSourceLabel} (incl. groups & annuals)`,
     },
     {
       label: 'Occupancy (Full Park Sites)',
