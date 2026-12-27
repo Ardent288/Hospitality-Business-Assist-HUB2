@@ -32,6 +32,7 @@ import type {
 } from '../types/hba';
 import { CHECK_UPDATES_EVENT } from './AppUpdateBanner';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { MaintenanceIntegrationStatusPanel } from './MaintenanceIntegrationStatusPanel';
 import { ModelUsageGauge } from './ModelUsageGauge';
 
 interface SecurityAuditResult {
@@ -1307,6 +1308,9 @@ export const AccessAndStatusView: React.FC = () => {
             </div>
           )}
         </section>
+
+        {/* Stage 8B Maintenance Studio Shared Integration Status (Read-Only, Disabled by Default) */}
+        <MaintenanceIntegrationStatusPanel />
 
         {/* Truthful Connection State Table */}
         <section className="bg-studio-surface border border-studio-border rounded-md overflow-hidden">

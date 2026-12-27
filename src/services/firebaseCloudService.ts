@@ -55,12 +55,6 @@ const ADMIN_CAPABILITIES: HbaCapability[] = [
   'knowledge.manage',
 ];
 
-const VIEWER_CAPABILITIES: HbaCapability[] = [
-  'assistant.view',
-  'knowledge.view',
-  'today.view',
-];
-
 const SAFE_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 
 function sanitizeId(raw: string, fallbackPrefix: string): string {
@@ -115,10 +109,8 @@ export const firebaseCloudService = {
     const userRef = doc(db, 'users', user.uid);
     const isAdminEmail = isBootstrappedAdminUser(user);
     const fallbackRole: HbaUserRole = isAdminEmail ? 'admin' : 'viewer';
-    const fallbackProperties: PropertyId[] = isAdminEmail ? ['BSCP', 'DEMO-RMS'] : ['BSCP'];
-    const fallbackCapabilities: HbaCapability[] = isAdminEmail
-      ? [...ADMIN_CAPABILITIES]
-      : [...VIEWER_CAPABILITIES];
+    const fallbackProperties: PropertyId[] = isAdminEmail ? ['BSCP', 'DEMO-RMS'] : [];
+    const fallbackCapabilities: HbaCapability[] = isAdminEmail ? [...ADMIN_CAPABILITIES] : [];
     const displayName = (user.displayName || user.email?.split('@')[0] || 'HBA User').slice(0, 120);
     const email = (user.email || 'user@hba.local').slice(0, 160);
 
@@ -131,8 +123,10 @@ export const firebaseCloudService = {
           role?: HbaUserRole;
           assignedProperties?: PropertyId[];
           capabilities?: HbaCapability[];
+          active?: boolean;
         };
 
+        const isProfileActive = data.active !== false;
         const role: HbaUserRole = isAdminEmail
           ? 'admin'
           : data.role === 'admin' || data.role === 'manager' || data.role === 'viewer'
@@ -140,14 +134,14 @@ export const firebaseCloudService = {
           : 'viewer';
         const assignedProperties: PropertyId[] = isAdminEmail
           ? ['BSCP', 'DEMO-RMS']
-          : Array.isArray(data.assignedProperties) && data.assignedProperties.length > 0
+          : isProfileActive && Array.isArray(data.assignedProperties)
           ? data.assignedProperties
-          : ['BSCP'];
+          : [];
         const capabilities: HbaCapability[] = isAdminEmail
           ? [...ADMIN_CAPABILITIES]
-          : Array.isArray(data.capabilities) && data.capabilities.length > 0
+          : isProfileActive && Array.isArray(data.capabilities)
           ? data.capabilities
-          : [...VIEWER_CAPABILITIES];
+          : [];
 
         return {
           id: `fb:${user.uid}`,
@@ -160,15 +154,20 @@ export const firebaseCloudService = {
               ? 'Verified Administrator (Google Sign-In)'
               : role === 'manager'
               ? 'Verified Property Manager (Google Sign-In)'
-              : 'Verified Staff Viewer (Google Sign-In)',
-          note: `Authenticated via Google Sign-In (${user.email ?? 'verified account'}).`,
+              : isProfileActive
+              ? 'Verified Staff Viewer (Google Sign-In)'
+              : 'Pending Approval (Google Sign-In)',
+          note: isProfileActive
+            ? `Authenticated via Google Sign-In (${user.email ?? 'verified account'}).`
+            : `Account awaiting administrator activation (${user.email ?? 'verified account'}).`,
           identityMode: 'Firebase Auth',
           assignedProperties,
           capabilities,
         };
       }
 
-      // Create initial user profile matching firebase-blueprint.json & firestore.rules
+      // Create initial user profile matching firebase-blueprint.json & Stage 8C.1A firestore.rules
+      // Non-admin self-created profiles remain inactive with zero property assignments until approved by an admin.
       await setDoc(userRef, {
         uid: user.uid,
         displayName,
@@ -176,6 +175,7 @@ export const firebaseCloudService = {
         role: fallbackRole,
         assignedProperties: fallbackProperties,
         capabilities: fallbackCapabilities,
+        active: isAdminEmail,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -192,8 +192,11 @@ export const firebaseCloudService = {
       profileTitle:
         fallbackRole === 'admin'
           ? 'Verified Administrator (Google Sign-In)'
-          : 'Verified Staff Viewer (Google Sign-In)',
-      note: `Authenticated via Google Sign-In (${email}).`,
+          : 'Pending Approval (Google Sign-In)',
+      note:
+        fallbackRole === 'admin'
+          ? `Authenticated via Google Sign-In (${email}).`
+          : `Authenticated via Google Sign-In (${email}); awaiting administrator property assignment.`,
       identityMode: 'Firebase Auth',
       assignedProperties: fallbackProperties,
       capabilities: fallbackCapabilities,

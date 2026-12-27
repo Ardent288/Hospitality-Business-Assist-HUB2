@@ -35,6 +35,7 @@ import {
   type OfflineQueueItem,
   type ValidationIssue,
 } from '@hba/integration-contract';
+import { resolveHubContractPropertyMapping } from './contractIdentifiers';
 
 export const MAINTENANCE_OFFLINE_DB_NAME = 'hba-maintenance-events-offline-v1' as const;
 export const MAINTENANCE_OFFLINE_DB_VERSION = 1 as const;
@@ -141,6 +142,21 @@ function awaitTx(tx: IDBTransaction): Promise<void> {
   });
 }
 
+const SENSITIVE_CREDENTIAL_PATTERN =
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|\b(?:AIza[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|sk-[0-9A-Za-z_-]{16,})\b|\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|client[_-]?secret|password)\s*[:=]\s*[^\s,;}"']+/i;
+
+/**
+ * Checks whether a serialized event payload contains sensitive credential or token patterns
+ * that MUST NEVER be persisted in browser IndexedDB.
+ */
+export function containsSensitiveCredentialMaterial(value: unknown): boolean {
+  try {
+    return SENSITIVE_CREDENTIAL_PATTERN.test(JSON.stringify(value));
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Validates and durably enqueues a canonical `CanonicalFieldEvent` into the
  * separate `hba-maintenance-events-offline-v1` IndexedDB database.
@@ -160,6 +176,56 @@ export async function enqueueMaintenanceEventOffline(
       queueLength: 0,
       errorCode: validation.issues[0]?.code ?? HBA_INTEGRATION_ERROR_CODES.VALIDATION_FAILED,
       issues: validation.issues,
+    };
+  }
+
+  // Enforce canonical client/organisation/property scope integrity
+  const mappingLookup = resolveHubContractPropertyMapping(validation.value.propertyId);
+  if (!mappingLookup.found || !mappingLookup.mapping) {
+    const code = mappingLookup.errorCode ?? HBA_INTEGRATION_ERROR_CODES.UNKNOWN_IDENTIFIER_MAPPING;
+    return {
+      queued: false,
+      duplicate: false,
+      queueLength: 0,
+      errorCode: code,
+      issues: [{ field: 'propertyId', code, message: mappingLookup.reason }],
+    };
+  }
+  if (
+    validation.value.organisationId !== mappingLookup.mapping.organisationId ||
+    validation.value.clientId !== mappingLookup.mapping.clientId
+  ) {
+    const code = HBA_INTEGRATION_ERROR_CODES.TENANT_CLIENT_ISOLATION_VIOLATION;
+    return {
+      queued: false,
+      duplicate: false,
+      queueLength: 0,
+      errorCode: code,
+      issues: [
+        {
+          field: 'clientId',
+          code,
+          message: `Event client "${validation.value.clientId}" / org "${validation.value.organisationId}" does not match canonical owner "${mappingLookup.mapping.clientId}" for property "${validation.value.propertyId}".`,
+        },
+      ],
+    };
+  }
+
+  // Refuse persisting sensitive credentials/tokens in browser IndexedDB
+  if (containsSensitiveCredentialMaterial(validation.value)) {
+    const code = HBA_INTEGRATION_ERROR_CODES.AUTH_BROWSER_CREDENTIAL_EXPOSURE;
+    return {
+      queued: false,
+      duplicate: false,
+      queueLength: 0,
+      errorCode: code,
+      issues: [
+        {
+          field: 'event',
+          code,
+          message: 'Sensitive credentials or tokens must never be stored in the offline IndexedDB queue.',
+        },
+      ],
     };
   }
 
@@ -265,6 +331,16 @@ export async function recordMaintenanceEventServerReceipt(
 
     let conflictStored = false;
     if (receipt?.status === 'CONFLICT_MANAGER_REVIEW_REQUIRED') {
+      if (
+        options?.conflictDetail &&
+        (options.conflictDetail.clientId !== current.event.clientId ||
+          options.conflictDetail.propertyId !== current.event.propertyId ||
+          options.conflictDetail.workOrderId !== current.event.workOrderId)
+      ) {
+        throw new Error(
+          'Conflict review detail cannot silently change originating clientId, propertyId, or workOrderId.'
+        );
+      }
       const conflictRecord: ManagerConflictReviewItem = options?.conflictDetail ?? {
         conflictId: `conf-${updated.event.eventId}`,
         eventId: updated.event.eventId,

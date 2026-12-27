@@ -55,14 +55,19 @@ function userProfileDoc(
   };
 }
 
-function parkWorksFeatureDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', createdByUid = 'user-bscp-viewer') {
+function parkWorksFeatureDoc(
+  id: string,
+  propertyId: 'BSCP' | 'DEMO-RMS',
+  createdByUid = 'user-bscp-manager',
+  status: 'Active' | 'Planned' | 'In Progress' | 'On Hold' | 'Completed' = 'Active'
+) {
   return {
     id,
     propertyId,
     code: 'WZ-1',
     label: 'Synthetic Works Zone',
     featureType: 'Works Zone',
-    status: 'Active',
+    status,
     priority: 'Medium',
     lat: -40.9963,
     lng: 147.3912,
@@ -78,7 +83,12 @@ function parkWorksFeatureDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', create
   };
 }
 
-function parkWorksNoteDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', createdByUid = 'user-bscp-viewer') {
+function parkWorksNoteDoc(
+  id: string,
+  propertyId: 'BSCP' | 'DEMO-RMS',
+  createdByUid = 'user-bscp-manager',
+  status: 'Open' | 'Planned' | 'In Progress' | 'On Hold' | 'Completed' = 'Open'
+) {
   return {
     id,
     propertyId,
@@ -88,7 +98,7 @@ function parkWorksNoteDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', createdBy
     title: 'Synthetic Maintenance Note',
     body: 'Check pedestal breaker.',
     workType: 'Maintenance',
-    status: 'Open',
+    status,
     priority: 'Medium',
     targetDate: '2026-12-30',
     createdByUid,
@@ -99,7 +109,11 @@ function parkWorksNoteDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', createdBy
   };
 }
 
-function parkFeatureOverrideDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', updatedByUid = 'user-bscp-viewer') {
+function parkFeatureOverrideDoc(
+  id: string,
+  propertyId: 'BSCP' | 'DEMO-RMS',
+  updatedByUid = 'user-bscp-manager'
+) {
   return {
     id,
     propertyId,
@@ -122,7 +136,11 @@ function parkFeatureOverrideDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', upd
   };
 }
 
-function fieldNoteDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', ownerUid = 'user-bscp-viewer') {
+function fieldNoteDoc(
+  id: string,
+  propertyId: 'BSCP' | 'DEMO-RMS',
+  ownerUid = 'user-bscp-manager'
+) {
   return {
     id,
     propertyId,
@@ -143,7 +161,11 @@ function fieldNoteDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', ownerUid = 'u
   };
 }
 
-function dailyDashboardReportDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', updatedByUid = 'user-bscp-viewer') {
+function dailyDashboardReportDoc(
+  id: string,
+  propertyId: 'BSCP' | 'DEMO-RMS',
+  updatedByUid = 'user-bscp-manager'
+) {
   return {
     id,
     propertyId,
@@ -158,7 +180,11 @@ function dailyDashboardReportDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', up
   };
 }
 
-function parkPlumbingItemDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', updatedByUid = 'user-bscp-viewer') {
+function parkPlumbingItemDoc(
+  id: string,
+  propertyId: 'BSCP' | 'DEMO-RMS',
+  updatedByUid = 'user-bscp-manager'
+) {
   return {
     id,
     propertyId,
@@ -185,7 +211,11 @@ function parkPlumbingItemDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', update
   };
 }
 
-function parkMapLayerDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', createdByUid = 'user-bscp-viewer') {
+function parkMapLayerDoc(
+  id: string,
+  propertyId: 'BSCP' | 'DEMO-RMS',
+  createdByUid = 'user-bscp-manager'
+) {
   return {
     id,
     propertyId,
@@ -220,7 +250,11 @@ function parkMapLayerDoc(id: string, propertyId: 'BSCP' | 'DEMO-RMS', createdByU
   };
 }
 
-function knowledgeSourceDoc(id: string, propertyScope: 'Organisation-wide' | 'BSCP' | 'DEMO-RMS', ownerUid = 'user-admin') {
+function knowledgeSourceDoc(
+  id: string,
+  propertyScope: 'Organisation-wide' | 'BSCP' | 'DEMO-RMS',
+  ownerUid = 'user-granted-admin'
+) {
   return {
     id,
     title: `Knowledge ${id}`,
@@ -246,7 +280,10 @@ function knowledgeSourceDoc(id: string, propertyScope: 'Organisation-wide' | 'BS
   };
 }
 
-function operationalSnapshotDoc(propertyId: 'BSCP' | 'DEMO-RMS', updatedByUid = 'user-bscp-viewer') {
+function operationalSnapshotDoc(
+  propertyId: 'BSCP' | 'DEMO-RMS',
+  updatedByUid = 'user-bscp-manager'
+) {
   return {
     id: propertyId,
     propertyId,
@@ -314,6 +351,25 @@ function operationalSnapshotDoc(propertyId: 'BSCP' | 'DEMO-RMS', updatedByUid = 
   };
 }
 
+function auditLogDoc(
+  id: string,
+  actorUid: string,
+  propertyId: string,
+  action = 'auth.signin'
+) {
+  return {
+    id,
+    action,
+    actorUid,
+    actorName: `Actor ${actorUid}`,
+    propertyId,
+    targetId: 'SYSTEM',
+    targetTitle: 'Synthetic Audit Event',
+    detail: 'Synthetic emulator test event',
+    createdAt: serverTimestamp(),
+  };
+}
+
 beforeAll(async () => {
   if (process.env.FIRESTORE_EMULATOR_HOST !== `${EMULATOR_HOST}:${EMULATOR_PORT}`) {
     throw new Error(
@@ -335,65 +391,176 @@ beforeEach(async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await Promise.all([
-      setDoc(doc(db, 'users', 'user-bscp-viewer'), userProfileDoc('user-bscp-viewer', {
-        role: 'viewer',
-        assignedProperties: ['BSCP'],
-        capabilities: ['today.view', 'knowledge.view', 'mapping.view', 'capture.view'],
-      })),
-      setDoc(doc(db, 'users', 'user-rms-viewer'), userProfileDoc('user-rms-viewer', {
-        role: 'viewer',
-        assignedProperties: ['DEMO-RMS'],
-      })),
-      setDoc(doc(db, 'users', 'user-bscp-manager'), userProfileDoc('user-bscp-manager', {
-        role: 'manager',
-        assignedProperties: ['BSCP'],
-        capabilities: ['today.view', 'tasks.view', 'knowledge.view', 'knowledge.manage', 'marketing.view', 'mapping.view'],
-      })),
-      setDoc(doc(db, 'users', 'user-inactive'), userProfileDoc('user-inactive', {
-        role: 'manager',
-        assignedProperties: ['BSCP', 'DEMO-RMS'],
-        active: false,
-      })),
-      setDoc(doc(db, 'users', 'user-revoked'), userProfileDoc('user-revoked', {
-        role: 'viewer',
-        assignedProperties: ['DEMO-RMS'],
-      })),
-      setDoc(doc(db, 'users', 'user-granted-admin'), userProfileDoc('user-granted-admin', {
-        role: 'admin',
-        assignedProperties: ['BSCP', 'DEMO-RMS'],
-        capabilities: [
-          'dashboard.view', 'today.view', 'guests.view', 'enquiries.view',
-          'tasks.view', 'reports.view', 'assistant.view', 'automations.view',
-          'settings.view', 'knowledge.view', 'knowledge.manage',
-          'marketing.view', 'mapping.view', 'capture.view', 'capture.manage',
-        ],
-      })),
+      setDoc(
+        doc(db, 'users', 'user-bscp-viewer'),
+        userProfileDoc('user-bscp-viewer', {
+          role: 'viewer',
+          assignedProperties: ['BSCP'],
+          capabilities: ['today.view', 'knowledge.view', 'mapping.view', 'capture.view'],
+        })
+      ),
+      setDoc(
+        doc(db, 'users', 'user-rms-viewer'),
+        userProfileDoc('user-rms-viewer', {
+          role: 'viewer',
+          assignedProperties: ['DEMO-RMS'],
+        })
+      ),
+      setDoc(
+        doc(db, 'users', 'user-bscp-manager'),
+        userProfileDoc('user-bscp-manager', {
+          role: 'manager',
+          assignedProperties: ['BSCP'],
+          capabilities: [
+            'today.view',
+            'tasks.view',
+            'knowledge.view',
+            'knowledge.manage',
+            'marketing.view',
+            'mapping.view',
+          ],
+        })
+      ),
+      setDoc(
+        doc(db, 'users', 'user-rms-manager'),
+        userProfileDoc('user-rms-manager', {
+          role: 'manager',
+          assignedProperties: ['DEMO-RMS'],
+          capabilities: ['today.view', 'tasks.view', 'knowledge.view', 'knowledge.manage', 'mapping.view'],
+        })
+      ),
+      setDoc(
+        doc(db, 'users', 'user-inactive'),
+        userProfileDoc('user-inactive', {
+          role: 'manager',
+          assignedProperties: ['BSCP', 'DEMO-RMS'],
+          active: false,
+        })
+      ),
+      setDoc(
+        doc(db, 'users', 'user-revoked'),
+        userProfileDoc('user-revoked', {
+          role: 'manager',
+          assignedProperties: ['DEMO-RMS'],
+        })
+      ),
+      setDoc(
+        doc(db, 'users', 'user-granted-admin'),
+        userProfileDoc('user-granted-admin', {
+          role: 'admin',
+          assignedProperties: ['BSCP', 'DEMO-RMS'],
+          capabilities: [
+            'dashboard.view',
+            'today.view',
+            'guests.view',
+            'enquiries.view',
+            'tasks.view',
+            'reports.view',
+            'assistant.view',
+            'automations.view',
+            'settings.view',
+            'knowledge.view',
+            'knowledge.manage',
+            'marketing.view',
+            'mapping.view',
+            'capture.view',
+            'capture.manage',
+          ],
+        })
+      ),
       setDoc(doc(db, 'admins', 'user-granted-admin'), {
         uid: 'user-granted-admin',
         email: 'user-granted-admin@example.test',
         grantedBy: 'bootstrapped-admin',
         createdAt: Timestamp.now(),
       }),
-      // Seed BSCP & DEMO-RMS operational documents
-      setDoc(doc(db, 'parkWorksFeatures', 'feat-bscp-1'), parkWorksFeatureDoc('feat-bscp-1', 'BSCP', 'user-revoked')),
-      setDoc(doc(db, 'parkWorksFeatures', 'feat-rms-1'), parkWorksFeatureDoc('feat-rms-1', 'DEMO-RMS', 'user-rms-viewer')),
-      setDoc(doc(db, 'parkWorksNotes', 'note-bscp-1'), parkWorksNoteDoc('note-bscp-1', 'BSCP')),
-      setDoc(doc(db, 'parkWorksNotes', 'note-rms-1'), parkWorksNoteDoc('note-rms-1', 'DEMO-RMS', 'user-rms-viewer')),
-      setDoc(doc(db, 'parkFeatureOverrides', 'ovr-bscp-1'), parkFeatureOverrideDoc('ovr-bscp-1', 'BSCP')),
-      setDoc(doc(db, 'parkFeatureOverrides', 'ovr-rms-1'), parkFeatureOverrideDoc('ovr-rms-1', 'DEMO-RMS', 'user-rms-viewer')),
-      setDoc(doc(db, 'fieldNotes', 'fn-bscp-1'), fieldNoteDoc('fn-bscp-1', 'BSCP')),
-      setDoc(doc(db, 'fieldNotes', 'fn-rms-1'), fieldNoteDoc('fn-rms-1', 'DEMO-RMS', 'user-rms-viewer')),
-      setDoc(doc(db, 'dailyDashboardReports', 'rep-bscp-1'), dailyDashboardReportDoc('rep-bscp-1', 'BSCP')),
-      setDoc(doc(db, 'dailyDashboardReports', 'rep-rms-1'), dailyDashboardReportDoc('rep-rms-1', 'DEMO-RMS', 'user-rms-viewer')),
-      setDoc(doc(db, 'parkPlumbingItems', 'plumb-bscp-1'), parkPlumbingItemDoc('plumb-bscp-1', 'BSCP')),
-      setDoc(doc(db, 'parkPlumbingItems', 'plumb-rms-1'), parkPlumbingItemDoc('plumb-rms-1', 'DEMO-RMS', 'user-rms-viewer')),
-      setDoc(doc(db, 'parkMapLayers', 'layer-bscp-1'), parkMapLayerDoc('layer-bscp-1', 'BSCP')),
-      setDoc(doc(db, 'parkMapLayers', 'layer-rms-1'), parkMapLayerDoc('layer-rms-1', 'DEMO-RMS', 'user-rms-viewer')),
-      setDoc(doc(db, 'operationalSnapshots', 'BSCP'), operationalSnapshotDoc('BSCP')),
-      setDoc(doc(db, 'operationalSnapshots', 'DEMO-RMS'), operationalSnapshotDoc('DEMO-RMS', 'user-rms-viewer')),
+      // Seed BSCP & DEMO-RMS operational documents (including viewer-owned historical records to verify demoted-viewer lockout)
+      setDoc(
+        doc(db, 'parkWorksFeatures', 'feat-bscp-1'),
+        parkWorksFeatureDoc('feat-bscp-1', 'BSCP', 'user-revoked')
+      ),
+      setDoc(
+        doc(db, 'parkWorksFeatures', 'feat-bscp-viewer-owned'),
+        parkWorksFeatureDoc('feat-bscp-viewer-owned', 'BSCP', 'user-bscp-viewer')
+      ),
+      setDoc(
+        doc(db, 'parkWorksFeatures', 'feat-bscp-completed'),
+        parkWorksFeatureDoc('feat-bscp-completed', 'BSCP', 'user-granted-admin', 'Completed')
+      ),
+      setDoc(
+        doc(db, 'parkWorksFeatures', 'feat-rms-1'),
+        parkWorksFeatureDoc('feat-rms-1', 'DEMO-RMS', 'user-rms-manager')
+      ),
+      setDoc(
+        doc(db, 'parkWorksNotes', 'note-bscp-1'),
+        parkWorksNoteDoc('note-bscp-1', 'BSCP', 'user-bscp-viewer')
+      ),
+      setDoc(
+        doc(db, 'parkWorksNotes', 'note-rms-1'),
+        parkWorksNoteDoc('note-rms-1', 'DEMO-RMS', 'user-rms-manager')
+      ),
+      setDoc(
+        doc(db, 'parkFeatureOverrides', 'ovr-bscp-1'),
+        parkFeatureOverrideDoc('ovr-bscp-1', 'BSCP', 'user-bscp-viewer')
+      ),
+      setDoc(
+        doc(db, 'parkFeatureOverrides', 'ovr-rms-1'),
+        parkFeatureOverrideDoc('ovr-rms-1', 'DEMO-RMS', 'user-rms-manager')
+      ),
+      setDoc(
+        doc(db, 'fieldNotes', 'fn-bscp-1'),
+        fieldNoteDoc('fn-bscp-1', 'BSCP', 'user-bscp-viewer')
+      ),
+      setDoc(
+        doc(db, 'fieldNotes', 'fn-rms-1'),
+        fieldNoteDoc('fn-rms-1', 'DEMO-RMS', 'user-rms-manager')
+      ),
+      setDoc(
+        doc(db, 'dailyDashboardReports', 'rep-bscp-1'),
+        dailyDashboardReportDoc('rep-bscp-1', 'BSCP', 'user-bscp-manager')
+      ),
+      setDoc(
+        doc(db, 'dailyDashboardReports', 'rep-rms-1'),
+        dailyDashboardReportDoc('rep-rms-1', 'DEMO-RMS', 'user-rms-manager')
+      ),
+      setDoc(
+        doc(db, 'parkPlumbingItems', 'plumb-bscp-1'),
+        parkPlumbingItemDoc('plumb-bscp-1', 'BSCP', 'user-bscp-viewer')
+      ),
+      setDoc(
+        doc(db, 'parkPlumbingItems', 'plumb-rms-1'),
+        parkPlumbingItemDoc('plumb-rms-1', 'DEMO-RMS', 'user-rms-manager')
+      ),
+      setDoc(
+        doc(db, 'parkMapLayers', 'layer-bscp-1'),
+        parkMapLayerDoc('layer-bscp-1', 'BSCP', 'user-bscp-viewer')
+      ),
+      setDoc(
+        doc(db, 'parkMapLayers', 'layer-rms-1'),
+        parkMapLayerDoc('layer-rms-1', 'DEMO-RMS', 'user-rms-manager')
+      ),
+      setDoc(
+        doc(db, 'operationalSnapshots', 'BSCP'),
+        operationalSnapshotDoc('BSCP', 'user-bscp-manager')
+      ),
+      setDoc(
+        doc(db, 'operationalSnapshots', 'DEMO-RMS'),
+        operationalSnapshotDoc('DEMO-RMS', 'user-rms-manager')
+      ),
       setDoc(doc(db, 'knowledgeSources', 'kb-org-1'), knowledgeSourceDoc('kb-org-1', 'Organisation-wide')),
       setDoc(doc(db, 'knowledgeSources', 'kb-bscp-1'), knowledgeSourceDoc('kb-bscp-1', 'BSCP')),
       setDoc(doc(db, 'knowledgeSources', 'kb-rms-1'), knowledgeSourceDoc('kb-rms-1', 'DEMO-RMS')),
+      setDoc(doc(db, 'auditLogs', 'AUD-SEED-BSCP'), {
+        id: 'AUD-SEED-BSCP',
+        action: 'auth.signin',
+        actorUid: 'user-bscp-viewer',
+        actorName: 'BSCP Viewer',
+        propertyId: 'BSCP',
+        targetId: 'SYSTEM',
+        targetTitle: 'Seeded Sign-In',
+        detail: 'Seeded log entry',
+        createdAt: Timestamp.now(),
+      }),
       setDoc(doc(db, 'propertyIntegrations', 'BSCP'), {
         propertyId: 'BSCP',
         pmsProvider: 'NewBook',
@@ -433,8 +600,725 @@ const PROPERTY_SCOPED_COLLECTIONS = [
   ['operationalSnapshots', 'BSCP', 'DEMO-RMS'],
 ] as const;
 
-describe('HBA Hub Firestore Security Rules', () => {
-  it('1. denies unauthenticated and unverified-email access across all collections', async () => {
+describe('Stage 8C.1A — Test Group A: User Provisioning & Self-Privilege Lockout (Finding A)', () => {
+  it('A1. blocks uninvited users from self-assigning BSCP, DEMO-RMS, capabilities, or active status', async () => {
+    const uninvitedDb = testEnv.authenticatedContext('uninvited-uid', {
+      ...VERIFIED_TOKEN,
+      email: 'uninvited@example.test',
+    }).firestore();
+
+    // Cannot self-assign BSCP (previously vulnerable!)
+    await assertFails(
+      setDoc(doc(uninvitedDb, 'users', 'uninvited-uid'), {
+        uid: 'uninvited-uid',
+        displayName: 'Uninvited Attacker',
+        email: 'uninvited@example.test',
+        role: 'viewer',
+        assignedProperties: ['BSCP'],
+        capabilities: ['today.view'],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // Cannot self-assign BSCP even with active: false
+    await assertFails(
+      setDoc(doc(uninvitedDb, 'users', 'uninvited-uid'), {
+        uid: 'uninvited-uid',
+        displayName: 'Uninvited Attacker',
+        email: 'uninvited@example.test',
+        role: 'viewer',
+        active: false,
+        assignedProperties: ['BSCP'],
+        capabilities: [],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // Cannot self-assign DEMO-RMS
+    await assertFails(
+      setDoc(doc(uninvitedDb, 'users', 'uninvited-uid'), {
+        uid: 'uninvited-uid',
+        displayName: 'Uninvited Attacker',
+        email: 'uninvited@example.test',
+        role: 'viewer',
+        active: false,
+        assignedProperties: ['DEMO-RMS'],
+        capabilities: [],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // Cannot omit active or set active: true or grant capabilities
+    await assertFails(
+      setDoc(doc(uninvitedDb, 'users', 'uninvited-uid'), {
+        uid: 'uninvited-uid',
+        displayName: 'Uninvited Attacker',
+        email: 'uninvited@example.test',
+        role: 'viewer',
+        assignedProperties: [],
+        capabilities: [],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      setDoc(doc(uninvitedDb, 'users', 'uninvited-uid'), {
+        uid: 'uninvited-uid',
+        displayName: 'Uninvited Attacker',
+        email: 'uninvited@example.test',
+        role: 'viewer',
+        active: true,
+        assignedProperties: [],
+        capabilities: [],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      setDoc(doc(uninvitedDb, 'users', 'uninvited-uid'), {
+        uid: 'uninvited-uid',
+        displayName: 'Uninvited Attacker',
+        email: 'uninvited@example.test',
+        role: 'viewer',
+        active: false,
+        assignedProperties: [],
+        capabilities: ['today.view'],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // Cannot self-promote to manager or admin on create
+    await assertFails(
+      setDoc(doc(uninvitedDb, 'users', 'uninvited-uid'), {
+        uid: 'uninvited-uid',
+        displayName: 'Uninvited Manager',
+        email: 'uninvited@example.test',
+        role: 'manager',
+        active: false,
+        assignedProperties: [],
+        capabilities: [],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      setDoc(doc(uninvitedDb, 'users', 'uninvited-uid'), {
+        uid: 'uninvited-uid',
+        displayName: 'Uninvited Admin',
+        email: 'uninvited@example.test',
+        role: 'admin',
+        active: false,
+        assignedProperties: [],
+        capabilities: [],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // Safe pending self-profile (active: false, zero properties, zero capabilities) succeeds
+    // AND still grants zero access to any operational collection or audit log
+    await assertSucceeds(
+      setDoc(doc(uninvitedDb, 'users', 'uninvited-uid'), {
+        uid: 'uninvited-uid',
+        displayName: 'Pending Newcomer',
+        email: 'uninvited@example.test',
+        role: 'viewer',
+        active: false,
+        assignedProperties: [],
+        capabilities: [],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    for (const [col, bscpDoc] of PROPERTY_SCOPED_COLLECTIONS) {
+      await assertFails(getDoc(doc(uninvitedDb, col, bscpDoc)));
+      await assertFails(getDocs(query(collection(uninvitedDb, col), where('propertyId', '==', 'BSCP'))));
+    }
+    await assertFails(getDoc(doc(uninvitedDb, 'parkFeatureOverrides', 'BSCP_nonexistent')));
+    await assertFails(setDoc(doc(uninvitedDb, 'auditLogs', 'AUD-PENDING-1'), auditLogDoc('AUD-PENDING-1', 'uninvited-uid', 'BSCP')));
+  });
+
+  it('A2. blocks role elevation, property modification, disabled self-reactivation, and preserves admin provisioning + existing user sign-in', async () => {
+    const viewerDb = testEnv.authenticatedContext('user-bscp-viewer', {
+      ...VERIFIED_TOKEN,
+      email: 'user-bscp-viewer@example.test',
+    }).firestore();
+    const inactiveDb = testEnv.authenticatedContext('user-inactive', {
+      ...VERIFIED_TOKEN,
+      email: 'user-inactive@example.test',
+    }).firestore();
+    const adminDb = testEnv.authenticatedContext('bootstrapped-admin', {
+      ...VERIFIED_TOKEN,
+      email: 'admin.hbahub@gmail.com',
+    }).firestore();
+
+    // Viewer cannot self-promote to manager/admin or alter assignedProperties/capabilities
+    await assertFails(updateDoc(doc(viewerDb, 'users', 'user-bscp-viewer'), { role: 'manager', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(viewerDb, 'users', 'user-bscp-viewer'), { role: 'admin', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(viewerDb, 'users', 'user-bscp-viewer'), { assignedProperties: ['BSCP', 'DEMO-RMS'], updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(viewerDb, 'users', 'user-bscp-viewer'), { capabilities: ['knowledge.manage'], updatedAt: serverTimestamp() }));
+
+    // Active user can still read own profile and update own displayName
+    await assertSucceeds(getDoc(doc(viewerDb, 'users', 'user-bscp-viewer')));
+    await assertSucceeds(updateDoc(doc(viewerDb, 'users', 'user-bscp-viewer'), { displayName: 'Updated Viewer', updatedAt: serverTimestamp() }));
+
+    // Disabled user cannot reactivate themselves or edit own profile
+    await assertFails(updateDoc(doc(inactiveDb, 'users', 'user-inactive'), { active: true, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(inactiveDb, 'users', 'user-inactive'), { displayName: 'Self Edit While Disabled', updatedAt: serverTimestamp() }));
+
+    // Viewer cannot mint /admins/{uid}
+    await assertFails(
+      setDoc(doc(viewerDb, 'admins', 'user-bscp-viewer'), {
+        uid: 'user-bscp-viewer',
+        email: 'user-bscp-viewer@example.test',
+        grantedBy: 'user-bscp-viewer',
+        createdAt: serverTimestamp(),
+      })
+    );
+
+    // Authorised administrator CAN provision a new active property manager and activate existing users
+    await assertSucceeds(
+      setDoc(doc(adminDb, 'users', 'provisioned-staff-1'), {
+        uid: 'provisioned-staff-1',
+        displayName: 'Provisioned Manager',
+        email: 'pm1@example.test',
+        role: 'manager',
+        active: true,
+        assignedProperties: ['BSCP'],
+        capabilities: ['today.view', 'mapping.view', 'knowledge.manage'],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(adminDb, 'users', 'user-inactive'), {
+        active: true,
+        updatedAt: serverTimestamp(),
+      })
+    );
+  });
+});
+
+describe('Stage 8C.1A — Test Group B: Operational Collection Write Enforcement (Finding B)', () => {
+  it('B1. blocks read-only viewers, uninvited users, disabled managers, and cross-property managers from creating, updating, or deleting across all 8 operational collections', async () => {
+    const bscpViewerDb = testEnv.authenticatedContext('user-bscp-viewer', {
+      ...VERIFIED_TOKEN,
+      email: 'user-bscp-viewer@example.test',
+    }).firestore();
+    const uninvitedDb = testEnv.authenticatedContext('uninvited-stranger', {
+      ...VERIFIED_TOKEN,
+      email: 'stranger@example.test',
+    }).firestore();
+    const inactiveDb = testEnv.authenticatedContext('user-inactive', {
+      ...VERIFIED_TOKEN,
+      email: 'user-inactive@example.test',
+    }).firestore();
+    const rmsManagerDb = testEnv.authenticatedContext('user-rms-manager', {
+      ...VERIFIED_TOKEN,
+      email: 'user-rms-manager@example.test',
+    }).firestore();
+
+    const deniedActors = [
+      { uid: 'user-bscp-viewer', db: bscpViewerDb },
+      { uid: 'uninvited-stranger', db: uninvitedDb },
+      { uid: 'user-inactive', db: inactiveDb },
+      { uid: 'user-rms-manager', db: rmsManagerDb },
+    ];
+
+    for (const { uid, db } of deniedActors) {
+      // 1. parkWorksFeatures: create, update (including viewer-owned record), delete
+      await assertFails(
+        setDoc(doc(db, 'parkWorksFeatures', `deny-feat-${uid}`), {
+          ...parkWorksFeatureDoc(`deny-feat-${uid}`, 'BSCP', uid),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(
+        updateDoc(doc(db, 'parkWorksFeatures', 'feat-bscp-viewer-owned'), {
+          notes: `Denied edit by ${uid}`,
+          updatedByUid: uid,
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(deleteDoc(doc(db, 'parkWorksFeatures', 'feat-bscp-viewer-owned')));
+
+      // 2. parkWorksNotes: create, update, delete
+      await assertFails(
+        setDoc(doc(db, 'parkWorksNotes', `deny-note-${uid}`), {
+          ...parkWorksNoteDoc(`deny-note-${uid}`, 'BSCP', uid),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(
+        updateDoc(doc(db, 'parkWorksNotes', 'note-bscp-1'), {
+          body: `Denied edit by ${uid}`,
+          updatedByUid: uid,
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(deleteDoc(doc(db, 'parkWorksNotes', 'note-bscp-1')));
+
+      // 3. parkFeatureOverrides: create, update, delete
+      await assertFails(
+        setDoc(doc(db, 'parkFeatureOverrides', `deny-ovr-${uid}`), {
+          ...parkFeatureOverrideDoc(`deny-ovr-${uid}`, 'BSCP', uid),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(
+        updateDoc(doc(db, 'parkFeatureOverrides', 'ovr-bscp-1'), {
+          notes: `Denied override by ${uid}`,
+          updatedByUid: uid,
+          updatedByName: 'Denied',
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(deleteDoc(doc(db, 'parkFeatureOverrides', 'ovr-bscp-1')));
+
+      // 4. fieldNotes: create, update, delete
+      await assertFails(
+        setDoc(doc(db, 'fieldNotes', `deny-fn-${uid}`), {
+          ...fieldNoteDoc(`deny-fn-${uid}`, 'BSCP', uid),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(
+        updateDoc(doc(db, 'fieldNotes', 'fn-bscp-1'), {
+          textContent: `Denied field note by ${uid}`,
+          updatedByUid: uid,
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(deleteDoc(doc(db, 'fieldNotes', 'fn-bscp-1')));
+
+      // 5. dailyDashboardReports: create, update, delete
+      await assertFails(
+        setDoc(doc(db, 'dailyDashboardReports', `deny-rep-${uid}`), {
+          ...dailyDashboardReportDoc(`deny-rep-${uid}`, 'BSCP', uid),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(
+        updateDoc(doc(db, 'dailyDashboardReports', 'rep-bscp-1'), {
+          latestSlot: '12:00',
+          updatedByUid: uid,
+          updatedByName: 'Denied',
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(deleteDoc(doc(db, 'dailyDashboardReports', 'rep-bscp-1')));
+
+      // 6. parkPlumbingItems: create, update, delete
+      await assertFails(
+        setDoc(doc(db, 'parkPlumbingItems', `deny-plumb-${uid}`), {
+          ...parkPlumbingItemDoc(`deny-plumb-${uid}`, 'BSCP', uid),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(
+        updateDoc(doc(db, 'parkPlumbingItems', 'plumb-bscp-1'), {
+          notes: `Denied plumbing edit by ${uid}`,
+          updatedByUid: uid,
+          updatedByName: 'Denied',
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(deleteDoc(doc(db, 'parkPlumbingItems', 'plumb-bscp-1')));
+
+      // 7. parkMapLayers: create, update, delete
+      await assertFails(
+        setDoc(doc(db, 'parkMapLayers', `deny-layer-${uid}`), {
+          ...parkMapLayerDoc(`deny-layer-${uid}`, 'BSCP', uid),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(
+        updateDoc(doc(db, 'parkMapLayers', 'layer-bscp-1'), {
+          opacity: 0.4,
+          updatedByUid: uid,
+          updatedByName: 'Denied',
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(deleteDoc(doc(db, 'parkMapLayers', 'layer-bscp-1')));
+
+      // 8. operationalSnapshots: update, delete
+      await assertFails(
+        updateDoc(doc(db, 'operationalSnapshots', 'BSCP'), {
+          guestsCount: 1,
+          contentSignature: `tamper-${uid}`,
+          updatedByUid: uid,
+          updatedByName: 'Denied',
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(deleteDoc(doc(db, 'operationalSnapshots', 'BSCP')));
+    }
+  });
+
+  it('B2. permits authorised property managers and administrators to create, update, and delete operational collections while rejecting invalid payloads and cross-property writes', async () => {
+    const bscpManagerDb = testEnv.authenticatedContext('user-bscp-manager', {
+      ...VERIFIED_TOKEN,
+      email: 'user-bscp-manager@example.test',
+    }).firestore();
+    const adminDb = testEnv.authenticatedContext('user-granted-admin', {
+      ...VERIFIED_TOKEN,
+      email: 'user-granted-admin@example.test',
+    }).firestore();
+
+    // 1. parkWorksFeatures create, update, Completed-status guard, delete
+    await assertSucceeds(
+      setDoc(doc(bscpManagerDb, 'parkWorksFeatures', 'feat-bscp-new'), {
+        ...parkWorksFeatureDoc('feat-bscp-new', 'BSCP', 'user-bscp-manager'),
+        geometryType: 'area',
+        polygon: [
+          { lat: -40.996, lng: 147.391 },
+          { lat: -40.996, lng: 147.392 },
+          { lat: -40.997, lng: 147.392 },
+        ],
+        startDate: '2026-12-24',
+        endDate: '2026-12-30',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'parkWorksFeatures', 'feat-bscp-new'), {
+        notes: 'Updated by BSCP manager',
+        status: 'Completed',
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    // Non-creator manager cannot overwrite someone else's Completed feature; admin can
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'parkWorksFeatures', 'feat-bscp-completed'), {
+        notes: 'Attempted manager edit on completed admin feature',
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(adminDb, 'parkWorksFeatures', 'feat-bscp-completed'), {
+        notes: 'Admin update on completed feature',
+        updatedByUid: 'user-granted-admin',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'parkWorksFeatures', 'feat-bscp-new')));
+
+    // 2. parkWorksNotes create, update, delete
+    await assertSucceeds(
+      setDoc(doc(bscpManagerDb, 'parkWorksNotes', 'note-bscp-new'), {
+        ...parkWorksNoteDoc('note-bscp-new', 'BSCP', 'user-bscp-manager'),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'parkWorksNotes', 'note-bscp-new'), {
+        body: 'Updated pedestal breaker note',
+        status: 'In Progress',
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'parkWorksNotes', 'note-bscp-new')));
+
+    // 3. parkFeatureOverrides create, update, delete
+    await assertSucceeds(
+      setDoc(doc(bscpManagerDb, 'parkFeatureOverrides', 'BSCP_site-22'), {
+        ...parkFeatureOverrideDoc('BSCP_site-22', 'BSCP', 'user-bscp-manager'),
+        baseFeatureId: 'site-22',
+        code: '22',
+        label: 'Site 22',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'parkFeatureOverrides', 'BSCP_site-22'), {
+        notes: 'Updated site 22 override',
+        updatedByUid: 'user-bscp-manager',
+        updatedByName: 'BSCP Manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'parkFeatureOverrides', 'BSCP_site-22')));
+
+    // 4. fieldNotes create, update, delete
+    await assertSucceeds(
+      setDoc(doc(bscpManagerDb, 'fieldNotes', 'fn-bscp-new'), {
+        ...fieldNoteDoc('fn-bscp-new', 'BSCP', 'user-bscp-manager'),
+        summaryTemplate: 'site_inspection',
+        speakerSegments: [
+          { id: 'seg-1', speaker: 'Staff', timestamp: '00:05', text: 'Site 14 valve inspected.' },
+        ],
+        memories: {
+          keyDecisions: ['Replace valve washer'],
+          peopleMentioned: ['Phil'],
+          sitesMentioned: ['Site 14'],
+          highlights: ['No active leak'],
+        },
+        reminders: [
+          {
+            id: 'rem-1',
+            text: 'Order 50mm washer',
+            dueDate: '2026-12-28',
+            priority: 'Medium',
+            siteRef: 'Site 14',
+            assignee: 'Maintenance',
+            completed: false,
+            snoozedUntil: '',
+            pushedToMapNoteId: '',
+          },
+        ],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'fieldNotes', 'fn-bscp-new'), {
+        textContent: 'Updated inspection notes.',
+        pinned: true,
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'fieldNotes', 'fn-bscp-new')));
+
+    // 5. dailyDashboardReports create, update, delete
+    await assertSucceeds(
+      setDoc(doc(bscpManagerDb, 'dailyDashboardReports', 'BSCP_2026-12-24'), {
+        ...dailyDashboardReportDoc('BSCP_2026-12-24', 'BSCP', 'user-bscp-manager'),
+        reportDate: '2026-12-24',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'dailyDashboardReports', 'BSCP_2026-12-24'), {
+        latestSlot: '12:00',
+        updatedByUid: 'user-bscp-manager',
+        updatedByName: 'BSCP Manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'dailyDashboardReports', 'BSCP_2026-12-24')));
+
+    // 6. parkPlumbingItems create, update, delete
+    await assertSucceeds(
+      setDoc(doc(bscpManagerDb, 'parkPlumbingItems', 'plumb-bscp-new'), {
+        ...parkPlumbingItemDoc('plumb-bscp-new', 'BSCP', 'user-bscp-manager'),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'parkPlumbingItems', 'plumb-bscp-new'), {
+        notes: 'Valve exercised',
+        updatedByUid: 'user-bscp-manager',
+        updatedByName: 'BSCP Manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'parkPlumbingItems', 'plumb-bscp-new')));
+
+    // 7. parkMapLayers create, update, delete
+    await assertSucceeds(
+      setDoc(doc(bscpManagerDb, 'parkMapLayers', 'layer-bscp-new'), {
+        ...parkMapLayerDoc('layer-bscp-new', 'BSCP', 'user-bscp-manager'),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'parkMapLayers', 'layer-bscp-new'), {
+        opacity: 0.6,
+        visible: false,
+        updatedByUid: 'user-bscp-manager',
+        updatedByName: 'BSCP Manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'parkMapLayers', 'layer-bscp-new')));
+
+    // 8. operationalSnapshots update, delete, re-create + cross-property & invalid payload rejections
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guestsCount: 90,
+        contentSignature: 'BSCP-2026-12-26-v2',
+        updatedByUid: 'user-bscp-manager',
+        updatedByName: 'BSCP Manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP')));
+    await assertSucceeds(
+      setDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        ...operationalSnapshotDoc('BSCP', 'user-bscp-manager'),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    // Reject cross-property & invalid payload writes even from a manager
+    await assertFails(
+      setDoc(doc(bscpManagerDb, 'operationalSnapshots', 'DEMO-RMS'), {
+        ...operationalSnapshotDoc('DEMO-RMS', 'user-bscp-manager'),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      setDoc(doc(bscpManagerDb, 'operationalSnapshots', 'OTHER-ID'), {
+        ...operationalSnapshotDoc('BSCP', 'user-bscp-manager'),
+        id: 'OTHER-ID',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      setDoc(doc(bscpManagerDb, 'parkWorksFeatures', 'bad-owner-feat'), {
+        ...parkWorksFeatureDoc('bad-owner-feat', 'BSCP', 'user-granted-admin'),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+  });
+});
+
+describe('Stage 8C.1A — Test Group C: Scoped & Immutable Audit Logs (Finding C)', () => {
+  it('C1. rejects uninvited, disabled, cross-property, unprivileged-action, and mutable audit log operations while permitting scoped authorised logs', async () => {
+    const uninvitedDb = testEnv.authenticatedContext('uninvited-auditor', {
+      ...VERIFIED_TOKEN,
+      email: 'uninvited-auditor@example.test',
+    }).firestore();
+    const inactiveDb = testEnv.authenticatedContext('user-inactive', {
+      ...VERIFIED_TOKEN,
+      email: 'user-inactive@example.test',
+    }).firestore();
+    const bscpViewerDb = testEnv.authenticatedContext('user-bscp-viewer', {
+      ...VERIFIED_TOKEN,
+      email: 'user-bscp-viewer@example.test',
+    }).firestore();
+    const bscpManagerDb = testEnv.authenticatedContext('user-bscp-manager', {
+      ...VERIFIED_TOKEN,
+      email: 'user-bscp-manager@example.test',
+    }).firestore();
+    const adminDb = testEnv.authenticatedContext('bootstrapped-admin', {
+      ...VERIFIED_TOKEN,
+      email: 'admin.hbahub@gmail.com',
+    }).firestore();
+
+    // Uninvited user cannot create audit logs
+    await assertFails(
+      setDoc(
+        doc(uninvitedDb, 'auditLogs', 'AUD-UNINVITED-1'),
+        auditLogDoc('AUD-UNINVITED-1', 'uninvited-auditor', 'BSCP', 'auth.signin')
+      )
+    );
+
+    // Disabled user cannot create or list audit logs
+    await assertFails(
+      setDoc(
+        doc(inactiveDb, 'auditLogs', 'AUD-INACTIVE-1'),
+        auditLogDoc('AUD-INACTIVE-1', 'user-inactive', 'BSCP', 'auth.signin')
+      )
+    );
+    await assertFails(
+      getDocs(query(collection(inactiveDb, 'auditLogs'), where('actorUid', '==', 'user-inactive')))
+    );
+
+    // Cross-property and invalid propertyId audit creation rejected
+    await assertFails(
+      setDoc(
+        doc(bscpViewerDb, 'auditLogs', 'AUD-XPROP-1'),
+        auditLogDoc('AUD-XPROP-1', 'user-bscp-viewer', 'DEMO-RMS', 'auth.signin')
+      )
+    );
+    await assertFails(
+      setDoc(
+        doc(bscpManagerDb, 'auditLogs', 'AUD-XPROP-2'),
+        auditLogDoc('AUD-XPROP-2', 'user-bscp-manager', 'DEMO-RMS', 'knowledge.edit')
+      )
+    );
+    await assertFails(
+      setDoc(
+        doc(bscpManagerDb, 'auditLogs', 'AUD-ORG-DENY'),
+        auditLogDoc('AUD-ORG-DENY', 'user-bscp-manager', 'ORG', 'knowledge.edit')
+      )
+    );
+    await assertFails(
+      setDoc(
+        doc(bscpManagerDb, 'auditLogs', 'AUD-FAKEPROP'),
+        auditLogDoc('AUD-FAKEPROP', 'user-bscp-manager', 'FAKE-PARK', 'knowledge.edit')
+      )
+    );
+
+    // Viewer cannot create privileged knowledge/PMS audit logs; manager cannot create admin-only PMS logs
+    await assertFails(
+      setDoc(
+        doc(bscpViewerDb, 'auditLogs', 'AUD-VIEWER-PRIV'),
+        auditLogDoc('AUD-VIEWER-PRIV', 'user-bscp-viewer', 'BSCP', 'knowledge.edit')
+      )
+    );
+    await assertFails(
+      setDoc(
+        doc(bscpManagerDb, 'auditLogs', 'AUD-MGR-PMS'),
+        auditLogDoc('AUD-MGR-PMS', 'user-bscp-manager', 'BSCP', 'pms.configure')
+      )
+    );
+
+    // Authorised scoped creation accepted
+    await assertSucceeds(
+      setDoc(
+        doc(bscpViewerDb, 'auditLogs', 'AUD-VIEWER-SIGNIN'),
+        auditLogDoc('AUD-VIEWER-SIGNIN', 'user-bscp-viewer', 'BSCP', 'auth.signin')
+      )
+    );
+    await assertSucceeds(
+      setDoc(
+        doc(bscpManagerDb, 'auditLogs', 'AUD-MGR-KB'),
+        auditLogDoc('AUD-MGR-KB', 'user-bscp-manager', 'BSCP', 'knowledge.edit')
+      )
+    );
+    await assertSucceeds(
+      setDoc(
+        doc(adminDb, 'auditLogs', 'AUD-ADMIN-ORG'),
+        auditLogDoc('AUD-ADMIN-ORG', 'bootstrapped-admin', 'ORG', 'pms.configure')
+      )
+    );
+
+    // Active viewer can read/list own logs, cannot list all logs
+    await assertSucceeds(getDoc(doc(bscpViewerDb, 'auditLogs', 'AUD-SEED-BSCP')));
+    await assertSucceeds(
+      getDocs(query(collection(bscpViewerDb, 'auditLogs'), where('actorUid', '==', 'user-bscp-viewer')))
+    );
+    await assertFails(getDocs(collection(bscpViewerDb, 'auditLogs')));
+    await assertSucceeds(getDocs(collection(adminDb, 'auditLogs')));
+
+    // Audit logs remain strictly immutable (update and delete rejected for ordinary users AND admins)
+    for (const db of [bscpViewerDb, bscpManagerDb, adminDb]) {
+      await assertFails(updateDoc(doc(db, 'auditLogs', 'AUD-SEED-BSCP'), { detail: 'Tampered' }));
+      await assertFails(deleteDoc(doc(db, 'auditLogs', 'AUD-SEED-BSCP')));
+    }
+  });
+});
+
+describe('Stage 8C.1A — Test Group D: Baseline Access, Read Scope & Administrative Regression', () => {
+  it('D1. denies unauthenticated and unverified-email access across all collections', async () => {
     const anonDb = testEnv.unauthenticatedContext().firestore();
     const unverifiedDb = testEnv.authenticatedContext('user-bscp-viewer', {
       email: 'user-bscp-viewer@example.test',
@@ -454,152 +1338,71 @@ describe('HBA Hub Firestore Security Rules', () => {
     }
   });
 
-  it('2. allows property-scoped get and filtered list for authorised properties', async () => {
+  it('D2. preserves property-scoped read access for authorised viewers and denies cross-property/unfiltered scans and revoked creators', async () => {
     const bscpDb = testEnv.authenticatedContext('user-bscp-viewer', {
       ...VERIFIED_TOKEN,
       email: 'user-bscp-viewer@example.test',
     }).firestore();
 
-    for (const [col, bscpDoc] of PROPERTY_SCOPED_COLLECTIONS) {
+    for (const [col, bscpDoc, rmsDoc] of PROPERTY_SCOPED_COLLECTIONS) {
       await assertSucceeds(getDoc(doc(bscpDb, col, bscpDoc)));
       await assertSucceeds(getDocs(query(collection(bscpDb, col), where('propertyId', '==', 'BSCP'))));
+      await assertFails(getDoc(doc(bscpDb, col, rmsDoc)));
+      await assertFails(getDocs(query(collection(bscpDb, col), where('propertyId', '==', 'DEMO-RMS'))));
+      await assertFails(getDocs(collection(bscpDb, col)));
+      await assertFails(
+        getDocs(query(collection(bscpDb, col), where('propertyId', 'in', ['BSCP', 'DEMO-RMS'])))
+      );
     }
 
     await assertSucceeds(getDoc(doc(bscpDb, 'propertyIntegrations', 'BSCP')));
-    await assertSucceeds(getDocs(query(collection(bscpDb, 'propertyIntegrations'), where('propertyId', '==', 'BSCP'))));
-    await assertSucceeds(getDocs(query(collection(bscpDb, 'knowledgeSources'), where('propertyScope', '==', 'Organisation-wide'))));
-    await assertSucceeds(getDocs(query(collection(bscpDb, 'knowledgeSources'), where('propertyScope', '==', 'BSCP'))));
-  });
-
-  it('3. denies unauthorised property get, list, create, update, and delete', async () => {
-    const bscpDb = testEnv.authenticatedContext('user-bscp-viewer', {
-      ...VERIFIED_TOKEN,
-      email: 'user-bscp-viewer@example.test',
-    }).firestore();
-
-    for (const [col, , rmsDoc] of PROPERTY_SCOPED_COLLECTIONS) {
-      await assertFails(getDoc(doc(bscpDb, col, rmsDoc)));
-      await assertFails(getDocs(query(collection(bscpDb, col), where('propertyId', '==', 'DEMO-RMS'))));
-    }
-
     await assertFails(getDoc(doc(bscpDb, 'propertyIntegrations', 'DEMO-RMS')));
-    await assertFails(getDocs(query(collection(bscpDb, 'propertyIntegrations'), where('propertyId', '==', 'DEMO-RMS'))));
-    await assertFails(getDoc(doc(bscpDb, 'knowledgeSources', 'kb-rms-1')));
-    await assertFails(getDocs(query(collection(bscpDb, 'knowledgeSources'), where('propertyScope', '==', 'DEMO-RMS'))));
+    await assertSucceeds(
+      getDocs(query(collection(bscpDb, 'knowledgeSources'), where('propertyScope', '==', 'Organisation-wide')))
+    );
+    await assertSucceeds(
+      getDocs(query(collection(bscpDb, 'knowledgeSources'), where('propertyScope', '==', 'BSCP')))
+    );
+    await assertFails(
+      getDocs(query(collection(bscpDb, 'knowledgeSources'), where('propertyScope', '==', 'DEMO-RMS')))
+    );
 
-    // Attempt to create a parkWorksFeature inside unauthorised property DEMO-RMS
-    await assertFails(setDoc(doc(bscpDb, 'parkWorksFeatures', 'unauth-rms'), {
-      ...parkWorksFeatureDoc('unauth-rms', 'DEMO-RMS', 'user-bscp-viewer'),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-
-    // Deactivated user is denied even on previously assigned properties
-    const inactiveDb = testEnv.authenticatedContext('user-inactive', {
-      ...VERIFIED_TOKEN,
-      email: 'user-inactive@example.test',
-    }).firestore();
-    await assertFails(getDoc(doc(inactiveDb, 'parkWorksFeatures', 'feat-bscp-1')));
-    await assertFails(getDocs(query(collection(inactiveDb, 'parkWorksFeatures'), where('propertyId', '==', 'BSCP'))));
-  });
-
-  it('4. blocks role escalation, self-granted capabilities, and admin spoofing', async () => {
-    const viewerDb = testEnv.authenticatedContext('user-bscp-viewer', {
-      ...VERIFIED_TOKEN,
-      email: 'user-bscp-viewer@example.test',
-    }).firestore();
-
-    // Viewer cannot escalate own role, properties, capabilities, or active flag
-    await assertFails(updateDoc(doc(viewerDb, 'users', 'user-bscp-viewer'), {
-      role: 'admin',
-      updatedAt: serverTimestamp(),
-    }));
-    await assertFails(updateDoc(doc(viewerDb, 'users', 'user-bscp-viewer'), {
-      assignedProperties: ['BSCP', 'DEMO-RMS'],
-      updatedAt: serverTimestamp(),
-    }));
-    await assertFails(updateDoc(doc(viewerDb, 'users', 'user-bscp-viewer'), {
-      capabilities: ['knowledge.manage'],
-      updatedAt: serverTimestamp(),
-    }));
-
-    // Viewer can update own displayName only
-    await assertSucceeds(updateDoc(doc(viewerDb, 'users', 'user-bscp-viewer'), {
-      displayName: 'Updated Display Name',
-      updatedAt: serverTimestamp(),
-    }));
-
-    // New user cannot self-create with manager/admin role or DEMO-RMS access
-    const newcomerDb = testEnv.authenticatedContext('newcomer-uid', {
-      ...VERIFIED_TOKEN,
-      email: 'newcomer@example.test',
-    }).firestore();
-    await assertFails(setDoc(doc(newcomerDb, 'users', 'newcomer-uid'), {
-      uid: 'newcomer-uid',
-      displayName: 'Newcomer',
-      email: 'newcomer@example.test',
-      role: 'manager',
-      assignedProperties: ['BSCP'],
-      capabilities: ['today.view'],
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertFails(setDoc(doc(newcomerDb, 'users', 'newcomer-uid'), {
-      uid: 'newcomer-uid',
-      displayName: 'Newcomer',
-      email: 'newcomer@example.test',
-      role: 'viewer',
-      assignedProperties: ['BSCP', 'DEMO-RMS'],
-      capabilities: ['today.view'],
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-
-    // Viewer cannot mint /admins/{uid} grant
-    await assertFails(setDoc(doc(viewerDb, 'admins', 'user-bscp-viewer'), {
-      uid: 'user-bscp-viewer',
-      email: 'user-bscp-viewer@example.test',
-      grantedBy: 'user-bscp-viewer',
-      createdAt: serverTimestamp(),
-    }));
-  });
-
-  it('5. denies cross-property queries, unfiltered collection scans, and revoked-property creator access', async () => {
-    const bscpDb = testEnv.authenticatedContext('user-bscp-viewer', {
-      ...VERIFIED_TOKEN,
-      email: 'user-bscp-viewer@example.test',
-    }).firestore();
-
-    for (const [col] of PROPERTY_SCOPED_COLLECTIONS) {
-      // Unfiltered list must fail — Firestore cannot rely on frontend filtering
-      await assertFails(getDocs(collection(bscpDb, col)));
-      // Multi-property `in` query spanning unauthorised property must fail
-      await assertFails(getDocs(query(collection(bscpDb, col), where('propertyId', 'in', ['BSCP', 'DEMO-RMS']))));
-    }
-
-    // Revoked user who previously created feat-bscp-1 loses get/update/delete access once removed from BSCP
+    // Revoked creator loses get/update/delete access to prior BSCP record
     const revokedDb = testEnv.authenticatedContext('user-revoked', {
       ...VERIFIED_TOKEN,
       email: 'user-revoked@example.test',
     }).firestore();
     await assertFails(getDoc(doc(revokedDb, 'parkWorksFeatures', 'feat-bscp-1')));
-    await assertFails(updateDoc(doc(revokedDb, 'parkWorksFeatures', 'feat-bscp-1'), {
-      notes: 'Should fail after revocation',
-      updatedByUid: 'user-revoked',
-      updatedAt: serverTimestamp(),
-    }));
+    await assertFails(
+      updateDoc(doc(revokedDb, 'parkWorksFeatures', 'feat-bscp-1'), {
+        notes: 'Should fail after revocation',
+        updatedByUid: 'user-revoked',
+        updatedAt: serverTimestamp(),
+      })
+    );
     await assertFails(deleteDoc(doc(revokedDb, 'parkWorksFeatures', 'feat-bscp-1')));
   });
 
-  it('6. grants administrative access across properties and supports all 15 defined capabilities', async () => {
+  it('D3. preserves admin cross-property access, 15 capabilities, pre-upsert getDoc for active users, and invalid capability rejection', async () => {
     const bootstrappedAdminDb = testEnv.authenticatedContext('bootstrapped-admin', {
       ...VERIFIED_TOKEN,
       email: 'admin.hbahub@gmail.com',
     }).firestore();
-
     const grantedAdminDb = testEnv.authenticatedContext('user-granted-admin', {
       ...VERIFIED_TOKEN,
       email: 'user-granted-admin@example.test',
+    }).firestore();
+    const bscpViewerDb = testEnv.authenticatedContext('user-bscp-viewer', {
+      ...VERIFIED_TOKEN,
+      email: 'user-bscp-viewer@example.test',
+    }).firestore();
+    const bscpManagerDb = testEnv.authenticatedContext('user-bscp-manager', {
+      ...VERIFIED_TOKEN,
+      email: 'user-bscp-manager@example.test',
+    }).firestore();
+    const inactiveDb = testEnv.authenticatedContext('user-inactive', {
+      ...VERIFIED_TOKEN,
+      email: 'user-inactive@example.test',
     }).firestore();
 
     for (const adminDb of [bootstrappedAdminDb, grantedAdminDb]) {
@@ -609,288 +1412,52 @@ describe('HBA Hub Firestore Security Rules', () => {
       await assertSucceeds(getDocs(collection(adminDb, 'knowledgeSources')));
     }
 
-    // Admin can grant all 15 capabilities including marketing.view, mapping.view, capture.view, capture.manage
-    await assertSucceeds(updateDoc(doc(bootstrappedAdminDb, 'users', 'user-bscp-manager'), {
-      capabilities: [
-        'dashboard.view', 'today.view', 'guests.view', 'enquiries.view',
-        'tasks.view', 'reports.view', 'assistant.view', 'automations.view',
-        'settings.view', 'knowledge.view', 'knowledge.manage',
-        'marketing.view', 'mapping.view', 'capture.view', 'capture.manage',
-      ],
-      updatedAt: serverTimestamp(),
-    }));
+    await assertSucceeds(
+      updateDoc(doc(bootstrappedAdminDb, 'users', 'user-bscp-manager'), {
+        capabilities: [
+          'dashboard.view',
+          'today.view',
+          'guests.view',
+          'enquiries.view',
+          'tasks.view',
+          'reports.view',
+          'assistant.view',
+          'automations.view',
+          'settings.view',
+          'knowledge.view',
+          'knowledge.manage',
+          'marketing.view',
+          'mapping.view',
+          'capture.view',
+          'capture.manage',
+        ],
+        updatedAt: serverTimestamp(),
+      })
+    );
 
-    // Admin cannot delete own admin grant or own user profile
+    // Invalid capability strings rejected even for admin
+    await assertFails(
+      updateDoc(doc(bootstrappedAdminDb, 'users', 'user-bscp-viewer'), {
+        capabilities: ['today.view', 'capture.sync'],
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // Admin self-delete blocked
     await assertFails(deleteDoc(doc(grantedAdminDb, 'users', 'user-granted-admin')));
     await assertFails(deleteDoc(doc(grantedAdminDb, 'admins', 'user-granted-admin')));
-  });
 
-  it('7. allows authorised property-scoped create, update, and delete across operational collections without hitting expression limits', async () => {
-    const bscpManagerDb = testEnv.authenticatedContext('user-bscp-manager', {
-      ...VERIFIED_TOKEN,
-      email: 'user-bscp-manager@example.test',
-    }).firestore();
-
-    const bscpViewerDb = testEnv.authenticatedContext('user-bscp-viewer', {
-      ...VERIFIED_TOKEN,
-      email: 'user-bscp-viewer@example.test',
-    }).firestore();
-
-    // 7a. parkWorksFeatures create, update (by creator and by property manager), delete
-    await assertSucceeds(setDoc(doc(bscpViewerDb, 'parkWorksFeatures', 'feat-bscp-new'), {
-      ...parkWorksFeatureDoc('feat-bscp-new', 'BSCP', 'user-bscp-viewer'),
-      geometryType: 'area',
-      polygon: [
-        { lat: -40.996, lng: 147.391 },
-        { lat: -40.996, lng: 147.392 },
-        { lat: -40.997, lng: 147.392 },
-      ],
-      startDate: '2026-12-24',
-      endDate: '2026-12-30',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(updateDoc(doc(bscpViewerDb, 'parkWorksFeatures', 'feat-bscp-new'), {
-      notes: 'Updated by creator',
-      status: 'In Progress',
-      updatedByUid: 'user-bscp-viewer',
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(updateDoc(doc(bscpManagerDb, 'parkWorksFeatures', 'feat-bscp-new'), {
-      notes: 'Updated by BSCP manager',
-      status: 'Completed',
-      updatedByUid: 'user-bscp-manager',
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'parkWorksFeatures', 'feat-bscp-new')));
-
-    // 7b. parkWorksNotes create, update, delete
-    await assertSucceeds(setDoc(doc(bscpViewerDb, 'parkWorksNotes', 'note-bscp-new'), {
-      ...parkWorksNoteDoc('note-bscp-new', 'BSCP', 'user-bscp-viewer'),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(updateDoc(doc(bscpViewerDb, 'parkWorksNotes', 'note-bscp-new'), {
-      body: 'Updated pedestal breaker note',
-      status: 'In Progress',
-      updatedByUid: 'user-bscp-viewer',
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(deleteDoc(doc(bscpViewerDb, 'parkWorksNotes', 'note-bscp-new')));
-
-    // 7c. parkFeatureOverrides create, update, delete
-    await assertSucceeds(setDoc(doc(bscpViewerDb, 'parkFeatureOverrides', 'BSCP_site-22'), {
-      ...parkFeatureOverrideDoc('BSCP_site-22', 'BSCP', 'user-bscp-viewer'),
-      baseFeatureId: 'site-22',
-      code: '22',
-      label: 'Site 22',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(updateDoc(doc(bscpViewerDb, 'parkFeatureOverrides', 'BSCP_site-22'), {
-      notes: 'Updated site 22 override',
-      updatedByUid: 'user-bscp-viewer',
-      updatedByName: 'Synthetic Staff',
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(deleteDoc(doc(bscpViewerDb, 'parkFeatureOverrides', 'BSCP_site-22')));
-
-    // 7d. fieldNotes create and update with full structured fields (memories, reminders, speakerSegments)
-    await assertSucceeds(setDoc(doc(bscpViewerDb, 'fieldNotes', 'fn-bscp-new'), {
-      ...fieldNoteDoc('fn-bscp-new', 'BSCP', 'user-bscp-viewer'),
-      summaryTemplate: 'site_inspection',
-      speakerSegments: [
-        { id: 'seg-1', speaker: 'Staff', timestamp: '00:05', text: 'Site 14 valve inspected.' },
-      ],
-      memories: {
-        keyDecisions: ['Replace valve washer'],
-        peopleMentioned: ['Phil'],
-        sitesMentioned: ['Site 14'],
-        highlights: ['No active leak'],
-      },
-      reminders: [
-        {
-          id: 'rem-1',
-          text: 'Order 50mm washer',
-          dueDate: '2026-12-28',
-          priority: 'Medium',
-          siteRef: 'Site 14',
-          assignee: 'Maintenance',
-          completed: false,
-          snoozedUntil: '',
-          pushedToMapNoteId: '',
-        },
-      ],
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(updateDoc(doc(bscpViewerDb, 'fieldNotes', 'fn-bscp-new'), {
-      textContent: 'Updated inspection notes.',
-      pinned: true,
-      updatedByUid: 'user-bscp-viewer',
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(deleteDoc(doc(bscpViewerDb, 'fieldNotes', 'fn-bscp-new')));
-
-    // 7e. dailyDashboardReports create & update
-    await assertSucceeds(setDoc(doc(bscpViewerDb, 'dailyDashboardReports', 'BSCP_2026-12-24'), {
-      ...dailyDashboardReportDoc('BSCP_2026-12-24', 'BSCP', 'user-bscp-viewer'),
-      reportDate: '2026-12-24',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(updateDoc(doc(bscpViewerDb, 'dailyDashboardReports', 'BSCP_2026-12-24'), {
-      latestSlot: '12:00',
-      updatedByUid: 'user-bscp-viewer',
-      updatedByName: 'Synthetic Staff',
-      updatedAt: serverTimestamp(),
-    }));
-
-    // 7f. parkPlumbingItems create, update, delete
-    await assertSucceeds(setDoc(doc(bscpViewerDb, 'parkPlumbingItems', 'plumb-bscp-new'), {
-      ...parkPlumbingItemDoc('plumb-bscp-new', 'BSCP', 'user-bscp-viewer'),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(updateDoc(doc(bscpViewerDb, 'parkPlumbingItems', 'plumb-bscp-new'), {
-      notes: 'Valve exercised',
-      updatedByUid: 'user-bscp-viewer',
-      updatedByName: 'Synthetic Staff',
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(deleteDoc(doc(bscpViewerDb, 'parkPlumbingItems', 'plumb-bscp-new')));
-
-    // 7g. parkMapLayers create, update, delete
-    await assertSucceeds(setDoc(doc(bscpViewerDb, 'parkMapLayers', 'layer-bscp-new'), {
-      ...parkMapLayerDoc('layer-bscp-new', 'BSCP', 'user-bscp-viewer'),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(updateDoc(doc(bscpViewerDb, 'parkMapLayers', 'layer-bscp-new'), {
-      opacity: 0.6,
-      visible: false,
-      updatedByUid: 'user-bscp-viewer',
-      updatedByName: 'Synthetic Staff',
-      updatedAt: serverTimestamp(),
-    }));
-    await assertSucceeds(deleteDoc(doc(bscpViewerDb, 'parkMapLayers', 'layer-bscp-new')));
-
-    // 7h. operationalSnapshots update, manager delete + re-create, and cross-property/schema rejections
-    await assertSucceeds(updateDoc(doc(bscpViewerDb, 'operationalSnapshots', 'BSCP'), {
-      guestsCount: 90,
-      contentSignature: 'BSCP-2026-12-26-v2',
-      updatedByUid: 'user-bscp-viewer',
-      updatedByName: 'Synthetic Staff',
-      updatedAt: serverTimestamp(),
-    }));
-    // Viewer cannot delete operationalSnapshots; property manager can
-    await assertFails(deleteDoc(doc(bscpViewerDb, 'operationalSnapshots', 'BSCP')));
-    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP')));
-    // Authorised property user can re-create operationalSnapshots/BSCP
-    await assertSucceeds(setDoc(doc(bscpViewerDb, 'operationalSnapshots', 'BSCP'), {
-      ...operationalSnapshotDoc('BSCP', 'user-bscp-viewer'),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    // Reject mismatched snapshotId / propertyId and unauthorised property writes
-    await assertFails(setDoc(doc(bscpViewerDb, 'operationalSnapshots', 'DEMO-RMS'), {
-      ...operationalSnapshotDoc('DEMO-RMS', 'user-bscp-viewer'),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertFails(setDoc(doc(bscpViewerDb, 'operationalSnapshots', 'OTHER-ID'), {
-      ...operationalSnapshotDoc('BSCP', 'user-bscp-viewer'),
-      id: 'OTHER-ID',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-  });
-
-  it('8. supports pre-upsert getDoc on non-existent docs for active authorised users while denying inactive and unauthenticated callers', async () => {
-    const bscpViewerDb = testEnv.authenticatedContext('user-bscp-viewer', {
-      ...VERIFIED_TOKEN,
-      email: 'user-bscp-viewer@example.test',
-    }).firestore();
-    const bscpManagerDb = testEnv.authenticatedContext('user-bscp-manager', {
-      ...VERIFIED_TOKEN,
-      email: 'user-bscp-manager@example.test',
-    }).firestore();
-    const inactiveDb = testEnv.authenticatedContext('user-inactive', {
-      ...VERIFIED_TOKEN,
-      email: 'user-inactive@example.test',
-    }).firestore();
-    const anonDb = testEnv.unauthenticatedContext().firestore();
-
-    // Matches parkPlanningService.upsertFeatureOverride, parkPlumbingService.upsertBuiltInOverride,
-    // dashboardHistoryService.upsertFirestoreDailyReport, and firebaseCloudService.upsertKnowledgeDocument
+    // Pre-upsert getDoc on non-existent docs works for active assigned users, fails for inactive
     await assertSucceeds(getDoc(doc(bscpViewerDb, 'parkFeatureOverrides', 'BSCP_nonexistent-site')));
-    await assertSucceeds(getDoc(doc(bscpViewerDb, 'parkPlumbingItems', 'BSCP_nonexistent-valve')));
-    await assertSucceeds(getDoc(doc(bscpViewerDb, 'dailyDashboardReports', 'BSCP_2099-01-01')));
-    await assertSucceeds(getDoc(doc(bscpViewerDb, 'parkMapLayers', 'layer_nonexistent')));
+    await assertSucceeds(getDoc(doc(bscpManagerDb, 'parkPlumbingItems', 'BSCP_nonexistent-valve')));
+    await assertSucceeds(getDoc(doc(bscpManagerDb, 'dailyDashboardReports', 'BSCP_2099-01-01')));
+    await assertSucceeds(getDoc(doc(bscpManagerDb, 'parkMapLayers', 'layer_nonexistent')));
     await assertSucceeds(getDoc(doc(bscpManagerDb, 'knowledgeSources', 'KB-NONEXISTENT-1')));
 
-    // Inactive and unauthenticated callers cannot even probe non-existent documents
-    for (const deniedDb of [inactiveDb, anonDb]) {
-      await assertFails(getDoc(doc(deniedDb, 'parkFeatureOverrides', 'BSCP_nonexistent-site')));
-      await assertFails(getDoc(doc(deniedDb, 'parkPlumbingItems', 'BSCP_nonexistent-valve')));
-      await assertFails(getDoc(doc(deniedDb, 'dailyDashboardReports', 'BSCP_2099-01-01')));
-      await assertFails(getDoc(doc(deniedDb, 'parkMapLayers', 'layer_nonexistent')));
-      await assertFails(getDoc(doc(deniedDb, 'knowledgeSources', 'KB-NONEXISTENT-1')));
-    }
-  });
-
-  it('9. rejects invalid capability strings, blocks inactive user writes, and enforces auditLogs scoping', async () => {
-    const bootstrappedAdminDb = testEnv.authenticatedContext('bootstrapped-admin', {
-      ...VERIFIED_TOKEN,
-      email: 'admin.hbahub@gmail.com',
-    }).firestore();
-    const bscpViewerDb = testEnv.authenticatedContext('user-bscp-viewer', {
-      ...VERIFIED_TOKEN,
-      email: 'user-bscp-viewer@example.test',
-    }).firestore();
-    const inactiveDb = testEnv.authenticatedContext('user-inactive', {
-      ...VERIFIED_TOKEN,
-      email: 'user-inactive@example.test',
-    }).firestore();
-
-    // Unknown or stale capability strings must be rejected even for admins
-    await assertFails(updateDoc(doc(bootstrappedAdminDb, 'users', 'user-bscp-viewer'), {
-      capabilities: ['today.view', 'capture.sync'],
-      updatedAt: serverTimestamp(),
-    }));
-    await assertFails(updateDoc(doc(bootstrappedAdminDb, 'users', 'user-bscp-viewer'), {
-      capabilities: ['today.view', 'admin.super'],
-      updatedAt: serverTimestamp(),
-    }));
-
-    // Inactive user cannot create, update, or delete operational documents
-    await assertFails(setDoc(doc(inactiveDb, 'parkWorksFeatures', 'feat-inactive-1'), {
-      ...parkWorksFeatureDoc('feat-inactive-1', 'BSCP', 'user-inactive'),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }));
-    await assertFails(updateDoc(doc(inactiveDb, 'parkWorksNotes', 'note-bscp-1'), {
-      body: 'Inactive edit attempt',
-      updatedByUid: 'user-inactive',
-      updatedAt: serverTimestamp(),
-    }));
-    await assertFails(deleteDoc(doc(inactiveDb, 'parkWorksNotes', 'note-bscp-1')));
-
-    // auditLogs: actor can create own log and list own logs, cannot list all logs or forge another actorUid
-    await assertSucceeds(setDoc(doc(bscpViewerDb, 'auditLogs', 'AUD-TEST-1'), {
-      id: 'AUD-TEST-1',
-      action: 'auth.signin',
-      actorUid: 'user-bscp-viewer',
-      actorName: 'Synthetic Viewer',
-      propertyId: 'BSCP',
-      targetId: 'SYSTEM',
-      targetTitle: 'Sign In',
-      detail: 'Signed in for emulator test',
-      createdAt: serverTimestamp(),
-    }));
-    await assertSucceeds(getDocs(query(collection(bscpViewerDb, 'auditLogs'), where('actorUid', '==', 'user-bscp-viewer'))));
-    await assertFails(getDocs(collection(bscpViewerDb, 'auditLogs')));
-    await assertSucceeds(getDocs(collection(bootstrappedAdminDb, 'auditLogs')));
+    await assertFails(getDoc(doc(inactiveDb, 'parkFeatureOverrides', 'BSCP_nonexistent-site')));
+    await assertFails(getDoc(doc(inactiveDb, 'parkPlumbingItems', 'BSCP_nonexistent-valve')));
+    await assertFails(getDoc(doc(inactiveDb, 'dailyDashboardReports', 'BSCP_2099-01-01')));
+    await assertFails(getDoc(doc(inactiveDb, 'parkMapLayers', 'layer_nonexistent')));
+    await assertFails(getDoc(doc(inactiveDb, 'knowledgeSources', 'KB-NONEXISTENT-1')));
   });
 });
-

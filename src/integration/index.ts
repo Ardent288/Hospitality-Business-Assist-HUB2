@@ -70,6 +70,7 @@ export {
   MAINTENANCE_OFFLINE_DB_VERSION,
   attemptLiveMaintenanceSyncDisabledGate,
   clearMaintenanceOfflineQueueForTesting,
+  containsSensitiveCredentialMaterial,
   enqueueMaintenanceEventOffline,
   listMaintenanceConflictReviews,
   listMaintenanceEventQueue,
@@ -90,3 +91,45 @@ export {
   type CreateLegacyMaintenanceLinkInput,
   type LegacyMaintenanceLinkBuildResult,
 } from './legacyMaintenanceLinkAdapter';
+
+export {
+  DisabledIntegrationTransport,
+  HbaHubIntegrationAdapter,
+  InMemoryMockIntegrationTransport,
+  STAGE8C1_PREPARED_TRANSPORT_CONFIG_TEMPLATE,
+  getStage8bIntegrationStatusSnapshot,
+  runSyntheticIntegrationDiagnostics,
+  sanitizeIntegrationErrorMessage,
+  validateIntegrationTransportConfig,
+  validateTransportResponseEnvelope,
+  type AdapterValidationOutcome,
+  type AuthenticatedTransportResponseEnvelope,
+  type CallerTenantScope,
+  type HbaIntegrationTransport,
+  type IntegrationAuditEntry,
+  type IntegrationEnvironmentClass,
+  type IntegrationErrorRecord,
+  type IntegrationTransportConfig,
+  type IntegrationTransportRetryPolicy,
+  type PreparedBackendAuthMechanism,
+  type Stage8bIntegrationStatusSnapshot,
+  type SyntheticDiagnosticCheck,
+  type SyntheticIntegrationDiagnosticsReport,
+  type TransportConfigValidationResult,
+  type TransportDeliveryReceipt,
+} from './integrationTransport';
+
+export {
+  CrossProjectIdentityRegistry,
+  validateCrossProjectIdentityMapping,
+  type CrossProjectAccountStatus,
+  type CrossProjectApprovalAuthority,
+  type CrossProjectApprovedRole,
+  type CrossProjectFirebaseId,
+  type CrossProjectIdentityMapping,
+  type CrossProjectIdentityResolutionInput,
+  type CrossProjectIdentityResolutionResult,
+  type CrossProjectMappingStatus,
+  type CrossProjectRevocationStatus,
+} from './crossProjectIdentity';
+

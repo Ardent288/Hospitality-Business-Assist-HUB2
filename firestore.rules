@@ -63,20 +63,28 @@ service cloud.firestore {
         propertyId in u.assignedProperties;
     }
 
+    function isActiveManagerForProperty(u, propertyId) {
+      return isActiveForProperty(u, propertyId) && u.role in ['admin', 'manager'];
+    }
+
+    function isActiveOperationalProfile(u) {
+      return isUserActive(u) && u.assignedProperties is list && u.assignedProperties.size() > 0;
+    }
+
     function isActivePropertyEditor(u, propertyId, ownerUid) {
-      return isActiveForProperty(u, propertyId) &&
-        (ownerUid == request.auth.uid || u.role in ['admin', 'manager']);
+      return isActiveManagerForProperty(u, propertyId);
     }
 
     function isActiveStatusGuardedEditor(u, propertyId, ownerUid, existingStatus) {
-      return isActiveForProperty(u, propertyId) &&
-        (ownerUid == request.auth.uid || (existingStatus != 'Completed' && u.role in ['admin', 'manager']));
+      return isActiveManagerForProperty(u, propertyId) &&
+        (ownerUid == request.auth.uid || existingStatus != 'Completed');
     }
 
     function hasActiveUserProfile() {
       return isVerifiedUser() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        isUserActive(get(/databases/$(database)/documents/users/$(request.auth.uid)).data);
+        isUserActive(get(/databases/$(database)/documents/users/$(request.auth.uid)).data) &&
+        isActiveOperationalProfile(get(/databases/$(database)/documents/users/$(request.auth.uid)).data);
     }
 
     function hasManagerRole() {
@@ -89,11 +97,23 @@ service cloud.firestore {
       return isAdmin() || hasManagerRole();
     }
 
-    // Strict property-scoped authorization check (enforced on get, list, create, update, delete)
+    // Strict property-scoped read authorisation check (enforced on get and list)
     function hasAssignedProperty(propertyId) {
       return isVerifiedUser() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         isActiveForProperty(get(/databases/$(database)/documents/users/$(request.auth.uid)).data, propertyId);
+    }
+
+    // Strict property-scoped write authorisation check (admin or active property manager only; read-only viewers denied)
+    function hasPropertyWriteAccess(propertyId) {
+      return isAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isActiveManagerForProperty(
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+          propertyId
+        )
+      );
     }
 
     function canModifyPropertyRecord(propertyId, ownerUid) {
@@ -123,6 +143,22 @@ service cloud.firestore {
 
     function userHasAssignedProperty(propScope) {
       return propScope == 'Organisation-wide' || hasAssignedProperty(propScope);
+    }
+
+    function canCreateAuditLog(data) {
+      return isAdmin() || (
+        data.propertyId in ['BSCP', 'DEMO-RMS'] && (
+          (data.action == 'auth.signin' && hasAssignedProperty(data.propertyId)) ||
+          (
+            data.action in [
+              'knowledge.upload', 'knowledge.edit', 'knowledge.ai_draft',
+              'knowledge.governance', 'knowledge.rollback', 'backup.export',
+              'backup.import'
+            ] &&
+            hasPropertyWriteAccess(data.propertyId)
+          )
+        )
+      );
     }
 
     function isValidCapabilityList(caps, maxItems) {
@@ -255,7 +291,7 @@ service cloud.firestore {
         ] &&
         data.actorUid is string && data.actorUid == request.auth.uid && isValidId(data.actorUid) &&
         data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120 &&
-        data.propertyId is string && data.propertyId.size() >= 1 && data.propertyId.size() <= 40 && isValidId(data.propertyId) &&
+        data.propertyId is string && data.propertyId in ['BSCP', 'DEMO-RMS', 'ORG'] &&
         data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 80 &&
         data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 200 &&
         data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 500 &&
@@ -798,9 +834,9 @@ service cloud.firestore {
             request.auth.uid == userId &&
             incoming().email == request.auth.token.email &&
             incoming().role == 'viewer' &&
-            !('active' in incoming()) &&
-            incoming().assignedProperties.hasOnly(['BSCP']) &&
-            incoming().capabilities.hasOnly(['assistant.view', 'knowledge.view', 'today.view'])
+            ('active' in incoming() && incoming().active == false) &&
+            incoming().assignedProperties.size() == 0 &&
+            incoming().capabilities.size() == 0
           )
         );
 
@@ -815,8 +851,8 @@ service cloud.firestore {
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'role', 'assignedProperties', 'capabilities', 'active', 'updatedAt'
           ])) ||
-          // Action: Self Display Name Update (no privilege escalation permitted)
-          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+          // Action: Active Self Display Name Update (no privilege escalation or self-reactivation permitted)
+          (isOwner(userId) && isUserActive(existing()) && incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'updatedAt'
           ]))
         );
@@ -922,19 +958,30 @@ service cloud.firestore {
       }
     }
 
-    // 4. Immutable Governance Audit Logs (Append-Only)
+    // 4. Immutable Governance Audit Logs (Append-Only; property- & role-scoped)
     match /auditLogs/{logId} {
       allow get: if isValidId(logId) &&
         isVerifiedUser() &&
-        (isAdmin() || existing().actorUid == request.auth.uid);
+        (
+          isAdmin() ||
+          (
+            hasActiveUserProfile() &&
+            existing().actorUid == request.auth.uid &&
+            hasAssignedProperty(existing().propertyId)
+          )
+        );
 
       allow list: if isVerifiedUser() &&
-        (isBootstrappedAdmin() || existing().actorUid == request.auth.uid);
+        (
+          isBootstrappedAdmin() ||
+          (hasActiveUserProfile() && existing().actorUid == request.auth.uid)
+        );
 
       allow create: if isValidId(logId) &&
         isVerifiedUser() &&
         isValidAuditLog(incoming(), logId) &&
-        incoming().createdAt == request.time;
+        incoming().createdAt == request.time &&
+        canCreateAuditLog(incoming());
 
       allow update: if false;
       allow delete: if false;
@@ -987,7 +1034,7 @@ service cloud.firestore {
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || hasAssignedProperty(incoming().propertyId));
+        hasPropertyWriteAccess(incoming().propertyId);
 
       allow update: if isValidId(featureId) &&
         isVerifiedUser() &&
@@ -1023,7 +1070,7 @@ service cloud.firestore {
 
       allow create: if isValidId(noteId) &&
         isVerifiedUser() &&
-        (isAdmin() || hasAssignedProperty(incoming().propertyId)) &&
+        hasPropertyWriteAccess(incoming().propertyId) &&
         incoming().createdByUid == request.auth.uid &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
@@ -1069,7 +1116,7 @@ service cloud.firestore {
 
       allow create: if isValidId(overrideId) &&
         isVerifiedUser() &&
-        (isAdmin() || hasAssignedProperty(incoming().propertyId)) &&
+        hasPropertyWriteAccess(incoming().propertyId) &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
@@ -1077,7 +1124,7 @@ service cloud.firestore {
 
       allow update: if isValidId(overrideId) &&
         isVerifiedUser() &&
-        (isAdmin() || hasAssignedProperty(existing().propertyId)) &&
+        hasPropertyWriteAccess(existing().propertyId) &&
         incoming().id == existing().id &&
         incoming().propertyId == existing().propertyId &&
         incoming().baseFeatureId == existing().baseFeatureId &&
@@ -1094,7 +1141,7 @@ service cloud.firestore {
 
       allow delete: if isValidId(overrideId) &&
         isVerifiedUser() &&
-        canModifyPropertyRecord(existing().propertyId, existing().updatedByUid);
+        hasPropertyWriteAccess(existing().propertyId);
     }
 
     // 9. Operational Field Notes (Typed, Digital Pen Canvas, Voice Transcripts & AI Summaries)
@@ -1108,7 +1155,7 @@ service cloud.firestore {
 
       allow create: if isValidId(noteId) &&
         isVerifiedUser() &&
-        (isAdmin() || hasAssignedProperty(incoming().propertyId)) &&
+        hasPropertyWriteAccess(incoming().propertyId) &&
         incoming().ownerUid == request.auth.uid &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
@@ -1144,7 +1191,7 @@ service cloud.firestore {
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || hasAssignedProperty(incoming().propertyId));
+        hasPropertyWriteAccess(incoming().propertyId);
 
       allow update: if isValidId(reportId) &&
         isVerifiedUser() &&
@@ -1155,7 +1202,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || hasAssignedProperty(existing().propertyId)) &&
+        hasPropertyWriteAccess(existing().propertyId) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'propertyName', 'timezone', 'latestSlot',
           'slot0700', 'slot1200', 'slot1600',
@@ -1164,10 +1211,7 @@ service cloud.firestore {
 
       allow delete: if isValidId(reportId) &&
         isVerifiedUser() &&
-        (
-          isAdmin() ||
-          (hasManagerRole() && hasAssignedProperty(existing().propertyId))
-        );
+        hasPropertyWriteAccess(existing().propertyId);
     }
 
     // 11. Editable Park Plumbing Mains Layer (Custom Valves/Pipes & Built-In Overrides/Soft-Deletes)
@@ -1189,7 +1233,7 @@ service cloud.firestore {
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || hasAssignedProperty(incoming().propertyId));
+        hasPropertyWriteAccess(incoming().propertyId);
 
       allow update: if isValidId(itemId) &&
         isVerifiedUser() &&
@@ -1201,7 +1245,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || hasAssignedProperty(existing().propertyId)) &&
+        hasPropertyWriteAccess(existing().propertyId) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'deleted', 'code', 'label', 'subType', 'diameterLabel', 'color',
           'precinct', 'lat', 'lng', 'points', 'affectedSites',
@@ -1211,13 +1255,7 @@ service cloud.firestore {
 
       allow delete: if isValidId(itemId) &&
         isVerifiedUser() &&
-        (
-          isAdmin() ||
-          (
-            hasAssignedProperty(existing().propertyId) &&
-            (existing().updatedByUid == request.auth.uid || hasManagerRole())
-          )
-        );
+        hasPropertyWriteAccess(existing().propertyId);
     }
 
     // 12. User-Uploaded Custom Map Layers (KML, KMZ, GeoJSON, GPX & Georeferenced Images)
@@ -1240,7 +1278,7 @@ service cloud.firestore {
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || hasAssignedProperty(incoming().propertyId));
+        hasPropertyWriteAccess(incoming().propertyId);
 
       allow update: if isValidId(layerId) &&
         isVerifiedUser() &&
@@ -1254,7 +1292,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || hasAssignedProperty(existing().propertyId)) &&
+        hasPropertyWriteAccess(existing().propertyId) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'name', 'visible', 'opacity', 'color', 'notes',
           'bounds', 'imagePlacement', 'vectorItems', 'featureCount',
@@ -1263,13 +1301,7 @@ service cloud.firestore {
 
       allow delete: if isValidId(layerId) &&
         isVerifiedUser() &&
-        (
-          isAdmin() ||
-          (
-            hasAssignedProperty(existing().propertyId) &&
-            (existing().createdByUid == request.auth.uid || hasManagerRole())
-          )
-        );
+        hasPropertyWriteAccess(existing().propertyId);
     }
 
     // 13. Cloud-Persisted Operational Stays Snapshots (Latest Stay List, Arrivals & Departures per Property)
@@ -1291,7 +1323,7 @@ service cloud.firestore {
         incoming().updatedByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || hasAssignedProperty(incoming().propertyId));
+        hasPropertyWriteAccess(incoming().propertyId);
 
       allow update: if isValidId(snapshotId) &&
         isVerifiedUser() &&
@@ -1301,7 +1333,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        (isAdmin() || hasAssignedProperty(existing().propertyId)) &&
+        hasPropertyWriteAccess(existing().propertyId) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'propertyName', 'snapshotDate', 'briefingGeneratedAt',
           'stayingListSourceName', 'stayingListReportDate', 'sourceReportNames',
@@ -1316,10 +1348,7 @@ service cloud.firestore {
 
       allow delete: if isValidId(snapshotId) &&
         isVerifiedUser() &&
-        (
-          isAdmin() ||
-          (hasManagerRole() && hasAssignedProperty(existing().propertyId))
-        );
+        hasPropertyWriteAccess(existing().propertyId);
     }
   }
 }

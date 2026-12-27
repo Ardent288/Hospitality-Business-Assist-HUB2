@@ -1173,43 +1173,43 @@
    Ensures popout bubble, pointer, text, and close (X) icon remain high-contrast
    across Park Planning Map, Drone Mapping, and POI Explorer in both themes.
    ========================================================================= */
-.gm-style .gm-style-iw-c {
-  background-color: var(--studio-surface) !important;
-  color: var(--studio-ink) !important;
-  border: 1px solid var(--studio-border-strong) !important;
-  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.28) !important;
-  border-radius: 10px !important;
+html body .gm-style .gm-style-iw-c {
+  background-color: var(--studio-surface);
+  color: var(--studio-ink);
+  border: 1px solid var(--studio-border-strong);
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.28);
+  border-radius: 10px;
 }
 
-.gm-style .gm-style-iw-d {
-  background-color: var(--studio-surface) !important;
-  color: var(--studio-ink) !important;
+html body .gm-style .gm-style-iw-d {
+  background-color: var(--studio-surface);
+  color: var(--studio-ink);
 }
 
-.gm-style .gm-style-iw-chr {
-  background-color: var(--studio-surface) !important;
+html body .gm-style .gm-style-iw-chr {
+  background-color: var(--studio-surface);
 }
 
-.gm-style .gm-style-iw-tc::after {
-  background: var(--studio-surface) !important;
+html body .gm-style .gm-style-iw-tc::after {
+  background: var(--studio-surface);
 }
 
-.gm-style .gm-style-iw-c button.gm-ui-hover-effect {
-  opacity: 0.92 !important;
-  background-color: transparent !important;
-  border-radius: 6px !important;
+html body .gm-style .gm-style-iw-c button.gm-ui-hover-effect {
+  opacity: 0.92;
+  background-color: transparent;
+  border-radius: 6px;
 }
 
-.gm-style .gm-style-iw-c button.gm-ui-hover-effect:hover {
-  opacity: 1 !important;
-  background-color: var(--studio-muted) !important;
+html body .gm-style .gm-style-iw-c button.gm-ui-hover-effect:hover {
+  opacity: 1;
+  background-color: var(--studio-muted);
 }
 
-.gm-style .gm-style-iw-c button.gm-ui-hover-effect > span {
-  background-color: var(--studio-ink) !important;
+html body .gm-style .gm-style-iw-c button.gm-ui-hover-effect > span {
+  background-color: var(--studio-ink);
 }
 
-.dark .gm-style .gm-style-iw-c button.gm-ui-hover-effect > img {
-  filter: invert(1) brightness(1.8) !important;
+html.dark body .gm-style .gm-style-iw-c button.gm-ui-hover-effect > img {
+  filter: invert(1) brightness(1.8);
 }
 
