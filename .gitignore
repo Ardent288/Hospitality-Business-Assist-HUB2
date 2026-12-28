@@ -9,6 +9,8 @@ coverage/
 /data/
 /backups/
 /capture-media/
+/dev-dist/
+/verification-reports/
 *.zip
 *.db
 *.db-journal

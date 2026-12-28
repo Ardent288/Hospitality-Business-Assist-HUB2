@@ -1197,6 +1197,316 @@ describe('Stage 8C.1A — Test Group B: Operational Collection Write Enforcement
       })
     );
   });
+
+  it('B3. enforces operationalSnapshots immutability, schema, size limits, nested sample validation, role checks, and large-snapshot evaluation limit (Stage 8C.1A.1)', async () => {
+    const bscpManagerDb = testEnv.authenticatedContext('user-bscp-manager', {
+      ...VERIFIED_TOKEN,
+      email: 'user-bscp-manager@example.test',
+    }).firestore();
+    const rmsManagerDb = testEnv.authenticatedContext('user-rms-manager', {
+      ...VERIFIED_TOKEN,
+      email: 'user-rms-manager@example.test',
+    }).firestore();
+    const adminDb = testEnv.authenticatedContext('user-granted-admin', {
+      ...VERIFIED_TOKEN,
+      email: 'user-granted-admin@example.test',
+    }).firestore();
+    const bscpViewerDb = testEnv.authenticatedContext('user-bscp-viewer', {
+      ...VERIFIED_TOKEN,
+      email: 'user-bscp-viewer@example.test',
+    }).firestore();
+    const inactiveDb = testEnv.authenticatedContext('user-inactive', {
+      ...VERIFIED_TOKEN,
+      email: 'user-inactive@example.test',
+    }).firestore();
+    const uninvitedDb = testEnv.authenticatedContext('uninvited-snap-user', {
+      ...VERIFIED_TOKEN,
+      email: 'uninvited-snap-user@example.test',
+    }).firestore();
+
+    // 1 & 2. Authorised manager can update and re-create a snapshot
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guestsCount: 112,
+        contentSignature: 'BSCP-2026-12-27-v2',
+        updatedByUid: 'user-bscp-manager',
+        updatedByName: 'BSCP Manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // 3. Authorised administrator can update snapshot
+    await assertSucceeds(
+      updateDoc(doc(adminDb, 'operationalSnapshots', 'BSCP'), {
+        guestsCount: 115,
+        contentSignature: 'BSCP-2026-12-27-admin',
+        updatedByUid: 'user-granted-admin',
+        updatedByName: 'Granted Admin',
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // 4, 5, 6, 7. Viewer, uninvited, disabled manager, and cross-property manager cannot update or overwrite BSCP
+    for (const [uid, db] of [
+      ['user-bscp-viewer', bscpViewerDb],
+      ['uninvited-snap-user', uninvitedDb],
+      ['user-inactive', inactiveDb],
+      ['user-rms-manager', rmsManagerDb],
+    ] as const) {
+      await assertFails(
+        updateDoc(doc(db, 'operationalSnapshots', 'BSCP'), {
+          guestsCount: 99,
+          updatedByUid: uid,
+          updatedByName: uid,
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(
+        setDoc(doc(db, 'operationalSnapshots', 'BSCP'), {
+          ...operationalSnapshotDoc('BSCP', uid),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
+    }
+    // Clear DEMO-RMS so the following setDoc calls exercise allow create (not allow update)
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await deleteDoc(doc(ctx.firestore(), 'operationalSnapshots', 'DEMO-RMS'));
+    });
+    // Viewer, uninvited, disabled manager, and cross-property manager cannot create DEMO-RMS snapshot
+    for (const [uid, db] of [
+      ['user-bscp-viewer', bscpViewerDb],
+      ['uninvited-snap-user', uninvitedDb],
+      ['user-inactive', inactiveDb],
+      ['user-bscp-manager', bscpManagerDb],
+    ] as const) {
+      await assertFails(
+        setDoc(doc(db, 'operationalSnapshots', 'DEMO-RMS'), {
+          ...operationalSnapshotDoc('DEMO-RMS', uid),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
+    }
+
+    // 8, 9, 10. Immutable fields: id, propertyId, createdAt cannot change on update
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        id: 'DEMO-RMS',
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        propertyId: 'DEMO-RMS',
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        createdAt: Timestamp.fromMillis(1700000000000),
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // 11 & 12. updatedByUid must match caller; updatedAt must match request.time
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guestsCount: 116,
+        updatedByUid: 'user-granted-admin',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guestsCount: 116,
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: Timestamp.fromMillis(1700000000000),
+      })
+    );
+
+    // 13. Unauthorised fields cannot be added on update or create
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        unexpectedField: 'injected',
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      setDoc(doc(rmsManagerDb, 'operationalSnapshots', 'DEMO-RMS'), {
+        ...operationalSnapshotDoc('DEMO-RMS', 'user-rms-manager'),
+        unexpectedField: 'injected',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    // Valid create on DEMO-RMS by authorised DEMO-RMS manager succeeds
+    await assertSucceeds(
+      setDoc(doc(rmsManagerDb, 'operationalSnapshots', 'DEMO-RMS'), {
+        ...operationalSnapshotDoc('DEMO-RMS', 'user-rms-manager'),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // 14. Invalid field types and formats are rejected
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guestsCount: '120',
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        snapshotDate: '27/12/2026',
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guests: 'not-a-list',
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // 15. Oversized fields & over-capacity arrays are rejected
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        propertyName: 'P'.repeat(161),
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guestsCount: 5001,
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        sourceReportNames: Array.from({ length: 31 }, (_, i) => `Report-${i}.xlsx`),
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guests: Array.from({ length: 401 }, (_, i) => ({
+          id: `g-${i}`,
+          name: `Guest ${i}`,
+          site: `Site ${i}`,
+        })),
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // 16. Invalid nested data at element [0] is rejected (guaranteed by current sample rules)
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guests: [{ id: '', name: 'Blank Id Guest', site: 'Site 1' }],
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        guests: ['not-a-map'],
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        arrivals: [{ id: 'arr-bad', guestName: 'A'.repeat(161), site: 'Site 2' }],
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        departures: [{ id: 'dep-bad', guestName: 'Guest', site: 'S'.repeat(121) }],
+        updatedByUid: 'user-bscp-manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // 17. Legitimate max-capacity large snapshot (400 guests, 150 arrivals, 150 departures, 30 source reports)
+    // stays safely within Firestore's 1,000-expression evaluation limit on BOTH create and update
+    const largeGuests = Array.from({ length: 400 }, (_, i) => ({
+      id: `stay-${i + 1}`,
+      bookingRef: `NB-${1000 + i}`,
+      name: `Guest ${i + 1}`,
+      site: `Powered Sites ${(i % 180) + 1}`,
+      guestsCount: 2,
+      stayDates: '27/12/2026 - 30/12/2026',
+      followUpNeeded: false,
+      note: '',
+    }));
+    const largeArrivals = Array.from({ length: 150 }, (_, i) => ({
+      id: `arr-${i + 1}`,
+      guestName: `Arriving Guest ${i + 1}`,
+      site: `Site ${(i % 150) + 1}`,
+      arrivalTime: '14:00',
+      status: 'Expected',
+      note: '',
+      checkedIn: false,
+    }));
+    const largeDepartures = Array.from({ length: 150 }, (_, i) => ({
+      id: `dep-${i + 1}`,
+      guestName: `Departing Guest ${i + 1}`,
+      site: `Site ${(i % 150) + 1}`,
+      departureTime: '10:00',
+      status: 'Due Out',
+      checkedOut: false,
+    }));
+    const largeSourceReports = Array.from({ length: 30 }, (_, i) => `NewBook_Report_${i + 1}.xlsx`);
+
+    await assertSucceeds(
+      updateDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        sourceReportNames: largeSourceReports,
+        bookedSitesCount: 180,
+        guestsCount: 800,
+        arrivalsCount: 150,
+        departuresCount: 150,
+        guests: largeGuests,
+        arrivals: largeArrivals,
+        departures: largeDepartures,
+        contentSignature: 'BSCP-2026-12-27-large-update',
+        updatedByUid: 'user-bscp-manager',
+        updatedByName: 'BSCP Manager',
+        updatedAt: serverTimestamp(),
+      })
+    );
+
+    // Also verify large-snapshot create after delete
+    await assertSucceeds(deleteDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP')));
+    await assertSucceeds(
+      setDoc(doc(bscpManagerDb, 'operationalSnapshots', 'BSCP'), {
+        ...operationalSnapshotDoc('BSCP', 'user-bscp-manager'),
+        sourceReportNames: largeSourceReports,
+        bookedSitesCount: 180,
+        guestsCount: 800,
+        arrivalsCount: 150,
+        departuresCount: 150,
+        guests: largeGuests,
+        arrivals: largeArrivals,
+        departures: largeDepartures,
+        contentSignature: 'BSCP-2026-12-27-large-create',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+  });
 });
 
 describe('Stage 8C.1A — Test Group C: Scoped & Immutable Audit Logs (Finding C)', () => {

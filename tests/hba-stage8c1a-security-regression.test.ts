@@ -94,6 +94,31 @@ describe('Stage 8C.1A — Firestore Rules Static Structural Checks (Findings A, 
     expect(auditBlock).toContain('allow delete: if false;');
   });
 
+  it('Stage 8C.1A.1: optimizes operationalSnapshots update/create to avoid 1,000-expression limit without removing security checks', () => {
+    expect(rulesText).toContain('function isValidSnapshotGuestSample(g)');
+    expect(rulesText).toContain('function isValidSnapshotMovementSample(m)');
+    expect(rulesText).toContain('function isValidSnapshotLists(guests, arrivals, departures)');
+    expect(rulesText).toContain('function isValidOperationalSnapshotUpdate(next, prev, snapshotId)');
+
+    const snapBlock = rulesText.slice(rulesText.indexOf('match /operationalSnapshots/{snapshotId}'));
+    expect(snapBlock).toContain("snapshotId in ['BSCP', 'DEMO-RMS']");
+    expect(snapBlock).toContain('hasPropertyWriteAccess(incoming().propertyId)');
+    expect(snapBlock).toContain('hasPropertyWriteAccess(existing().propertyId)');
+    expect(snapBlock).toContain('isValidOperationalSnapshotUpdate(incoming(), existing(), snapshotId)');
+    expect(snapBlock).not.toContain('incoming().diff(existing())');
+
+    const updateFn = rulesText.slice(
+      rulesText.indexOf('function isValidOperationalSnapshotUpdate'),
+      rulesText.indexOf('function isValidParkPlumbingItem')
+    );
+    expect(updateFn).toContain('next.id == prev.id');
+    expect(updateFn).toContain('next.propertyId == prev.propertyId');
+    expect(updateFn).toContain('next.createdAt == prev.createdAt');
+    expect(updateFn).toContain('next.updatedByUid == request.auth.uid');
+    expect(updateFn).toContain('next.updatedAt == request.time');
+    expect(updateFn).toContain('isValidOperationalSnapshot(next, snapshotId)');
+  });
+
   it('preserves Capture security rules, emulator-only loopback configs, and live-integration-disabled state', () => {
     expect(captureRulesText).toContain('captureAuthorization');
     expect(hubEmulatorConfig.emulators.firestore.host).toBe('127.0.0.1');

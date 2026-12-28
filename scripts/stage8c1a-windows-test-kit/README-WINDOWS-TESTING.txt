@@ -1,11 +1,26 @@
 ========================================================================
-HBA HUB - STAGE 8C.1A WINDOWS 11 FIREBASE EMULATOR VERIFICATION KIT
+HBA HUB - STAGE 8C.1A / 8C.1A.1 WINDOWS 11 EMULATOR VERIFICATION KIT
 ========================================================================
 
 Archive: hba-hub-stage8c1a-security-test-kit.zip
-Purpose: Run the HBA Hub Stage 8C.1A Firestore security rules regression
-         tests locally on Windows 11 using the official Firebase
-         Emulators (Auth, Firestore, Storage).
+Purpose: Run the HBA Hub Stage 8C.1A + Stage 8C.1A.1 Firestore security
+         rules regression tests locally on Windows 11 using the official
+         Firebase Emulators (Auth, Firestore, Storage).
+
+STAGE 8C.1A.1 UPDATE INCLUDED
+-----------------------------
+This updated archive includes the Stage 8C.1A.1 correction to
+firestore.rules resolving the 1,000-expression evaluation limit failure on
+operationalSnapshots updates (Test Group B2), plus expanded test B3
+verifying snapshot immutability, field/size bounds, nested sample checks,
+role isolation, and max-capacity large snapshots (400 guests, 150
+arrivals, 150 departures).
+
+IMPORTANT: If your local checkout still contains the earlier Stage 8C.1A
+files, run run-security-tests.ps1 with -SyncKitToRepo so the updated
+Stage 8C.1A.1 firestore.rules and test files are copied into your checkout
+before execution (otherwise the runner detects the hash mismatch and
+refuses to test stale rules).
 
 IMPORTANT - HOW THIS PACKAGE WORKS
 ----------------------------------
@@ -59,7 +74,7 @@ After installing Node.js and Java, open a NEW PowerShell window and verify:
 2. VERIFY ARCHIVE INTEGRITY (RECOMMENDED)
 -----------------------------------------
 In PowerShell, verify the SHA-256 hash of the ZIP archive against the
-Stage 8C.1A Completion Report:
+Stage 8C.1A.1 Completion Report:
 
   Get-FileHash -Algorithm SHA256 .\hba-hub-stage8c1a-security-test-kit.zip
 
@@ -81,13 +96,14 @@ for example:
 
 4. RUN THE SECURITY VERIFICATION SUITE
 --------------------------------------
-Case A - Your local HBA Hub checkout already has the Stage 8C.1A files:
+Case A - Your local HBA Hub checkout already has the Stage 8C.1A.1 files:
 
   powershell -ExecutionPolicy Bypass -File C:\temp\stage8c1a-kit\run-security-tests.ps1 -RepoRoot C:\dev\hba-hub
 
-Case B - Your local HBA Hub checkout is on an earlier commit and you want
-         the runner to copy the verified Stage 8C.1A rules, configs, and
-         test files from the kit into your local checkout before testing:
+Case B - Your local HBA Hub checkout is on an earlier commit (including
+         pre-8C.1A.1) and you want the runner to copy the verified
+         Stage 8C.1A.1 rules, configs, and test files from the kit into
+         your local checkout before testing:
 
   powershell -ExecutionPolicy Bypass -File C:\temp\stage8c1a-kit\run-security-tests.ps1 -RepoRoot C:\dev\hba-hub -SyncKitToRepo
 
@@ -100,11 +116,12 @@ What the runner executes (in order):
                     tests/hba-stage8b-contract-adoption.test.ts
                     tests/hba-stage8b-adapter-transport.test.ts
   5. npm run test:hub-rules
-     (Runs emulator-tests/hub-firestore-rules.test.ts:
-        - Test Group A: Finding A - Uninvited Self-Provisioning Prevention
-        - Test Group B: Finding B - Read-Only Viewer Write Prevention (all 8 collections)
-        - Test Group C: Finding C - Audit Log Integrity & Abuse Prevention
-        - Test Group D: Baseline Security Regression)
+     (Runs emulator-tests/hub-firestore-rules.test.ts — 9 tests total:
+        - Test Group A (A1, A2): Finding A - Uninvited Self-Provisioning Prevention
+        - Test Group B (B1, B2, B3): Finding B - Read-Only Viewer Write Prevention &
+          Stage 8C.1A.1 Operational Snapshot Immutability, Schema, & Large-Snapshot Limits
+        - Test Group C (C1): Finding C - Audit Log Integrity & Abuse Prevention
+        - Test Group D (D1, D2, D3): Baseline Security Regression)
   6. npm run test:capture-rules
      (Runs emulator-tests/capture-*.test.ts against security/capture.firestore.rules
       and security/capture.storage.rules)
